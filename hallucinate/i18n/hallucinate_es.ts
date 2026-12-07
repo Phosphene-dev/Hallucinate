@@ -10464,6 +10464,10 @@
         <translation>Envía actualizaciones de lo que suena y hace scrobble tras la mitad de una canción o cuatro minutos, lo que llegue antes. Last.fm pide a cada persona su propia clave de API; esta y tu inicio de sesión se quedan en el llavero del sistema.</translation>
     </message>
     <message>
+        <source>Since 1 December 2026 Last.fm asks for Last.fm Pro: a key you already have still scrobbles and shows what&apos;s playing, but a new key needs Pro, and so do loves, bringing over your past Last.fm listens, and Last.fm&apos;s similar artists, genres and bios (without it those come from the free sources). ListenBrainz (above) needs no subscription.</source>
+        <translation>Desde el 1 de diciembre de 2026 Last.fm pide Last.fm Pro: una clave que ya tienes sigue haciendo scrobble y mostrando lo que suena, pero una clave nueva necesita Pro, igual que las favoritas, traer tus escuchas pasadas de Last.fm y los artistas parecidos, géneros y biografías de Last.fm (sin Pro salen de las fuentes gratuitas). ListenBrainz (arriba) no necesita suscripción.</translation>
+    </message>
+    <message>
         <source>Try again</source>
         <translation>Reintentar</translation>
     </message>
@@ -10634,10 +10638,6 @@
     <message>
         <source>%1 turned down by ListenBrainz</source>
         <translation>%1 rechazados por ListenBrainz</translation>
-    </message>
-    <message>
-        <source>Since 1 December 2026 Last.fm asks for Last.fm Pro: a key you already have still scrobbles and shows what&apos;s playing, but a new key needs Pro, and so do loves, importing your Last.fm history, and Last.fm&apos;s similar artists, genres and bios (without it those come from the free sources). ListenBrainz (above) needs no subscription.</source>
-        <translation>Desde el 1 de diciembre de 2026 Last.fm pide Last.fm Pro: una clave que ya tienes sigue haciendo scrobble y mostrando lo que suena, pero una clave nueva necesita Pro, igual que las favoritas, importar tu historial de Last.fm y los artistas parecidos, géneros y biografías de Last.fm (sin Pro salen de las fuentes gratuitas). ListenBrainz (arriba) no necesita suscripción.</translation>
     </message>
     <message>
         <source>Last.fm now asks for Last.fm Pro to scrobble with this key. Nothing is sent to Last.fm until you try again.</source>

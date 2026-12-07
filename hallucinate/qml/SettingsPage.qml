@@ -2897,7 +2897,7 @@ Item {
                 objectName: "lastfmProNote"
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: qsTr("Since 1 December 2026 Last.fm asks for Last.fm Pro: a key you already have still scrobbles and shows what's playing, but a new key needs Pro, and so do loves, importing your Last.fm history, and Last.fm's similar artists, genres and bios (without it those come from the free sources). ListenBrainz (above) needs no subscription.")
+                text: qsTr("Since 1 December 2026 Last.fm asks for Last.fm Pro: a key you already have still scrobbles and shows what's playing, but a new key needs Pro, and so do loves, bringing over your past Last.fm listens, and Last.fm's similar artists, genres and bios (without it those come from the free sources). ListenBrainz (above) needs no subscription.")
                 color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12)
             }
             Rectangle {
