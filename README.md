@@ -201,10 +201,9 @@ _Screenshots are rendered from a synthetic library by `scripts/screenshots.py` (
 - Scrobbling to ListenBrainz (or a server of your own that speaks its API: Maloja, Koito, Multi-Scrobbler), free
   and open, and to Last.fm: now-playing updates, 50%-or-four-minutes scrobbling, secure system-keyring
   credentials, a persistent offline retry queue, and optional two-way sync between Liked Songs and Last.fm loves.
-  **Since 1 December 2026 Last.fm's API takes only a Last.fm Pro subscriber's key.** Without Pro, scrobble to
-  ListenBrainz; passing your listens on to Last.fm from there is yours to set up. When Last.fm turns a key down,
-  Hallucinate says so once, keeps the scrobbles waiting (Try again in Settings), and takes similar artists, genres
-  and bios from the free sources.
+  **Since 1 December 2026 Last.fm asks for Last.fm Pro:** a key you already have still scrobbles and shows
+  what's playing; a new key needs Pro, and so do loves, history import and Last.fm's similar artists, genres and
+  bios. Without Pro those come from the free sources, your likes stay as they are, and scrobbling goes on.
 - Liked Songs and user playlists (create, rename, delete, add from any track's "…" menu); the Stats page shows Recently played and a listening-based personal mix.
 - A Stats page with top artists/albums/tracks and listening time for all time, the last 7 days, 30 days, or 12 months. Listening time is estimated from known track durations.
 - Filter the library by genre, year, and format; find probable duplicate tracks by normalized title, artist, and duration. Manage multiple library folders in Settings.

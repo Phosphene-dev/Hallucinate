@@ -2672,8 +2672,7 @@ Item {
             }
             StyledCheck {
                 objectName: "fetchSimilar"
-                text: qsTr("Show similar artists from Last.fm on an artist's page (sends the artist's name)")
-                      + (sources.lastfmAvailable ? "" : qsTr(". Needs the Last.fm API key, under Scrobbling & sharing"))
+                text: qsTr("Show similar artists from Last.fm on an artist's page (sends the artist's name)") + "  ·  " + qsTr("needs Last.fm Pro")
                 enabled: sources.lastfmAvailable || checked
                 checked: sources.fetchSimilar
                 onToggled: sources.setFetchSimilar(checked)
@@ -2898,12 +2897,12 @@ Item {
                 objectName: "lastfmProNote"
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: qsTr("Since 1 December 2026 Last.fm's API takes only the key of a Last.fm Pro subscriber. Without Pro, scrobble to ListenBrainz (above): it's free. Passing your listens on to Last.fm from there is up to you to set up.")
+                text: qsTr("Since 1 December 2026 Last.fm asks for Last.fm Pro: a key you already have still scrobbles and shows what's playing, but a new key needs Pro, and so do loves, importing your Last.fm history, and Last.fm's similar artists, genres and bios (without it those come from the free sources). ListenBrainz (above) needs no subscription.")
                 color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12)
             }
             Rectangle {
                 objectName: "lastfmRefused"
-                visible: scrobbler.keyRefused
+                visible: scrobbler.keyRefused && scrobbler.configured
                 width: parent.width
                 height: refusedRow.height + 20
                 radius: Theme.radiusSmall
@@ -2918,7 +2917,9 @@ Item {
                         width: parent.width - refusedRetry.width - 12
                         anchors.verticalCenter: parent.verticalCenter
                         wrapMode: Text.WordWrap
-                        text: qsTr("Last.fm turned down the API key: it needs a Last.fm Pro subscription now. Nothing is sent to Last.fm until you try again, and similar artists, genres and bios come from the free sources meanwhile.")
+                        text: (scrobbler.refusedWhy === "pro"
+                               ? qsTr("Last.fm now asks for Last.fm Pro to scrobble with this key. Nothing is sent to Last.fm until you try again.")
+                               : qsTr("Last.fm turned down the API key. Nothing is sent to Last.fm until you try again or add another key (a new key needs Last.fm Pro)."))
                               + (scrobbler.pendingCount > 0 ? " " + qsTr("%1 waiting to be sent").arg(Theme.num(scrobbler.pendingCount)) + "." : "")
                         color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12)
                     }
@@ -3047,7 +3048,7 @@ Item {
             StyledCheck {
                 objectName: "syncLoves"
                 visible: scrobbler.connected && shell.features.liked !== false
-                text: qsTr("Liking a song loves it on Last.fm (and unliking unloves it)")
+                text: qsTr("Liking a song loves it on Last.fm (and unliking unloves it)") + "  ·  " + qsTr("needs Last.fm Pro")
                 checked: scrobbler.syncLoves
                 onToggled: scrobbler.setSyncLoves(checked)
             }
@@ -3113,8 +3114,8 @@ Item {
                     spacing: 10
                     StyledCombo {
                         id: historySource
-                        width: 150
-                        model: [qsTr("ListenBrainz"), qsTr("Last.fm")]
+                        width: 220
+                        model: [qsTr("ListenBrainz"), qsTr("Last.fm (needs Last.fm Pro)")]
                     }
                     TextField {
                         id: historyUser

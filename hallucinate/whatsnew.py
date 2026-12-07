@@ -5,8 +5,8 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
     "2.6.1": [
-        QT_TRANSLATE_NOOP("WhatsNew", "From 1 December, Last.fm's API needs a Last.fm Pro subscription. Without one, scrobble to ListenBrainz (free): Settings → Scrobbling & sharing."),
-        QT_TRANSLATE_NOOP("WhatsNew", "Bring your Last.fm history and loves over before then, while your key still works (Settings → Scrobbling & sharing)."),
+        QT_TRANSLATE_NOOP("WhatsNew", "Last.fm scrobbling still works with the key you have. Since 1 December, Last.fm needs Last.fm Pro for new keys, loves and its lookups."),
+        QT_TRANSLATE_NOOP("WhatsNew", "Without Pro, similar artists, genres and bios come from the free sources, and your likes stay here. ListenBrainz needs no subscription."),
     ],
     "2.6.0": [
         QT_TRANSLATE_NOOP("WhatsNew", "Merge duplicates: Library health shows which copy stays, and it gets the others' likes, plays and playlist places."),

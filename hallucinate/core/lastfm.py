@@ -29,26 +29,53 @@ _NOT_GENRES = re.compile(
 )
 
 
-# From 1 December 2026 Last.fm's API takes a key only from a Last.fm Pro subscriber. A key it turns down answers
-# with one of these codes (an invalid or suspended key), or words about Pro or a subscription; from then on
-# Hallucinate stops asking with it (scrobbles wait) and the lookups use the free sources instead.
-KEY_ERRORS = {10, 26}
-_refused = threading.Event()
+# From 1 December 2026 Last.fm's API asks for Last.fm Pro: an existing key still scrobbles (track.scrobble,
+# track.updateNowPlaying and signing in stay free), but a new key needs Pro, and so does every other method
+# (loves, listening history, similar artists, tags, bios), which answers error 33 ("Pro Required"). Two different
+# things, then: a key Last.fm won't take at all (an invalid or suspended key: nothing works with it), and a
+# method that needs Pro (only that feature stops; scrobbling goes on).
+KEY_ERRORS = {10, 26}  # invalid API key, suspended API key
+PRO_REQUIRED = 33
+_refused = threading.Event()  # the key itself is turned down
+_pro_needed = threading.Event()  # the lookups (similar artists, tags, bios) need Pro
 
 
-def refuses_key(code, message=""):
-    """Whether a Last.fm error means it won't take the API key any more (rather than a passing problem)."""
+def refusal(code, message=""):
+    """What a Last.fm error says about the key: "key" (turned down: nothing works with it), "pro" (this method
+    needs Last.fm Pro) or "" (a passing problem, or one with the request)."""
+    try:
+        code = int(code or 0)
+    except (TypeError, ValueError):
+        code = 0
+    if code in KEY_ERRORS:
+        return "key"
     text = (message or "").lower()
-    return int(code or 0) in KEY_ERRORS or "subscription" in text or "subscriber" in text or " pro " in f" {text} "
+    if code == PRO_REQUIRED or "pro required" in text or "pro subscription" in text:
+        return "pro"
+    return ""
 
 
 def key_refused():
-    """Whether Last.fm has turned the API key down (until a new key, or Send now, says otherwise)."""
+    """Whether Last.fm has turned the API key down (until a new key, or Try again, says otherwise)."""
     return _refused.is_set()
 
 
 def set_key_refused(on):
     (_refused.set if on else _refused.clear)()
+
+
+def lookups_need_pro():
+    """Whether Last.fm has said its lookups (similar artists, tags, bios) need Pro for this key."""
+    return _pro_needed.is_set()
+
+
+def set_lookups_need_pro(on):
+    (_pro_needed.set if on else _pro_needed.clear)()
+
+
+def usable_for_lookups():
+    """Whether the lookups may ask Last.fm at all (else they use the free sources)."""
+    return not (_refused.is_set() or _pro_needed.is_set())
 
 
 def _get(method, params, api_key, timeout=15):
@@ -66,8 +93,11 @@ def _get(method, params, api_key, timeout=15):
         if not (isinstance(data, dict) and data.get("error")):
             raise
     if isinstance(data, dict) and data.get("error"):
-        if refuses_key(data.get("error"), str(data.get("message") or "")):
+        why = refusal(data.get("error"), str(data.get("message") or ""))
+        if why == "key":
             set_key_refused(True)
+        elif why == "pro":
+            set_lookups_need_pro(True)  # (scrobbling isn't affected: it stays free)
         return {}
     return data
 

@@ -76,12 +76,14 @@
 
 ## Release testing for 2.6.1
 
-- [ ] With a Last.fm key that isn't Pro (after 1 December 2026): a scrobble is turned down; Settings → Scrobbling &
-      sharing says so once with Try again, the scrobbles wait (also after a restart), and the log shows no retry
-      every few minutes. An artist page's similar artists and Discover's artists like yours still come (from the
-      free sources). With a Pro key: Try again sends what waited and the notice goes.
-- [ ] Settings → Scrobbling & sharing: ListenBrainz first, then Last.fm with its Pro note. The welcome's scrobbling
-      step says Last.fm needs Pro.
+- [ ] With an existing Last.fm key and no Pro: songs still scrobble and show as playing now. Liking a song with
+      loves sync on: the status says loves need Pro, the like stays, scrobbling goes on. Like the songs I've loved:
+      says it needs Pro. Import history from Last.fm: says it needs Pro (not "couldn't reach Last.fm"). An artist's
+      similar artists and Discover's artists like yours still come (from the free sources).
+- [ ] With a key Last.fm turns down (a made-up one): said once in Settings with Try again; scrobbles wait (also
+      after a restart); no retry every few minutes in the log. A good key: Try again sends what waited.
+- [ ] Settings → Scrobbling & sharing: ListenBrainz first, then Last.fm with what needs Pro. The welcome's
+      scrobbling step says a new key needs Pro.
 
 ## Release testing for 2.6.0
 

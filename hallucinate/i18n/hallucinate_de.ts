@@ -4270,6 +4270,14 @@
         <translation>Last.fm war nicht erreichbar: %1</translation>
     </message>
     <message>
+        <source>Importing from Last.fm needs Last.fm Pro now (since 1 December 2026). Importing from ListenBrainz works without it.</source>
+        <translation>Der Import von Last.fm braucht jetzt Last.fm Pro (seit dem 1. Dezember 2026). Der Import von ListenBrainz geht ohne.</translation>
+    </message>
+    <message>
+        <source>Last.fm turned down the API key, so its history can&apos;t be fetched.</source>
+        <translation>Last.fm hat den API-Schlüssel abgelehnt, deshalb kann der Verlauf nicht geholt werden.</translation>
+    </message>
+    <message>
         <source>Last.fm error %1: %2</source>
         <translation>Last.fm-Fehler %1: %2</translation>
     </message>
@@ -7455,8 +7463,16 @@
         <translation>Nicht mit Last.fm verbunden.</translation>
     </message>
     <message>
-        <source>Last.fm turned down the API key: since 1 December 2026 its API needs a Last.fm Pro subscription. Scrobbles wait here; ListenBrainz needs no subscription.</source>
-        <translation>Last.fm hat den API-Schlüssel abgelehnt: Seit dem 1. Dezember 2026 braucht seine API ein Last.fm-Pro-Abo. Die Scrobbles warten hier; ListenBrainz braucht kein Abo.</translation>
+        <source>Last.fm turned down the API key, so scrobbles wait here until you try again or add another key (a new key needs Last.fm Pro).</source>
+        <translation>Last.fm hat den API-Schlüssel abgelehnt, deshalb warten die Scrobbles hier, bis du es erneut versuchst oder einen anderen Schlüssel hinzufügst (ein neuer Schlüssel braucht Last.fm Pro).</translation>
+    </message>
+    <message>
+        <source>Last.fm now asks for Last.fm Pro to scrobble with this key, so scrobbles wait here until you try again.</source>
+        <translation>Last.fm verlangt jetzt Last.fm Pro, um mit diesem Schlüssel zu scrobbeln, deshalb warten die Scrobbles hier, bis du es erneut versuchst.</translation>
+    </message>
+    <message>
+        <source>Last.fm needs Last.fm Pro for loves now: your likes stay here and aren&apos;t sent. Scrobbling goes on.</source>
+        <translation>Last.fm braucht für Loves jetzt Last.fm Pro: Deine Likes bleiben hier und werden nicht gesendet. Das Scrobbeln geht weiter.</translation>
     </message>
     <message>
         <source>Both the Last.fm API key and secret are required.</source>
@@ -7573,6 +7589,10 @@
     <message>
         <source>Offline mode is on, so your Last.fm loves can&apos;t be fetched.</source>
         <translation>Der Offline-Modus ist an, deshalb können deine Last.fm-Loves nicht abgerufen werden.</translation>
+    </message>
+    <message>
+        <source>Fetching your Last.fm loves needs Last.fm Pro now (since 1 December 2026). Scrobbling goes on without it.</source>
+        <translation>Deine Last.fm-Loves zu holen braucht jetzt Last.fm Pro (seit dem 1. Dezember 2026). Das Scrobbeln geht ohne weiter.</translation>
     </message>
     <message>
         <source>Couldn&apos;t fetch your Last.fm loves: %1</source>
@@ -10368,10 +10388,6 @@
         <translation>Ähnliche Künstler von Last.fm auf der Seite eines Künstlers zeigen (sendet den Namen des Künstlers)</translation>
     </message>
     <message>
-        <source>. Needs the Last.fm API key, under Scrobbling &amp; sharing</source>
-        <translation>. Braucht den Last.fm-API-Schlüssel, unter Scrobbling &amp; Teilen</translation>
-    </message>
-    <message>
         <source>Identify songs by their sound with AcoustID (sends each song&apos;s fingerprint and length, nothing else)</source>
         <translation>Titel mit AcoustID am Klang erkennen (sendet Fingerabdruck und Länge jedes Titels, sonst nichts)</translation>
     </message>
@@ -10446,14 +10462,6 @@
     <message>
         <source>Sends now-playing updates, and scrobbles after half a song or four minutes, whichever comes first. Last.fm asks each person for an API key of their own; it and your sign-in stay in the system keyring.</source>
         <translation>Sendet „Läuft gerade“-Meldungen und scrobbelt nach der Hälfte eines Titels oder nach vier Minuten, je nachdem, was zuerst eintritt. Last.fm verlangt von jeder Person einen eigenen API-Schlüssel; er und deine Anmeldung bleiben im Schlüsselbund des Systems.</translation>
-    </message>
-    <message>
-        <source>Since 1 December 2026 Last.fm&apos;s API takes only the key of a Last.fm Pro subscriber. Without Pro, scrobble to ListenBrainz (above): it&apos;s free. Passing your listens on to Last.fm from there is up to you to set up.</source>
-        <translation>Seit dem 1. Dezember 2026 nimmt die API von Last.fm nur noch den Schlüssel eines Last.fm-Pro-Abonnenten. Ohne Pro scrobbelst du zu ListenBrainz (oben): Das ist kostenlos. Deine Hörvorgänge von dort an Last.fm weiterzugeben, richtest du selbst ein.</translation>
-    </message>
-    <message>
-        <source>Last.fm turned down the API key: it needs a Last.fm Pro subscription now. Nothing is sent to Last.fm until you try again, and similar artists, genres and bios come from the free sources meanwhile.</source>
-        <translation>Last.fm hat den API-Schlüssel abgelehnt: Es braucht jetzt ein Last.fm-Pro-Abo. Nichts wird an Last.fm gesendet, bis du es erneut versuchst, und ähnliche Künstler, Genres und Bios kommen solange aus den kostenlosen Quellen.</translation>
     </message>
     <message>
         <source>Try again</source>
@@ -10584,6 +10592,10 @@
         <translation>Last.fm (braucht Last.fm Pro)</translation>
     </message>
     <message>
+        <source>needs Last.fm Pro</source>
+        <translation>braucht Last.fm Pro</translation>
+    </message>
+    <message>
         <source>Connect with your ListenBrainz user token to send now-playing updates and listens. The token stays in the system keyring; listens that can&apos;t be sent wait and are tried again.</source>
         <translation>Verbinde dich mit deinem ListenBrainz-Benutzertoken, um „Läuft gerade“-Meldungen und Hörvorgänge zu senden. Das Token bleibt im Schlüsselbund des Systems; Hörvorgänge, die nicht gesendet werden können, warten und werden erneut versucht.</translation>
     </message>
@@ -10622,6 +10634,18 @@
     <message>
         <source>%1 turned down by ListenBrainz</source>
         <translation>%1 von ListenBrainz abgelehnt</translation>
+    </message>
+    <message>
+        <source>Since 1 December 2026 Last.fm asks for Last.fm Pro: a key you already have still scrobbles and shows what&apos;s playing, but a new key needs Pro, and so do loves, importing your Last.fm history, and Last.fm&apos;s similar artists, genres and bios (without it those come from the free sources). ListenBrainz (above) needs no subscription.</source>
+        <translation>Seit dem 1. Dezember 2026 verlangt Last.fm Last.fm Pro: Ein Schlüssel, den du schon hast, scrobbelt weiter und zeigt, was läuft, aber ein neuer Schlüssel braucht Pro, ebenso Loves, der Import deines Last.fm-Verlaufs und ähnliche Künstler, Genres und Bios von Last.fm (ohne Pro kommen diese aus den kostenlosen Quellen). ListenBrainz (oben) braucht kein Abo.</translation>
+    </message>
+    <message>
+        <source>Last.fm now asks for Last.fm Pro to scrobble with this key. Nothing is sent to Last.fm until you try again.</source>
+        <translation>Last.fm verlangt jetzt Last.fm Pro, um mit diesem Schlüssel zu scrobbeln. Nichts wird an Last.fm gesendet, bis du es erneut versuchst.</translation>
+    </message>
+    <message>
+        <source>Last.fm turned down the API key. Nothing is sent to Last.fm until you try again or add another key (a new key needs Last.fm Pro).</source>
+        <translation>Last.fm hat den API-Schlüssel abgelehnt. Nichts wird an Last.fm gesendet, bis du es erneut versuchst oder einen anderen Schlüssel hinzufügst (ein neuer Schlüssel braucht Last.fm Pro).</translation>
     </message>
     <message>
         <source>Show “Playing now” on ListenBrainz while a song plays (the listen itself waits for the point below)</source>
@@ -13695,8 +13719,8 @@
         <translation>Ich habe den Zugriff erlaubt</translation>
     </message>
     <message>
-        <source>Last.fm&apos;s API needs a key of your own from a Last.fm Pro subscription (since 1 December 2026). If you have one, add it in Settings → Scrobbling &amp; sharing whenever you like; ListenBrainz needs no subscription.</source>
-        <translation>Die API von Last.fm braucht einen eigenen Schlüssel aus einem Last.fm-Pro-Abo (seit dem 1. Dezember 2026). Wenn du eins hast, füg ihn jederzeit unter Einstellungen → Scrobbling &amp; Teilen hinzu; ListenBrainz braucht kein Abo.</translation>
+        <source>Last.fm needs an API key of your own, and a new one needs Last.fm Pro (since 1 December 2026). If you have one, add it in Settings → Scrobbling &amp; sharing whenever you like; ListenBrainz needs no subscription.</source>
+        <translation>Last.fm braucht einen eigenen API-Schlüssel, und ein neuer braucht Last.fm Pro (seit dem 1. Dezember 2026). Wenn du einen hast, füg ihn jederzeit unter Einstellungen → Scrobbling &amp; Teilen hinzu; ListenBrainz braucht kein Abo.</translation>
     </message>
     <message>
         <source>Skip setup</source>
@@ -13722,12 +13746,12 @@
 <context>
     <name>WhatsNew</name>
     <message>
-        <source>From 1 December, Last.fm&apos;s API needs a Last.fm Pro subscription. Without one, scrobble to ListenBrainz (free): Settings → Scrobbling &amp; sharing.</source>
-        <translation>Ab dem 1. Dezember braucht die API von Last.fm ein Last.fm-Pro-Abo. Ohne eins scrobbelst du zu ListenBrainz (kostenlos): Einstellungen → Scrobbling &amp; Teilen.</translation>
+        <source>Last.fm scrobbling still works with the key you have. Since 1 December, Last.fm needs Last.fm Pro for new keys, loves and its lookups.</source>
+        <translation>Das Scrobbeln zu Last.fm funktioniert mit deinem Schlüssel weiter. Seit dem 1. Dezember braucht Last.fm für neue Schlüssel, Loves und seine Abfragen Last.fm Pro.</translation>
     </message>
     <message>
-        <source>Bring your Last.fm history and loves over before then, while your key still works (Settings → Scrobbling &amp; sharing).</source>
-        <translation>Hol deinen Last.fm-Verlauf und deine Loves vorher herüber, solange dein Schlüssel noch funktioniert (Einstellungen → Scrobbling &amp; Teilen).</translation>
+        <source>Without Pro, similar artists, genres and bios come from the free sources, and your likes stay here. ListenBrainz needs no subscription.</source>
+        <translation>Ohne Pro kommen ähnliche Künstler, Genres und Bios aus den kostenlosen Quellen, und deine Likes bleiben hier. ListenBrainz braucht kein Abo.</translation>
     </message>
     <message>
         <source>Merge duplicates: Library health shows which copy stays, and it gets the others&apos; likes, plays and playlist places.</source>

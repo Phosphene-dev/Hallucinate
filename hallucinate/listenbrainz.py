@@ -162,9 +162,23 @@ def fetch_lastfm_history(user, api_key, progress=None, max_pages=500):
         try:
             with net.urlopen(Request(url, headers={"User-Agent": f"Hallucinate/{__version__}"}), timeout=20) as r:
                 data = json.loads(r.read().decode("utf-8"))
-        except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+        except HTTPError as exc:  # (Last.fm says why in the body: Pro needed, say)
+            try:
+                data = json.loads(exc.read().decode("utf-8"))
+            except (OSError, ValueError):
+                data = None
+            if not (isinstance(data, dict) and "error" in data):
+                raise RuntimeError(fill(translate("ListenBrainz", "Couldn't reach Last.fm: %1"), _words(exc))) from exc
+        except (URLError, TimeoutError, OSError, ValueError) as exc:
             raise RuntimeError(fill(translate("ListenBrainz", "Couldn't reach Last.fm: %1"), _words(exc))) from exc
         if "error" in data:
+            from .core import lastfm
+            why = lastfm.refusal(data["error"], str(data.get("message") or ""))
+            if why == "pro":
+                raise RuntimeError(translate("ListenBrainz", "Importing from Last.fm needs Last.fm Pro now (since 1 December "
+                                             "2026). Importing from ListenBrainz works without it."))
+            if why == "key":
+                raise RuntimeError(translate("ListenBrainz", "Last.fm turned down the API key, so its history can't be fetched."))
             raise RuntimeError(fill(translate("ListenBrainz", "Last.fm error %1: %2"), data["error"], data.get("message", "")))
         got, pages = parse_lastfm_page(data)
         items += got

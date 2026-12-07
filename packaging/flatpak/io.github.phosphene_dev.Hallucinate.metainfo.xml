@@ -95,10 +95,10 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="2.6.1" date="2026-11-18">
+    <release version="2.6.1" date="2026-12-07">
       <description>
-        <p>Ready for Last.fm's paid API: from 1 December 2026 a Last.fm key works only for a Last.fm Pro subscriber. When Last.fm turns a key down, Hallucinate says so once, keeps the scrobbles waiting instead of retrying, and takes similar artists, genres and bios from the free sources.</p>
-        <p>ListenBrainz, free and open, comes first in Settings. Bring your Last.fm history and loves over while your key still works.</p>
+        <p>Ready for Last.fm's Pro change of 1 December 2026: a key you already have still scrobbles, while loves, history import and Last.fm's lookups need Last.fm Pro. Without it, similar artists, genres and bios come from the free sources, your likes stay as they are, and scrobbling goes on.</p>
+        <p>A key Last.fm turns down is said once and not asked with again; scrobbles wait until you try again. ListenBrainz, which needs no subscription, comes first in Settings.</p>
       </description>
     </release>
     <release version="2.6.0" date="2026-11-18">

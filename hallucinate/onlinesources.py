@@ -18,9 +18,9 @@ BIO_SOURCES = ("Wikipedia", "Last.fm", "Discogs")
 
 
 def usable_lastfm_key(key):
-    """The Last.fm key the lookups may use: none while Last.fm turns it down (it needs Pro from 1 December 2026),
-    so they go to the free sources."""
-    return "" if lastfm.key_refused() else (key or "")
+    """The Last.fm key the lookups may use: none while Last.fm turns the key down, or says its lookups need Pro
+    (since 1 December 2026), so they go to the free sources."""
+    return (key or "") if lastfm.usable_for_lookups() else ""
 
 
 class OnlineSources(QObject):
