@@ -674,3 +674,37 @@ def test_importing_last_fm_history_without_pro_says_so(monkeypatch):
     with pytest.raises(RuntimeError) as err:
         listenbrainz.fetch_lastfm_history("someone", "key")
     assert "needs Last.fm Pro" in str(err.value) and "reach" not in str(err.value)
+
+
+def test_lookups_needing_pro_is_remembered_and_cleared(qapp, monkeypatch):
+    """Told once that its lookups need Pro, Hallucinate remembers it across restarts (so it doesn't ask again
+    and store nothing found), shows it in Settings at once, and asks again after Try again or a new key."""
+    from PySide6.QtCore import QSettings
+
+    from hallucinate import onlinesources
+    from hallucinate.core import lastfm
+
+    monkeypatch.setattr(onlinesources.keyring, "get_password", lambda *_a: None)
+    QSettings("hallucinate", "hallucinate").remove("lastfm/lookupsNeedPro")
+    lastfm.set_lookups_need_pro(False)
+    sources = onlinesources.OnlineSources(lambda: "key")
+    changed = []
+    sources.changed.connect(lambda: changed.append(1))
+    try:
+        assert sources.lastfm_key() == "key"
+        lastfm.set_lookups_need_pro(True)
+        qapp.processEvents()
+        assert changed and sources.lastfm_key() == "" and not sources.lastfmAvailable
+        assert QSettings("hallucinate", "hallucinate").value("lastfm/lookupsNeedPro", False, bool)
+        sources.shutdown()
+        lastfm.set_lookups_need_pro(False)  # (as if restarted)
+        again = onlinesources.OnlineSources(lambda: "key")
+        assert lastfm.lookups_need_pro() and again.lastfm_key() == ""
+        lastfm.set_lookups_need_pro(False)  # (Try again, or a new key)
+        qapp.processEvents()
+        assert again.lastfm_key() == "key"
+        assert not QSettings("hallucinate", "hallucinate").value("lastfm/lookupsNeedPro", False, bool)
+        again.shutdown()
+    finally:
+        lastfm.set_lookups_need_pro(False)
+        QSettings("hallucinate", "hallucinate").remove("lastfm/lookupsNeedPro")

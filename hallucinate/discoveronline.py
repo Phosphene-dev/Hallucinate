@@ -31,6 +31,11 @@ from .core.i18n import fill, translate
 
 logger = logging.getLogger(__name__)
 
+
+def lastfm_lookups_ok():
+    from .core import lastfm
+    return lastfm.usable_for_lookups()
+
 FOLLOW = {"top50": 50, "top200": 200, "all": 0}
 WINDOWS = (30, 90, 180, 365)
 SIMILAR_SOURCES = ("listenbrainz", "deezer", "lastfm")
@@ -477,6 +482,9 @@ class OnlineDiscover(QObject):
                     names = core.similar_deezer(name)
                 else:
                     names = core.similar_lastfm(name, o["lastfm"])
+                    if not lastfm_lookups_ok():
+                        break  # (Last.fm said it needs Pro, or turned the key down: nothing found is stored, and
+                        # the next look-up goes to ListenBrainz instead)
             except (OSError, ValueError) as exc:
                 logger.info("Couldn't look up similar artists: %s", exc)
                 continue

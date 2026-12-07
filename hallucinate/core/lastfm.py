@@ -69,8 +69,18 @@ def lookups_need_pro():
     return _pro_needed.is_set()
 
 
+_listeners = []  # called (on whichever thread) when the lookups flag changes: OnlineSources remembers and shows it
+
+
 def set_lookups_need_pro(on):
+    was = _pro_needed.is_set()
     (_pro_needed.set if on else _pro_needed.clear)()
+    if was != bool(on):
+        for listener in list(_listeners):
+            try:
+                listener(bool(on))
+            except RuntimeError:  # (its object is gone)
+                _listeners.remove(listener)
 
 
 def usable_for_lookups():

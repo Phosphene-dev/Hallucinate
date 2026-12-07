@@ -372,8 +372,12 @@ class MetadataEditor(QObject):
 
     @Slot(str, str, bool)
     def setCoverFromFile(self, album_key, url, embed):
-        self._run(lambda db, k, u, e: self._store_cover(db, k, open(_local_path(u), "rb").read(artfetch.MAX_BYTES), e),
-                  album_key, url, embed)
+        def store(db, k, u, e):
+            with open(_local_path(u), "rb") as fh:  # (closed at once, not whenever the collector gets to it)
+                data = fh.read(artfetch.MAX_BYTES)
+            return self._store_cover(db, k, data, e)
+
+        self._run(store, album_key, url, embed)
 
     @Slot(str, str, str, bool)
     def fetchCover(self, album_key, artist, album, embed):

@@ -30,12 +30,19 @@ class OnlineSources(QObject):
     _stored = Signal(str)  # a keyring write finished: "" or what went wrong
     _tm_late = Signal(object)
     _tm_checked = Signal(str, str)  # key, error ("bad": not accepted)
+    _pro_flag = Signal(bool)  # (from any thread) Last.fm's lookups need Pro, or no longer do
 
     def __init__(self, lastfm_key=None, parent=None):
         super().__init__(parent)
         raw = lastfm_key or (lambda: "")
         self._lastfm_key = lambda: usable_lastfm_key(raw())
         self._settings = QSettings("hallucinate", "hallucinate")
+        # Last.fm said its lookups need Pro for this key: remembered, so a restart doesn't ask again (and store
+        # nothing found) before the free sources are used; a new key or Try again clears it
+        if self._settings.value("lastfm/lookupsNeedPro", False, bool):
+            lastfm.set_lookups_need_pro(True)
+        self._pro_flag.connect(self._on_pro_flag)
+        lastfm._listeners.append(self._pro_flag.emit)
         self._token, self._user = "", ""
         self._status, self._busy = "", False
         self._loaded = threading.Event()
@@ -77,6 +84,17 @@ class OnlineSources(QObject):
         self.changed.emit()
 
     # --- what QML shows ---------------------------------------------------------------------------------
+    @Slot(bool)
+    def _on_pro_flag(self, on):
+        self._settings.setValue("lastfm/lookupsNeedPro", bool(on))
+        self.changed.emit()
+
+    def shutdown(self):
+        try:
+            lastfm._listeners.remove(self._pro_flag.emit)
+        except ValueError:
+            pass
+
     @Property(bool, notify=changed)
     def discogsConnected(self):
         return bool(self._token)

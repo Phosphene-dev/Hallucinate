@@ -376,3 +376,34 @@ def test_artists_like_yours_from_lastfm_fall_back_without_a_key_it_takes(qapp, d
         assert o._similar_source() == "lastfm"
     finally:
         o.shutdown()
+
+
+def test_without_pro_last_fm_stores_no_empty_lists(qapp, db, tmp_path, monkeypatch, settings):
+    """Last.fm answering that its lookups need Pro: the look-up stops at once and stores nothing (an empty list
+    stored as found would leave the shelf empty for two weeks after a restart)."""
+    from hallucinate import discoveronline
+    from hallucinate.core import lastfm
+
+    asked = []
+
+    def similar(name, key):
+        asked.append(name)
+        lastfm.set_lookups_need_pro(True)
+        return []
+
+    monkeypatch.setattr(od, "similar_lastfm", similar)
+    stored = []
+    monkeypatch.setattr(od, "store_similar", lambda *a: stored.append(a))
+    monkeypatch.setattr(od, "top_artists", lambda db, n: [("a", "Alpha"), ("b", "Beta"), ("c", "Gamma")])
+    monkeypatch.setattr(od, "similar_fetched", lambda *a: 0)
+    monkeypatch.setattr(od, "suggestions", lambda *a: [])
+    sources = LastfmSources()
+    sources.lastfm = "key"
+    o = discoveronline.OnlineDiscover(tmp_path / "lib.db", tmp_path, None, None, sources, autostart=False)
+    try:
+        o._look_up_similar(db, {"source": "lastfm", "seeds": 3, "lastfm": "key", "force": False, "pictures": False,
+                                "generation": o._generation})
+        assert asked == ["Alpha"] and stored == []
+    finally:
+        o.shutdown()
+        lastfm.set_lookups_need_pro(False)

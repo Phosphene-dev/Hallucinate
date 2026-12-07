@@ -388,7 +388,8 @@ class LastFmScrobbler(QObject):
         logger.warning("Last.fm turned down %s: %s", "the API key" if why == "key" else "scrobbling without Pro", error)
         self._refused = why
         self._qsettings.setValue("lastfm/refused", why)
-        lastfm_api.set_key_refused(why == "key")
+        if why == "key":
+            lastfm_api.set_key_refused(True)
         self._retry_at = math.inf  # (asking again won't change its mind)
         self._pending_nowplaying = None
         self._set_status(
@@ -418,8 +419,14 @@ class LastFmScrobbler(QObject):
 
     @Slot()
     def retryNow(self):
-        """Send what's waiting now instead of after the back-off (and try a key Last.fm turned down again)."""
+        """Send what's waiting now instead of after the back-off (and try a key Last.fm turned down again, its
+        lookups and loves too: Pro may have been taken out since)."""
         self._retry_at, self._retry_delay = 0.0, 5.0
+        if self._refused or self._loves_need_pro or lastfm_api.lookups_need_pro():
+            lastfm_api.set_lookups_need_pro(False)
+            if self._loves_need_pro:
+                self._loves_need_pro = False
+                self.syncChanged.emit()
         if self._pending_nowplaying:
             self._send_nowplaying()
         self._send_pending()
@@ -464,7 +471,9 @@ class LastFmScrobbler(QObject):
                 return
             self._api_key, self._api_secret = api_key, api_secret
             self._retry_at = 0.0
-            self._accepted()  # (a new key: Last.fm is asked again)
+            self._accepted()  # (a new key: Last.fm is asked again, the lookups too)
+            lastfm_api.set_lookups_need_pro(False)
+            self._loves_need_pro = False
             self.statusChanged.emit()
             self._set_status(translate("Scrobbling", "Last.fm API credentials saved securely. ")
                              + (translate("Scrobbling", "Turn off offline mode (Settings → Online & privacy) to connect your account.")
