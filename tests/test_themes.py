@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
-from conftest import wait_for
+from conftest import release_qml, wait_for
 from PySide6.QtCore import Q_ARG, Q_RETURN_ARG, QCoreApplication, QMetaObject, QObject, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QIcon, QImage
 from PySide6.QtQml import QQmlApplicationEngine
@@ -550,7 +550,7 @@ def test_settings_theme_switcher_updates_the_live_window(qapp, tmp_path, monkeyp
     assert not qml_warnings
 
     window.close()
-    del editor, device_picker, picker_text, picker, window, engine
+    del editor, device_picker, picker_text, picker, window
     qapp.processEvents()
     translations.shutdown()
     scrobbler.shutdown()
@@ -573,6 +573,8 @@ def test_settings_theme_switcher_updates_the_live_window(qapp, tmp_path, monkeyp
     sounds_like.shutdown()
     online_discover.shutdown()
     library.shutdown()
+    release_qml(engine)  # (the window's items and textures, now and not in some later test)
+    del engine
     qapp.setFont(old_font)
 
 

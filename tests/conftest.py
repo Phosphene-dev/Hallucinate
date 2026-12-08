@@ -166,6 +166,23 @@ def _no_cyclic_qobjects():
         )
 
 
+def release_qml(engine, *items):
+    """Delete a test's QML items and engine now, and what deleting them queues.
+
+    QML deletes with deleteLater, which tests (running processEvents outside any event loop) never carry out:
+    a window's items, its Canvas textures and the like then waited for the next explicit flush, many tests on,
+    and were freed long after their engine and window, by the ten thousand (a segfault in whichever test
+    flushed, depending on what had reused the memory)."""
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    for item in items:
+        item.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    engine.deleteLater()
+    for _ in range(3):  # (each round can queue more: the engine, then its items, then their textures)
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
 @pytest.fixture(autouse=True)
 def _crash_stacks_stay_on(request):
     """Keep a native crash's Python stacks going to the test output.

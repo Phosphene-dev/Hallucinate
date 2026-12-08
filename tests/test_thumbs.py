@@ -1,6 +1,7 @@
 """The cover thumbnail cache: whole files only, however many views ask for the same cover at once."""
 import threading
 
+from conftest import release_qml
 from PySide6.QtGui import QColor, QImage
 
 from hallucinate.thumbs import complete, load_thumbnail
@@ -97,6 +98,7 @@ def test_a_cover_tries_again_at_a_new_address(qapp):
     assert "~1-111" in second and "~2-222" in third
     from hallucinate.thumbs import ArtProvider
     assert ArtProvider.parse(third.split("image://art/")[1])[0] == 64
+    release_qml(engine, cover)
 
 
 def test_a_cover_written_late_still_turns_up(qapp, tmp_path):
@@ -125,9 +127,11 @@ def test_a_cover_written_late_still_turns_up(qapp, tmp_path):
     cover.setProperty("attempt", 6)  # (the quick tries are spent, as they were when it gave up)
     cover.setProperty("tryTag", "6-1")
     assert wait_for(lambda: cover.property("missing"), timeout=5)
-    make_cover(late)
-    assert wait_for(lambda: not cover.property("missing") and cover.property("attempt") > 6, timeout=15)
-    cover.deleteLater()
+    try:
+        make_cover(late)
+        assert wait_for(lambda: not cover.property("missing") and cover.property("attempt") > 6, timeout=15)
+    finally:
+        release_qml(engine, cover)
 
 
 def test_covers_come_with_their_corners_round(qapp, tmp_path):
@@ -200,3 +204,5 @@ def test_covers_come_with_their_corners_round(qapp, tmp_path):
                                 for g, c in zip(shown(), colours)), timeout=10), shown()
     assert all(QColor(corner).lightness() < 60 for _centre, corner in shown())  # (the black behind shows there)
     window.close()
+    del covers
+    release_qml(engine)
