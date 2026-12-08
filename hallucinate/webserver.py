@@ -180,7 +180,8 @@ class Pairing:
         with self._lock:
             if not self._code or time.monotonic() > self._until:
                 return False
-            if hmac.compare_digest(str(code or "").strip(), self._code):
+            # (as bytes: compare_digest refuses a str with anything but ASCII, and any text can be sent here)
+            if hmac.compare_digest(str(code or "").strip().encode("utf-8", "replace"), self._code.encode("ascii")):
                 self._code, self._until = "", 0.0
                 return True
             self._tries += 1
