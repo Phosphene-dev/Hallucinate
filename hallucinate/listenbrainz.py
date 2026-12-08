@@ -21,6 +21,7 @@ DEFAULT_URL = "https://api.listenbrainz.org"
 KEYRING_SERVICE = "Hallucinate ListenBrainz"
 MAX_RETRY_SECONDS = 900
 MAX_BATCH = 100  # listens sent in one submit-listens ("import" for more than one)
+MAX_LOVES = 5000  # loves fetched at most when you import them
 logger = logging.getLogger(__name__)
 
 
@@ -153,6 +154,34 @@ def fetch_listenbrainz_history(base, user, token=None, progress=None, limit=1000
     return items
 
 
+def lookup_recording(base, artist, title):
+    """The MusicBrainz recording ListenBrainz matches to this artist and title ("" when it knows none): loves
+    (feedback) are given to a recording, not to a name."""
+    data = lb_request(base, "/1/metadata/lookup/", params={"artist_name": artist, "recording_name": title})
+    return str((data or {}).get("recording_mbid") or "") if isinstance(data, dict) else ""
+
+
+def fetch_loves(base, user, token=None, limit=MAX_LOVES):
+    """(artist, title) of every recording you've loved on ListenBrainz, newest first (up to `limit`)."""
+    pairs, offset = [], 0
+    while len(pairs) < limit:
+        data = lb_request(base, f"/1/feedback/user/{quote(user, safe='')}/get-feedback", token,
+                          params={"score": 1, "metadata": "true", "count": 100, "offset": offset})
+        items = (data.get("feedback") or []) if isinstance(data, dict) else []
+        if not items:
+            break
+        for item in items:
+            meta = (item or {}).get("track_metadata") or {}
+            artist, title = meta.get("artist_name") or "", meta.get("track_name") or ""
+            if artist and title:
+                pairs.append((artist, title))
+        offset += len(items)
+        total = data.get("total_count")
+        if isinstance(total, int) and offset >= total:
+            break
+    return pairs[:limit]
+
+
 def fetch_lastfm_history(user, api_key, progress=None, max_pages=500):
     from .scrobbling import API_URL
     items, page, pages = [], 1, 1
@@ -198,6 +227,8 @@ class ListenBrainzScrobbler(QObject):
     importFinished = Signal(int)  # new listens added
     deliveryChanged = Signal()  # rejectedCount, rejected or lastError changed
     listenPointChanged = Signal()
+    lovesChanged = Signal()  # syncLoves, lovesBusy or lovesAvailable changed
+    _lovesDone = Signal(object)  # [(artist, title)] fetched, or what went wrong
     _jobFinished = Signal(str, object, str)
     _importDone = Signal(object, str)
     _stored = Signal(str, object)  # a keyring write finished: (what went wrong or "", what to do next)
@@ -239,11 +270,21 @@ class ListenBrainzScrobbler(QObject):
         self._qsettings = QSettings("hallucinate", "hallucinate")
         self._listen_point = listen_point(self._qsettings.value("listenbrainz/listenPoint", "rule"))
         self._now_playing = self._qsettings.value("listenbrainz/nowPlaying", True, bool)  # "Playing now"
+        # liking a song loves it on ListenBrainz (free, unlike Last.fm's loves since its Pro change)
+        self._sync_loves = self._qsettings.value("listenbrainz/syncLoves", True, bool)
+        self._loves_busy = False
+        self._love_queue = []  # [(artist, title, score)] waiting to be sent, in order
+        self._love_lock = threading.Lock()
+        self._love_sending = False
         self._load_keyring()
         self._load_queue()
         self._jobFinished.connect(self._on_job_finished)
         self._importDone.connect(self._on_import_done)
         self._stored.connect(self._on_stored)
+        self._lovesDone.connect(self._on_loves_done)
+        self.connectionChanged.connect(self.lovesChanged)
+        if userlib is not None and hasattr(userlib, "likeChanged"):
+            userlib.likeChanged.connect(self.love)
         self._timer = QTimer(self)
         self._timer.setInterval(1000)
         self._timer.timeout.connect(self._tick)
@@ -531,6 +572,7 @@ class ListenBrainzScrobbler(QObject):
                 self._server = getattr(self, "_pending_server", "")
                 self._base = self._server or DEFAULT_URL
                 self._qsettings.setValue("listenbrainz/server", self._server)
+                self._qsettings.setValue("listenbrainz/lovesNoticeShown", True)  # (the switch is right there)
                 self.connectionChanged.emit()
                 self._set_status(fill(translate("ListenBrainz", "Connected to %1 as %2."), server_label(self._server), self._user))
                 self._send_now_playing()
@@ -657,6 +699,110 @@ class ListenBrainzScrobbler(QObject):
             return result
 
         self._start("submit", submit, item=batch)
+
+    # --- loves ⇄ Liked Songs ---------------------------------------------------------
+    @Property(bool, notify=lovesChanged)
+    def lovesAvailable(self):
+        """Loves can go to ListenBrainz: connected to listenbrainz.org (servers of your own don't all keep them)."""
+        return self.connected and not self._server
+
+    @Property(bool, notify=lovesChanged)
+    def syncLoves(self):
+        """Liking a song loves it on ListenBrainz, and unliking takes the love back."""
+        return self._sync_loves
+
+    @Slot(bool)
+    def setSyncLoves(self, on):
+        self._sync_loves = bool(on)
+        self._qsettings.setValue("listenbrainz/syncLoves", self._sync_loves)
+        if not self._sync_loves:
+            with self._love_lock:
+                self._love_queue.clear()
+        self.lovesChanged.emit()
+
+    @Property(bool, notify=lovesChanged)
+    def lovesBusy(self):
+        return self._loves_busy
+
+    @Property(bool, notify=lovesChanged)
+    def lovesNotice(self):
+        """Say once that liking a song now loves it on ListenBrainz (to someone connected before 2.7)."""
+        return (self.lovesAvailable and self._sync_loves
+                and not self._qsettings.value("listenbrainz/lovesNoticeShown", False, bool))
+
+    @Slot()
+    def lovesNoticeShown(self):
+        self._qsettings.setValue("listenbrainz/lovesNoticeShown", True)
+        self.lovesChanged.emit()
+
+    def love(self, tracks, loved):
+        """Love (or take back the love for) these [(artist, title)] on ListenBrainz, in order, in the background.
+        Nothing while offline, with the switch off or on a server of your own; a song ListenBrainz can't match to
+        a recording is skipped, and a failure is logged, not retried."""
+        if not (self._sync_loves and self.lovesAvailable) or self._closing or net.is_offline():
+            return
+        score = 1 if loved else 0  # (0 takes the feedback away; -1 would be "hate")
+        with self._love_lock:
+            self._love_queue.extend((a, t, score) for a, t in list(tracks)[:200] if a and t)
+            if self._love_sending or not self._love_queue:
+                return
+            self._love_sending = True
+        base, token = self._base, self._token
+        threading.Thread(target=self._send_loves, args=(base, token), name="listenbrainz-love", daemon=True).start()
+
+    def _send_loves(self, base, token):
+        while True:
+            with self._love_lock:
+                if self._closing or not self._love_queue:
+                    self._love_sending = False
+                    return
+                artist, title, score = self._love_queue.pop(0)
+            try:
+                mbid = lookup_recording(base, artist, title)
+                if not mbid:
+                    logger.info("ListenBrainz knows no recording for %s – %s: not loved there", artist, title)
+                    continue
+                lb_request(base, "/1/feedback/recording-feedback", token, {"recording_mbid": mbid, "score": score})
+            except Rejected as exc:  # (the token, most likely: the rest would be turned down the same way)
+                logger.info("ListenBrainz turned down a love: %s", exc)
+                with self._love_lock:
+                    self._love_queue.clear()
+                    self._love_sending = False
+                return
+            except RuntimeError as exc:
+                logger.info("Couldn't send a love to ListenBrainz: %s", exc)
+
+    @Slot()
+    def importLoves(self):
+        """Like the library's songs you've loved on ListenBrainz."""
+        if self._loves_busy or self._closing or not self.lovesAvailable:
+            return
+        if net.is_offline():
+            self._set_status(translate("ListenBrainz", "Offline mode is on, so your ListenBrainz loves can't be fetched."))
+            return
+        self._loves_busy = True
+        self.lovesChanged.emit()
+        base, user, token = self._base, self._user, self._token
+
+        def run():
+            try:
+                result = fetch_loves(base, user, token)
+            except (RuntimeError, KeyError, TypeError, ValueError, AttributeError) as exc:
+                result = str(exc) or type(exc).__name__
+            if not self._closing:
+                self._lovesDone.emit(result)
+
+        threading.Thread(target=run, name="listenbrainz-loves", daemon=True).start()
+
+    @Slot(object)
+    def _on_loves_done(self, result):
+        self._loves_busy = False
+        self.lovesChanged.emit()
+        if isinstance(result, str):
+            self._set_status(fill(translate("ListenBrainz", "Couldn't fetch your ListenBrainz loves: %1"), result))
+            return
+        if self.userlib is not None:
+            self.userlib.likeLoved(result, "listenbrainz")
 
     # --- history import ----------------------------------------------------------
     @Slot(str, str)

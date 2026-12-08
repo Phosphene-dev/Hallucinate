@@ -747,12 +747,16 @@
         <translation>Artistas parecidos</translation>
     </message>
     <message>
-        <source>Asking Last.fm…</source>
-        <translation>Consultando o Last.fm…</translation>
-    </message>
-    <message>
         <source>From Last.fm</source>
         <translation>Do Last.fm</translation>
+    </message>
+    <message>
+        <source>Looking them up…</source>
+        <translation>Buscando…</translation>
+    </message>
+    <message>
+        <source>From ListenBrainz</source>
+        <translation>Do ListenBrainz</translation>
     </message>
     <message>
         <source>Play a mix</source>
@@ -4363,6 +4367,14 @@
     <message>
         <source>invalid response</source>
         <translation>resposta inválida</translation>
+    </message>
+    <message>
+        <source>Offline mode is on, so your ListenBrainz loves can&apos;t be fetched.</source>
+        <translation>O modo off-line está ligado, então seus loves do ListenBrainz não podem ser buscados.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t fetch your ListenBrainz loves: %1</source>
+        <translation>Não foi possível buscar seus loves do ListenBrainz: %1</translation>
     </message>
     <message>
         <source>Choose ListenBrainz or Last.fm as the import source.</source>
@@ -10332,10 +10344,6 @@
         <translation>Esquecer</translation>
     </message>
     <message>
-        <source>offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</source>
-        <translation>modo off-line internet rede privacidade conexão letras lrclib gêneros bios biografia wikipedia discogs token musicbrainz last.fm tags artistas parecidos descobrir acoustid impressão digital identificar reconhecer som offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</translation>
-    </message>
-    <message>
         <source>Offline mode</source>
         <translation>Modo off-line</translation>
     </message>
@@ -10382,10 +10390,6 @@
     <message>
         <source>Where artist bios come from</source>
         <translation>De onde vêm as bios dos artistas</translation>
-    </message>
-    <message>
-        <source>Show similar artists from Last.fm on an artist&apos;s page (sends the artist&apos;s name)</source>
-        <translation>Mostrar artistas parecidos do Last.fm na página de um artista (envia o nome do artista)</translation>
     </message>
     <message>
         <source>Identify songs by their sound with AcoustID (sends each song&apos;s fingerprint and length, nothing else)</source>
@@ -10604,6 +10608,14 @@
         <translation>Conecte com seu token de usuário do ListenBrainz para enviar o que está tocando e suas escutas. O token fica no chaveiro do sistema; escutas que não puderem ser enviadas esperam e são tentadas de novo.</translation>
     </message>
     <message>
+        <source>offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz listenbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</source>
+        <translation>modo off-line internet rede privacidade conexão letras lrclib gêneros bios biografia wikipedia discogs token musicbrainz listenbrainz last.fm tags artistas parecidos descobrir acoustid impressão digital identificar reconhecer som offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz listenbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</translation>
+    </message>
+    <message>
+        <source>Show similar artists on an artist&apos;s page, from ListenBrainz, or from Last.fm with Pro (sends the artist&apos;s name)</source>
+        <translation>Mostrar artistas parecidos na página de um artista, do ListenBrainz, ou do Last.fm com Pro (envia o nome do artista)</translation>
+    </message>
+    <message>
         <source>Use another server that speaks the ListenBrainz API (Maloja, Koito, Multi-Scrobbler…)</source>
         <translation>Usar outro servidor que fala a API do ListenBrainz (Maloja, Koito, Multi-Scrobbler…)</translation>
     </message>
@@ -10654,6 +10666,14 @@
     <message>
         <source>Count a listen after</source>
         <translation>Contar uma escuta depois de</translation>
+    </message>
+    <message>
+        <source>Liking a song loves it on ListenBrainz (and unliking takes the love back)</source>
+        <translation>Curtir uma música dá love no ListenBrainz (e descurtir tira o love)</translation>
+    </message>
+    <message>
+        <source>Like the songs I&apos;ve loved on ListenBrainz</source>
+        <translation>Curtir as músicas que dei love no ListenBrainz</translation>
     </message>
     <message>
         <source>Count songs heard on internet radio on Last.fm and ListenBrainz</source>
@@ -14509,6 +14529,17 @@
         <translation>%1 movido para a lixeira</translation>
     </message>
     <message numerus="yes">
+        <source>Liked %n song(s) you&apos;d loved on ListenBrainz</source>
+        <translation>
+            <numerusform>Curtida %n música que você deu love no ListenBrainz</numerusform>
+            <numerusform>Curtidas %n músicas que você deu love no ListenBrainz</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No new songs to like from your ListenBrainz loves</source>
+        <translation>Nenhuma música nova para curtir dos seus loves do ListenBrainz</translation>
+    </message>
+    <message numerus="yes">
         <source>Liked %n song(s) you&apos;d loved on Last.fm</source>
         <translation>
             <numerusform>Curtida %n música que você deu love no Last.fm</numerusform>
@@ -14526,6 +14557,14 @@
     <message>
         <source>Turn them back on</source>
         <translation>Ligar de novo</translation>
+    </message>
+    <message>
+        <source>Liking a song now loves it on ListenBrainz too, and unliking takes the love back (Settings → Scrobbling &amp; sharing).</source>
+        <translation>Curtir uma música agora também dá love no ListenBrainz, e descurtir tira o love (Configurações → Scrobbling e compartilhamento).</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Desligar</translation>
     </message>
     <message>
         <source>Hallucinate closed unexpectedly</source>

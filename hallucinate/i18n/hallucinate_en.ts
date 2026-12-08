@@ -1497,6 +1497,13 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>Liked %n song(s) you'd loved on ListenBrainz</source>
+        <translation>
+            <numerusform>Liked %n song you'd loved on ListenBrainz</numerusform>
+            <numerusform>Liked %n songs you'd loved on ListenBrainz</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Liked %n song(s) you'd loved on Last.fm</source>
         <translation>
             <numerusform>Liked %n song you'd loved on Last.fm</numerusform>

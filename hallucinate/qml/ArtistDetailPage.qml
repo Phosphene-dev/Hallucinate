@@ -579,7 +579,7 @@ label: qsTr("play(s)", "", page.profile.plays || 0)
                         spacing: 14
                         SectionHeader {
                             title: qsTr("Similar artists")
-                            subtitle: similarBox.found.busy ? qsTr("Asking Last.fm…") : qsTr("From Last.fm")
+                            subtitle: similarBox.found.busy ? qsTr("Looking them up…") : similarBox.found.source === "Last.fm" ? qsTr("From Last.fm") : qsTr("From ListenBrainz")
                         }
                         Text {
                             textFormat: Text.PlainText

@@ -342,3 +342,142 @@ def test_a_server_of_your_own_is_normalised_and_remembered(monkeypatch, qapp, tm
     finally:
         s._qsettings.remove("listenbrainz/server")
         s.shutdown()
+
+
+def test_loves_are_fetched_page_by_page(monkeypatch):
+    calls = []
+
+    def request(base, path, token=None, payload=None, params=None):
+        calls.append((path, dict(params or {})))
+        items = [{"score": 1, "track_metadata": {"artist_name": "Björk", "track_name": f"Song {params['offset'] + i}"}}
+                 for i in range(100 if params["offset"] == 0 else 20)]
+        items.append({"score": 1, "track_metadata": {"artist_name": "", "track_name": "no artist"}})  # skipped
+        return {"feedback": items, "total_count": 122, "offset": params["offset"]}
+
+    monkeypatch.setattr(listenbrainz, "lb_request", request)
+    pairs = listenbrainz.fetch_loves("https://api.listenbrainz.org", "a user/x", "tok")
+    assert len(pairs) == 120 and pairs[0] == ("Björk", "Song 0")
+    assert calls[0][0] == "/1/feedback/user/a%20user%2Fx/get-feedback"
+    assert calls[0][1] == {"score": 1, "metadata": "true", "count": 100, "offset": 0}
+    assert [c[1]["offset"] for c in calls] == [0, 101]  # stops once total_count is reached
+
+
+class FakeUserLib(QObject):
+    likeChanged = Signal(object, bool)
+
+    def __init__(self):
+        super().__init__()
+        self.loved = []
+
+    def likeLoved(self, pairs, source="lastfm"):
+        self.loved.append((pairs, source))
+
+
+def _loves_scrobbler(tmp_path, monkeypatch, request, userlib=None):
+    monkeypatch.setattr(listenbrainz.keyring, "get_password", lambda service, user: None)
+    monkeypatch.setattr(listenbrainz, "lb_request", request)
+    scrobbler = ListenBrainzScrobbler(FakePlayer(), tmp_path, userlib)
+    scrobbler._timer.stop()
+    scrobbler._token, scrobbler._user = "token", "listener"
+    return scrobbler
+
+
+def test_likes_love_songs_on_listenbrainz_in_order(tmp_path, monkeypatch, qapp):
+    sent = []
+
+    def request(base, path, token=None, payload=None, params=None):
+        if path == "/1/metadata/lookup/":
+            title = params["recording_name"]
+            return {} if title == "Unknown" else {"recording_mbid": f"mbid-{title}", "recording_name": title}
+        sent.append((path, token, payload))
+        return {"status": "ok"}
+
+    lib = FakeUserLib()
+    scrobbler = _loves_scrobbler(tmp_path, monkeypatch, request, lib)
+    try:
+        assert scrobbler.lovesAvailable and scrobbler.syncLoves  # on by default with listenbrainz.org
+        lib.likeChanged.emit([("A", "One"), ("A", "Unknown"), ("", "no artist")], True)
+        lib.likeChanged.emit([("A", "One")], False)
+        assert wait_for(lambda: len(sent) == 2 and not scrobbler._love_sending)
+        assert sent == [("/1/feedback/recording-feedback", "token", {"recording_mbid": "mbid-One", "score": 1}),
+                        ("/1/feedback/recording-feedback", "token", {"recording_mbid": "mbid-One", "score": 0})]
+        scrobbler.setSyncLoves(False)
+        lib.likeChanged.emit([("A", "Two")], True)
+        assert not scrobbler._love_sending and len(sent) == 2
+        scrobbler.setSyncLoves(True)
+        scrobbler._server = "https://maloja.example/apis/listenbrainz"  # a server of your own: no loves sent
+        assert not scrobbler.lovesAvailable
+        lib.likeChanged.emit([("A", "Two")], True)
+        assert not scrobbler._love_sending and len(sent) == 2
+    finally:
+        scrobbler.shutdown()
+
+
+def test_a_turned_down_love_stops_the_rest(tmp_path, monkeypatch, qapp):
+    asked = []
+
+    def request(base, path, token=None, payload=None, params=None):
+        asked.append(path)
+        if path == "/1/metadata/lookup/":
+            return {"recording_mbid": "m"}
+        raise listenbrainz.Rejected(401, "no")
+
+    scrobbler = _loves_scrobbler(tmp_path, monkeypatch, request)
+    try:
+        scrobbler.love([("A", f"Song {i}") for i in range(5)], True)
+        assert wait_for(lambda: not scrobbler._love_sending)
+        assert asked == ["/1/metadata/lookup/", "/1/feedback/recording-feedback"] and not scrobbler._love_queue
+    finally:
+        scrobbler.shutdown()
+
+
+def test_listenbrainz_loves_are_liked_here(tmp_path, monkeypatch, qapp):
+    def request(base, path, token=None, payload=None, params=None):
+        assert path == "/1/feedback/user/listener/get-feedback" and token == "token"
+        return {"feedback": [{"track_metadata": {"artist_name": "Band", "track_name": "Song A"}}], "total_count": 1}
+
+    lib = FakeUserLib()
+    scrobbler = _loves_scrobbler(tmp_path, monkeypatch, request, lib)
+    try:
+        scrobbler.importLoves()
+        assert scrobbler.lovesBusy
+        assert wait_for(lambda: lib.loved == [([("Band", "Song A")], "listenbrainz")])
+        assert not scrobbler.lovesBusy
+    finally:
+        scrobbler.shutdown()
+
+
+def test_a_failed_loves_fetch_is_said(tmp_path, monkeypatch, qapp):
+    def request(base, path, token=None, payload=None, params=None):
+        raise RuntimeError("Couldn't reach ListenBrainz: timed out")
+
+    lib = FakeUserLib()
+    scrobbler = _loves_scrobbler(tmp_path, monkeypatch, request, lib)
+    try:
+        scrobbler.importLoves()
+        assert wait_for(lambda: not scrobbler.lovesBusy)
+        assert "timed out" in scrobbler.status and not lib.loved
+    finally:
+        scrobbler.shutdown()
+
+
+def test_loves_going_to_listenbrainz_are_said_once(tmp_path, monkeypatch, qapp):
+    from PySide6.QtCore import QSettings
+
+    settings = QSettings("hallucinate", "hallucinate")
+    settings.remove("listenbrainz/lovesNoticeShown")  # (connecting, in an earlier test, marks it said)
+    scrobbler = _loves_scrobbler(tmp_path, monkeypatch, lambda *a, **k: {})
+    try:
+        assert scrobbler.lovesNotice  # connected before 2.7, and the switch is on
+        scrobbler.lovesNoticeShown()
+        assert not scrobbler.lovesNotice
+        settings.remove("listenbrainz/lovesNoticeShown")
+        scrobbler.setSyncLoves(False)
+        assert not scrobbler.lovesNotice  # (switched off already: nothing to say)
+        scrobbler.setSyncLoves(True)
+        scrobbler._token = ""
+        assert not scrobbler.lovesNotice  # not connected
+    finally:
+        scrobbler.shutdown()
+        settings.remove("listenbrainz/lovesNoticeShown")
+        settings.remove("listenbrainz/syncLoves")

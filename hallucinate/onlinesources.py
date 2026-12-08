@@ -153,7 +153,7 @@ class OnlineSources(QObject):
 
     @Property(bool, notify=changed)
     def fetchSimilar(self):
-        """Look up similar artists on Last.fm when an artist's page opens (needs the Last.fm key)."""
+        """Look up similar artists when an artist's page opens (ListenBrainz, else Last.fm with a key)."""
         return self._flag("fetchSimilar", False)  # off until you switch it on
 
     @Slot(bool)

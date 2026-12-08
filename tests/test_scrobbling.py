@@ -314,9 +314,9 @@ def test_loves_follow_likes_and_come_back_as_likes(make_scrobbler, memory_keyrin
     user = UserLibrary(tmp_path / "lib.db", None)
     announced, matched = [], []
     user.likeChanged.connect(lambda pairs, liked: announced.append((pairs, liked)))
-    user.lovesMatched.connect(matched.append)
+    user.lovesMatched.connect(lambda n, source: matched.append((n, source)))
     user.likeLoved([("band", "song a")])
-    assert wait_for(lambda: matched == [1])
+    assert wait_for(lambda: matched == [(1, "lastfm")])
     assert user.isLiked("/m/a.flac") and not announced  # loved already: not sent back
     user.toggleLike("/m/a.flac")
     assert wait_for(lambda: announced == [([("Band", "Song A")], False)])

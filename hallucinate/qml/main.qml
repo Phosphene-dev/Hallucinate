@@ -809,7 +809,12 @@ ApplicationWindow {
     }
     Connections {
         target: userLib
-        function onLovesMatched(n) { toast.show(n ? Theme.counted(qsTr("Liked %n song(s) you'd loved on Last.fm", "", n), n) : qsTr("No new songs to like from your Last.fm loves")) }
+        function onLovesMatched(n, source) {
+            if (source === "listenbrainz")
+                toast.show(n ? Theme.counted(qsTr("Liked %n song(s) you'd loved on ListenBrainz", "", n), n) : qsTr("No new songs to like from your ListenBrainz loves"))
+            else
+                toast.show(n ? Theme.counted(qsTr("Liked %n song(s) you'd loved on Last.fm", "", n), n) : qsTr("No new songs to like from your Last.fm loves"))
+        }
     }
     Connections {
         target: serverCopies
@@ -892,6 +897,16 @@ ApplicationWindow {
     }
     // e.g. a damaged library database that was restored from its backup at start-up
     Timer { interval: 800; running: shell.startupNotice.length > 0; onTriggered: toast.show(shell.startupNotice, 15000) }
+    // once, to someone connected to ListenBrainz before liking a song loved it there too (2.7)
+    Timer {
+        interval: 6000
+        running: listenbrainz.lovesNotice && shell.features.liked !== false && !whatsNewDlg.opened && !crashDlg.opened
+        onTriggered: {
+            listenbrainz.lovesNoticeShown()
+            toast.show(qsTr("Liking a song now loves it on ListenBrainz too, and unliking takes the love back (Settings → Scrobbling & sharing)."),
+                       20000, qsTr("Turn off"), function () { listenbrainz.setSyncLoves(false) })
+        }
+    }
     // The previous run crashed or hit an error: offer its report once, for a bug report
     ConfirmDialog {
         id: crashDlg
