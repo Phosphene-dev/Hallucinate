@@ -166,6 +166,25 @@ def _no_cyclic_qobjects():
         )
 
 
+@pytest.fixture(autouse=True)
+def _crash_stacks_stay_on(request):
+    """Keep a native crash's Python stacks going to the test output.
+
+    crashlog.install (also run by in-process launches of the app) points faulthandler at its own file, and
+    crashlog.finish turns it off; after either, a later segfault left nothing but exit code 139 in CI."""
+    import faulthandler
+
+    hook = sys.excepthook
+    yield
+    sys.excepthook = hook
+    try:
+        from _pytest.faulthandler import fault_handler_stderr_fd_key
+        fd = request.config.stash[fault_handler_stderr_fd_key]
+    except (ImportError, KeyError):
+        fd = sys.__stderr__.fileno()
+    faulthandler.enable(file=fd, all_threads=True)
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _isolated_qsettings(tmp_path_factory):
     """Never let tests read or clear the developer's real QSettings."""
