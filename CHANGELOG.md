@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.7.0] - 2026-12-08
+
+ListenBrainz, free and open, takes over what Last.fm's API now keeps for Last.fm Pro.
+
+### Added
+- Liking a song loves it on ListenBrainz, and unliking takes the love back (Settings → Scrobbling & sharing, on
+  when you're connected to listenbrainz.org; servers of your own are left out). Each song is matched to a
+  MusicBrainz recording through ListenBrainz, and one it can't match is left out. Someone connected already is
+  told once, with Turn off.
+- Like the songs I've loved on ListenBrainz (Settings → Scrobbling & sharing), as there is for Last.fm.
+
+### Changed
+- An artist page's similar artists come from ListenBrainz (the artist found on MusicBrainz), with no Last.fm key
+  needed; Last.fm is asked only when ListenBrainz knows none and a key can still ask (with Pro). The switch is in
+  Settings → Online & privacy, off until you switch it on, as before.
+- What's new leaves out what's about a feature you've switched off.
+
 ## [2.6.2] - 2026-12-08
 
 ### Fixed

@@ -2,7 +2,8 @@
 # Build an AppImage bundling Python, PySide6 (incl. Qt Multimedia FFmpeg backend,
 # QML modules), the app, its icon and desktop file.
 # Usage: packaging/appimage/build.sh  ->  ./hallucinate-x86_64.AppImage
-# Env: PYTHON_VERSION (default 3.12), OUT (default ./hallucinate-x86_64.AppImage)
+# Env: PYTHON_VERSION (default 3.12), OUT (default ./hallucinate-x86_64.AppImage), PYTHON_APPIMAGE_BASE (the URL of
+# python-appimage's base image, so it doesn't ask GitHub's API for it without a token; release.yml finds it)
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
 out="$(realpath -m "${OUT:-./hallucinate-$(uname -m).AppImage}")"
@@ -34,7 +35,16 @@ curl -fsSL -o "$work/appimagetool" \
 echo "$tool_sha  $work/appimagetool" | sha256sum -c --quiet -
 chmod +x "$work/appimagetool"
 
-(cd "$work" && "$work/venv/bin/python-appimage" build app -p "${PYTHON_VERSION:-3.12}" --no-packaging appdir)
+base=()
+if [ -n "${PYTHON_APPIMAGE_BASE:-}" ]; then
+  # handed over as a file: python-appimage reads the Python version from the name, and a URL's folder
+  # (".../download/python3.12/python3.12.N-...") would be read as part of it
+  base_file="$work/$(basename "$PYTHON_APPIMAGE_BASE")"
+  curl -fsSL -o "$base_file" "$PYTHON_APPIMAGE_BASE"
+  chmod +x "$base_file"
+  base=(-b "$base_file")
+fi
+(cd "$work" && "$work/venv/bin/python-appimage" build app -p "${PYTHON_VERSION:-3.12}" "${base[@]}" --no-packaging appdir)
 # python-appimage names the AppDir after the desktop entry's last Name= line, which is a right-click action's
 # ("Quit") now that the entry has them: take whichever it made.
 made=("$work"/*-"$(uname -m)")

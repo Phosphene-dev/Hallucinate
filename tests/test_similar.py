@@ -1,9 +1,9 @@
-"""Similar artists from Last.fm on an artist's page: off until switched on, kept a month, split into those you
-have and those to discover, and a mix of the artist with the ones you have."""
+"""Similar artists on an artist's page (ListenBrainz first, Last.fm when it knows none): off until switched on,
+kept a month, split into those you have and those to discover, and a mix of the artist with the ones you have."""
 import pytest
 from conftest import wait_for
 
-from hallucinate.core import lastfm
+from hallucinate.core import lastfm, online_discover
 
 
 class Sources:
@@ -49,8 +49,11 @@ def similar(qapp, tmp_path, monkeypatch):
         return [{"name": "Boards of Canada", "match": 1.0}, {"name": "Autechre", "match": 0.7}]
 
     monkeypatch.setattr(lastfm, "similar_artists", fake)
+    lb = {}  # ListenBrainz's answers: none unless a test gives some
+    monkeypatch.setattr(online_discover, "artist_id", lambda name: lb.get("mbid", ""))
+    monkeypatch.setattr(online_discover, "similar_listenbrainz", lambda mbid: lb.get("similar", []))
     s = SimilarArtists(tmp_path / "lib.db", Sources(), Library())
-    s.asked = asked
+    s.asked, s.lb = asked, lb
     yield s
     s.shutdown()
 
@@ -63,21 +66,45 @@ def test_similar_artists_are_split_into_yours_and_ones_to_discover(similar):
     assert [a["name"] for a in found["have"]] == ["Boards of Canada"]
     assert [a["name"] for a in found["discover"]] == ["Autechre"]
     assert found["discover"][0]["url"] == "https://www.last.fm/music/Autechre"
+    assert found["source"] == "Last.fm"  # (ListenBrainz knew none)
     similar.ensure("Aphex Twin")  # kept for a month: not asked again
     similar.ensure("Various Artists")  # not an artist
     assert similar.asked == ["Aphex Twin"]
 
 
-def test_nothing_is_asked_while_off_offline_or_without_a_key(similar):
+def test_listenbrainz_is_asked_first(similar):
+    mbid = "f22942a1-6f70-4f48-866e-238cb2308fbd"
+    other = "e2b2bb1c-79d5-4c8d-a43a-2a1f3c0b5bb4"
+    similar.lb.update(mbid=mbid, similar=[{"name": "Autechre", "score": 1.0, "mbid": other,
+                                           "url": f"https://listenbrainz.org/artist/{other}/"}])
+    similar._sources.key = ""  # no Last.fm key needed
+    assert similar.similar("Aphex Twin")["on"]
+    similar.ensure("Aphex Twin")
+    assert wait_for(lambda: similar.similar("Aphex Twin")["asked"])
+    found = similar.similar("Aphex Twin")
+    assert found["source"] == "ListenBrainz" and similar.asked == []  # Last.fm wasn't asked
+    assert found["discover"] == [{"name": "Autechre", "match": 1.0, "url": f"https://listenbrainz.org/artist/{other}/"}]
+
+
+def test_a_failed_listenbrainz_falls_back_and_isnt_kept_as_none(similar, monkeypatch):
+    from hallucinate import similar as sim
+
+    def down(name):
+        raise OSError("unreachable")
+
+    monkeypatch.setattr(online_discover, "artist_id", down)
+    assert sim.find("Aphex Twin", "k")[0]["source"] == "Last.fm"
+    with pytest.raises(OSError):
+        sim.find("Aphex Twin", "")  # nothing could be asked: not remembered as "none"
+
+
+def test_nothing_is_asked_while_off_or_offline(similar):
     from hallucinate.core import net
 
     similar._sources.fetchSimilar = False
     similar.ensure("Aphex Twin")
-    similar._sources.fetchSimilar = True
-    similar._sources.key = ""
-    similar.ensure("Aphex Twin")
     assert not similar.similar("Aphex Twin")["on"]
-    similar._sources.key = "k"
+    similar._sources.fetchSimilar = True
     net.set_offline(True)
     try:
         similar.ensure("Aphex Twin")

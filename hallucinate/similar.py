@@ -1,5 +1,7 @@
-"""Similar artists on the artist page, from Last.fm (with the API key set up for scrobbling): those in your
-library to go to, the rest to discover, and a mix of the artist with the ones you have.
+"""Similar artists on the artist page: those in your library to go to, the rest to discover, and a mix of the
+artist with the ones you have. ListenBrainz is asked first (free, no key: the artist is found on MusicBrainz, then
+ListenBrainz says who its listeners play alongside them); Last.fm only when ListenBrainz knows none and a Last.fm
+key can still ask (its lookups need Last.fm Pro since 1 December 2026).
 
 Off until switched on (Settings → Online & privacy). Lookups run one at a time on a worker and are kept in the
 library for a month; the results are written on the window's thread."""
@@ -24,7 +26,7 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS similar_artists(s_aa TEXT PRIMARY KEY, na
 
 class SimilarArtists(QObject):
     changed = Signal(str)  # the folded artist name whose list changed
-    _found = Signal(str, object)  # key, [{name, match}] — or None when Last.fm couldn't be reached
+    _found = Signal(str, object)  # key, [{name, match, url, source}] — or None when no source could be reached
 
     def __init__(self, db_path, sources=None, library=None, parent=None):
         super().__init__(parent)
@@ -42,7 +44,7 @@ class SimilarArtists(QObject):
 
     def _enabled(self):
         src = self._sources
-        return bool(src and src.fetchSimilar and src.lastfm_key())
+        return bool(src and src.fetchSimilar)
 
     def _row(self, key):
         return self._db.conn.execute("SELECT names, fetched FROM similar_artists WHERE s_aa=?", (key,)).fetchone()
@@ -65,11 +67,12 @@ class SimilarArtists(QObject):
             info = lookup(s["name"]) if lookup else {}
             if info and info.get("tracks"):
                 have.append({**info, "match": s.get("match", 0)})
-            else:
-                discover.append({"name": s["name"], "match": s.get("match", 0),
-                                 "url": "https://www.last.fm/music/" + _quote(s["name"])})
+            else:  # (lists kept before 2.7 came from Last.fm, and have no link of their own)
+                url = s.get("url") or "https://www.last.fm/music/" + _quote(s["name"])
+                discover.append({"name": s["name"], "match": s.get("match", 0), "url": url})
+        source = (names[0].get("source") or "Last.fm") if names else ""
         return {"have": have, "discover": discover[:24], "busy": key in self._busy, "asked": bool(r),
-                "on": self._enabled()}
+                "on": self._enabled(), "source": source}
 
     @Slot(str)
     def ensure(self, name):
@@ -96,15 +99,13 @@ class SimilarArtists(QObject):
         self._jobs.put((key, name, self._sources.lastfm_key()))
 
     def _work(self):
-        from .core import lastfm
-
         while True:
             job = self._jobs.get()
             if job is None:
                 return
             key, name, api_key = job
             try:
-                self._found.emit(key, lastfm.similar_artists(name, api_key))
+                self._found.emit(key, find(name, api_key))
             except (OSError, ValueError) as exc:
                 logger.info("Couldn't look up similar artists: %s", exc)
                 self._found.emit(key, None)
@@ -129,6 +130,33 @@ class SimilarArtists(QObject):
         self._jobs.put(None)
         self._thread.join(timeout=2)
         self._db.close()
+
+
+def find(name, lastfm_key=""):
+    """[{name, match (0–1), url, source}] similar to `name`, closest first: ListenBrainz's, else Last.fm's (when a
+    key is given). An error is raised only when no source could be asked at all, so a failure isn't kept as none."""
+    from .core import lastfm, online_discover
+
+    failed = None
+    try:
+        try:
+            mbid = online_discover.artist_id(name)
+            found = online_discover.similar_listenbrainz(mbid) if mbid else []
+            if found:
+                return [{"name": s["name"], "match": s["score"], "url": s["url"], "source": "ListenBrainz"} for s in found]
+        except (OSError, ValueError) as exc:
+            failed = exc
+            logger.info("Couldn't ask ListenBrainz for similar artists: %s", exc)
+        if lastfm_key:
+            found = lastfm.similar_artists(name, lastfm_key)
+            if found or failed is None:
+                return [{"name": s["name"], "match": s["match"], "url": "https://www.last.fm/music/" + _quote(s["name"]),
+                         "source": "Last.fm"} for s in found]
+        if failed is not None:
+            raise failed
+        return []
+    finally:
+        failed = None  # (the error's traceback holds this frame, and the caller's: no cycle left behind, either way)
 
 
 def _quote(name):

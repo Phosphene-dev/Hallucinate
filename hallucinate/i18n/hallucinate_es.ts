@@ -747,12 +747,16 @@
         <translation>Artistas similares</translation>
     </message>
     <message>
-        <source>Asking Last.fm…</source>
-        <translation>Preguntando a Last.fm…</translation>
-    </message>
-    <message>
         <source>From Last.fm</source>
         <translation>De Last.fm</translation>
+    </message>
+    <message>
+        <source>Looking them up…</source>
+        <translation>Buscándolos…</translation>
+    </message>
+    <message>
+        <source>From ListenBrainz</source>
+        <translation>De ListenBrainz</translation>
     </message>
     <message>
         <source>Play a mix</source>
@@ -4363,6 +4367,14 @@
     <message>
         <source>invalid response</source>
         <translation>respuesta no válida</translation>
+    </message>
+    <message>
+        <source>Offline mode is on, so your ListenBrainz loves can&apos;t be fetched.</source>
+        <translation>El modo sin conexión está activado, así que no se pueden obtener tus favoritas de ListenBrainz.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t fetch your ListenBrainz loves: %1</source>
+        <translation>No se pudieron obtener tus favoritas de ListenBrainz: %1</translation>
     </message>
     <message>
         <source>Choose ListenBrainz or Last.fm as the import source.</source>
@@ -10332,10 +10344,6 @@
         <translation>Olvidar</translation>
     </message>
     <message>
-        <source>offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</source>
-        <translation>modo sin conexión internet red privacidad conexión letras lrclib géneros biografías wikipedia discogs token musicbrainz last.fm etiquetas artistas parecidos descubrir acoustid huella identificar reconocer sonido offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</translation>
-    </message>
-    <message>
         <source>Offline mode</source>
         <translation>Modo sin conexión</translation>
     </message>
@@ -10382,10 +10390,6 @@
     <message>
         <source>Where artist bios come from</source>
         <translation>De dónde vienen las biografías de artistas</translation>
-    </message>
-    <message>
-        <source>Show similar artists from Last.fm on an artist&apos;s page (sends the artist&apos;s name)</source>
-        <translation>Mostrar artistas parecidos de Last.fm en la página de un artista (envía el nombre del artista)</translation>
     </message>
     <message>
         <source>Identify songs by their sound with AcoustID (sends each song&apos;s fingerprint and length, nothing else)</source>
@@ -10604,6 +10608,14 @@
         <translation>Conecta con tu token de usuario de ListenBrainz para enviar lo que suena y tus escuchas. El token se queda en el llavero del sistema; las escuchas que no se pueden enviar esperan y se reintentan.</translation>
     </message>
     <message>
+        <source>offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz listenbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</source>
+        <translation>modo sin conexión internet red privacidad conexión letras lrclib géneros biografías wikipedia discogs token musicbrainz listenbrainz last.fm etiquetas artistas parecidos descubrir acoustid huella identificar reconocer sonido offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz listenbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</translation>
+    </message>
+    <message>
+        <source>Show similar artists on an artist&apos;s page, from ListenBrainz, or from Last.fm with Pro (sends the artist&apos;s name)</source>
+        <translation>Mostrar artistas parecidos en la página de un artista, de ListenBrainz, o de Last.fm con Pro (envía el nombre del artista)</translation>
+    </message>
+    <message>
         <source>Use another server that speaks the ListenBrainz API (Maloja, Koito, Multi-Scrobbler…)</source>
         <translation>Usar otro servidor que hable la API de ListenBrainz (Maloja, Koito, Multi-Scrobbler…)</translation>
     </message>
@@ -10654,6 +10666,14 @@
     <message>
         <source>Count a listen after</source>
         <translation>Contar una escucha tras</translation>
+    </message>
+    <message>
+        <source>Liking a song loves it on ListenBrainz (and unliking takes the love back)</source>
+        <translation>Dar Me gusta a una canción la marca como favorita en ListenBrainz (y quitarlo la desmarca)</translation>
+    </message>
+    <message>
+        <source>Like the songs I&apos;ve loved on ListenBrainz</source>
+        <translation>Dar Me gusta a las canciones que marqué como favoritas en ListenBrainz</translation>
     </message>
     <message>
         <source>Count songs heard on internet radio on Last.fm and ListenBrainz</source>
@@ -13746,6 +13766,14 @@
 <context>
     <name>WhatsNew</name>
     <message>
+        <source>Liking a song loves it on ListenBrainz too, free, and Settings → Scrobbling &amp; sharing can like the songs you&apos;ve loved there.</source>
+        <translation>Dar Me gusta a una canción también la marca como favorita en ListenBrainz, gratis, y en Ajustes → Scrobbling y compartir puedes dar Me gusta a las que marcaste allí.</translation>
+    </message>
+    <message>
+        <source>Similar artists on an artist&apos;s page come from ListenBrainz, with no Last.fm key or Pro needed (Settings → Online &amp; privacy).</source>
+        <translation>Los artistas parecidos en la página de un artista vienen de ListenBrainz, sin necesitar una clave de Last.fm ni Pro (Ajustes → En línea y privacidad).</translation>
+    </message>
+    <message>
         <source>Fixes: casting to a Chromecast closes its connection cleanly, and the web remote takes a pairing code with letters such as é as just a wrong code.</source>
         <translation>Correcciones: al enviar a un Chromecast, su conexión se cierra limpiamente, y el mando web toma un código de emparejamiento con letras como é como un simple código incorrecto.</translation>
     </message>
@@ -14509,6 +14537,17 @@
         <translation>%1 movido a la papelera</translation>
     </message>
     <message numerus="yes">
+        <source>Liked %n song(s) you&apos;d loved on ListenBrainz</source>
+        <translation>
+            <numerusform>Me gusta a %n canción que habías marcado como favorita en ListenBrainz</numerusform>
+            <numerusform>Me gusta a %n canciones que habías marcado como favoritas en ListenBrainz</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No new songs to like from your ListenBrainz loves</source>
+        <translation>No hay canciones nuevas a las que dar Me gusta de tus favoritas de ListenBrainz</translation>
+    </message>
+    <message numerus="yes">
         <source>Liked %n song(s) you&apos;d loved on Last.fm</source>
         <translation>
             <numerusform>Me gusta a %n canción que habías marcado como favorita en Last.fm</numerusform>
@@ -14526,6 +14565,14 @@
     <message>
         <source>Turn them back on</source>
         <translation>Volver a activarlos</translation>
+    </message>
+    <message>
+        <source>Liking a song now loves it on ListenBrainz too, and unliking takes the love back (Settings → Scrobbling &amp; sharing).</source>
+        <translation>Dar Me gusta a una canción ahora también la marca como favorita en ListenBrainz, y quitarlo la desmarca (Ajustes → Scrobbling y compartir).</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Desactivar</translation>
     </message>
     <message>
         <source>Hallucinate closed unexpectedly</source>

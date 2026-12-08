@@ -2627,7 +2627,7 @@ Item {
             id: sec_sharing
             objectName: "settings_sharing"
             title: qsTr("Online & privacy")
-            keywords: qsTr("offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound")
+            keywords: qsTr("offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz listenbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound")
             query: page.query
             StyledCheck {
                 objectName: "offlineMode"
@@ -2672,8 +2672,7 @@ Item {
             }
             StyledCheck {
                 objectName: "fetchSimilar"
-                text: qsTr("Show similar artists from Last.fm on an artist's page (sends the artist's name)") + "  ·  " + qsTr("needs Last.fm Pro")
-                enabled: sources.lastfmAvailable || checked
+                text: qsTr("Show similar artists on an artist's page, from ListenBrainz, or from Last.fm with Pro (sends the artist's name)")
                 checked: sources.fetchSimilar
                 onToggled: sources.setFetchSimilar(checked)
             }
@@ -3082,6 +3081,20 @@ Item {
                     onActivated: listenbrainz.setListenPoint(points[currentIndex])
                     Accessible.name: qsTr("Count a listen after")
                 }
+            }
+            StyledCheck {
+                objectName: "listenbrainzSyncLoves"
+                visible: listenbrainz.lovesAvailable && shell.features.liked !== false
+                text: qsTr("Liking a song loves it on ListenBrainz (and unliking takes the love back)")
+                checked: listenbrainz.syncLoves
+                onToggled: listenbrainz.setSyncLoves(checked)
+            }
+            PillButton {
+                objectName: "listenbrainzImportLoves"
+                visible: listenbrainz.lovesAvailable && shell.features.liked !== false
+                text: listenbrainz.lovesBusy ? qsTr("Fetching your loves…") : qsTr("Like the songs I've loved on ListenBrainz")
+                enabled: !listenbrainz.lovesBusy && !shell.offlineMode
+                onClicked: listenbrainz.importLoves()
             }
             PillButton {
                 objectName: "listenbrainzRetryNow"

@@ -74,6 +74,18 @@
 - [ ] Handoff with a typed address (on a network that blocks broadcasts), a wrong code (says so), Forget in
       Settings → Remote & web (needs pairing again), and with the firewall on (firewalld: the remote's port).
 
+## Release testing for 2.7.0
+
+- [ ] Connected to listenbrainz.org before the update: once, a toast says liking a song now loves it on
+      ListenBrainz, with Turn off (which unticks the switch in Settings → Scrobbling & sharing). Not again after a
+      restart. With Liked songs switched off (Settings → Features): no toast, and What's new doesn't mention it.
+- [ ] Like a well-known song: it shows as loved on your ListenBrainz profile within a few seconds; unlike it: the
+      love goes. An obscure or misspelled song is just left out (a line in the log).
+- [ ] Like the songs I've loved on ListenBrainz: a toast says how many were liked here.
+- [ ] With a server of your own (Maloja…): neither the switch nor the button shows, and nothing is sent.
+- [ ] Settings → Online & privacy → similar artists on, with no Last.fm key: an artist page shows similar artists
+      "From ListenBrainz", the links opening ListenBrainz.
+
 ## Release testing for 2.6.1
 
 - [ ] With an existing Last.fm key and no Pro: songs still scrobble and show as playing now. Liking a song with

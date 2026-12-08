@@ -951,7 +951,7 @@ class DesktopShell(QObject):
         if not seen:  # a first start: nothing is "new" yet
             self._settings.setValue("ui/lastVersion", __version__)
             return []
-        return highlights(__version__)
+        return highlights(__version__, self.featureOn)
 
     @Slot()
     def dismissWhatsNew(self):

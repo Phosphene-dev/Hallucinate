@@ -61,8 +61,8 @@ def _card_urls(cards):
 class UserLibrary(QObject):
     likesChanged = Signal()
     likeChanged = Signal(object, bool)  # [(artist, title)] liked or unliked by you (Last.fm loves follow it)
-    lovesMatched = Signal(int)  # how many songs a Last.fm loves import liked
-    _matched_loves = Signal(object)
+    lovesMatched = Signal(int, str)  # how many songs a loves import liked, and from where ("lastfm", "listenbrainz")
+    _matched_loves = Signal(object, str)
     playlistsChanged = Signal()
     statsChanged = Signal()
     playlistOpened = Signal(int)
@@ -1042,15 +1042,15 @@ class UserLibrary(QObject):
 
         self._write(write, paths, liked)
 
-    @Slot(object)
-    def _apply_matched_loves(self, paths):
+    @Slot(object, str)
+    def _apply_matched_loves(self, paths, source):
         new = [p for p in dict.fromkeys(paths) if p not in self._liked]
         self.setLikedPaths(new, True, announce=False)  # they're loved already: nothing to send back
-        self.lovesMatched.emit(len(new))
+        self.lovesMatched.emit(len(new), source)
 
-    def likeLoved(self, pairs):
-        """Like every library song matching these [(artist, title)] (Last.fm loves, say); lovesMatched(n)
-        reports how many were newly liked."""
+    def likeLoved(self, pairs, source="lastfm"):
+        """Like every library song matching these [(artist, title)] (Last.fm or ListenBrainz loves);
+        lovesMatched(n, source) reports how many were newly liked."""
         from .core.db import fold
 
         def work(db):
@@ -1059,7 +1059,7 @@ class UserLibrary(QObject):
                 for row in db.conn.execute("SELECT path FROM tracks WHERE s_artist=? AND s_title=?",
                                            (fold(artist), fold(title))):
                     found.append(row[0])
-            self._matched_loves.emit(found)
+            self._matched_loves.emit(found, source)
 
         self._reader.submit(work)
 

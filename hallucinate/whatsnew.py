@@ -1,9 +1,14 @@
 """What's new in this version, shown once after an update (not on a first start). A few lines a person reads
 in ten seconds; the changelog has the rest. Each line is translated when it's shown (context "WhatsNew"): only the
-newest version's lines are ever shown, so translators can leave the older ones."""
+newest version's lines are ever shown, so translators can leave the older ones. A line can be (feature, text):
+it's left out while that feature (shell.FEATURES) is switched off."""
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
+    "2.7.0": [
+        ("liked", QT_TRANSLATE_NOOP("WhatsNew", "Liking a song loves it on ListenBrainz too, free, and Settings → Scrobbling & sharing can like the songs you've loved there.")),
+        QT_TRANSLATE_NOOP("WhatsNew", "Similar artists on an artist's page come from ListenBrainz, with no Last.fm key or Pro needed (Settings → Online & privacy)."),
+    ],
     "2.6.2": [
         QT_TRANSLATE_NOOP("WhatsNew", "Fixes: casting to a Chromecast closes its connection cleanly, and the web remote takes a pairing code with letters such as é as just a wrong code."),
     ],
@@ -195,5 +200,10 @@ HIGHLIGHTS = {
 }
 
 
-def highlights(version):
-    return [QCoreApplication.translate("WhatsNew", line) for line in HIGHLIGHTS.get(version, [])]
+def highlights(version, feature_on=None):
+    out = []
+    for line in HIGHLIGHTS.get(version, []):
+        feature, line = line if isinstance(line, tuple) else ("", line)
+        if not feature or feature_on is None or feature_on(feature):
+            out.append(QCoreApplication.translate("WhatsNew", line))
+    return out

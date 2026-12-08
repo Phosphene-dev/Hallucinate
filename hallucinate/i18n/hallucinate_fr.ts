@@ -739,6 +739,14 @@
         <translation>Discographie</translation>
     </message>
     <message>
+        <source>Looking them up…</source>
+        <translation>Recherche en cours…</translation>
+    </message>
+    <message>
+        <source>From ListenBrainz</source>
+        <translation>Depuis ListenBrainz</translation>
+    </message>
+    <message>
         <source>Play a mix of %1 and similar artists you have</source>
         <translation>Lire un mélange de %1 et d’artistes similaires que vous avez</translation>
     </message>
@@ -756,10 +764,6 @@
     <message>
         <source>Similar artists</source>
         <translation>Artistes similaires</translation>
-    </message>
-    <message>
-        <source>Asking Last.fm…</source>
-        <translation>Interrogation de Last.fm…</translation>
     </message>
     <message>
         <source>From Last.fm</source>
@@ -4363,6 +4367,14 @@
     <message>
         <source>invalid response</source>
         <translation>réponse invalide</translation>
+    </message>
+    <message>
+        <source>Offline mode is on, so your ListenBrainz loves can&apos;t be fetched.</source>
+        <translation>Le mode hors ligne est activé, vos «&#xa0;loves&#xa0;» ListenBrainz ne peuvent donc pas être récupérés.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t fetch your ListenBrainz loves: %1</source>
+        <translation>Impossible de récupérer vos «&#xa0;loves&#xa0;» ListenBrainz&#xa0;: %1</translation>
     </message>
     <message>
         <source>Choose ListenBrainz or Last.fm as the import source.</source>
@@ -10146,6 +10158,10 @@
         <translation>Téléphone perdu, ou pas sûr de qui a accès&#xa0;? Retirez l’appareil ici&#xa0;: il ne pourra plus se connecter sans nouveau code. Port&#xa0;: %1.</translation>
     </message>
     <message>
+        <source>offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz listenbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</source>
+        <translation>mode hors ligne internet réseau confidentialité connexion paroles lrclib genres biographies wikipedia discogs jeton musicbrainz listenbrainz last.fm tags artistes similaires découvrir acoustid empreinte identifier reconnaître son offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz listenbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</translation>
+    </message>
+    <message>
         <source>Offline mode</source>
         <translation>Mode hors ligne</translation>
     </message>
@@ -10164,6 +10180,10 @@
     <message>
         <source>Bios come from</source>
         <translation>Les biographies viennent de</translation>
+    </message>
+    <message>
+        <source>Show similar artists on an artist&apos;s page, from ListenBrainz, or from Last.fm with Pro (sends the artist&apos;s name)</source>
+        <translation>Afficher des artistes similaires sur la page d’un artiste, depuis ListenBrainz, ou depuis Last.fm avec Pro (envoie le nom de l’artiste)</translation>
     </message>
     <message>
         <source>needs Last.fm Pro</source>
@@ -10400,16 +10420,8 @@
         <translation>Oublier</translation>
     </message>
     <message>
-        <source>offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</source>
-        <translation>mode hors ligne internet réseau confidentialité connexion paroles lrclib genres biographies wikipedia discogs jeton musicbrainz last.fm tags artistes similaires découvrir acoustid empreinte identifier reconnaître son offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</translation>
-    </message>
-    <message>
         <source>Wikipedia only</source>
         <translation>Wikipédia seulement</translation>
-    </message>
-    <message>
-        <source>Show similar artists from Last.fm on an artist&apos;s page (sends the artist&apos;s name)</source>
-        <translation>Afficher les artistes similaires de Last.fm sur la page d’un artiste (envoie le nom de l’artiste)</translation>
     </message>
     <message>
         <source>Your own AcoustID key (optional)</source>
@@ -10662,6 +10674,14 @@
     <message>
         <source>Count a listen after</source>
         <translation>Compter une écoute après</translation>
+    </message>
+    <message>
+        <source>Liking a song loves it on ListenBrainz (and unliking takes the love back)</source>
+        <translation>Aimer un morceau lui donne un «&#xa0;love&#xa0;» sur ListenBrainz (et ne plus l’aimer le retire)</translation>
+    </message>
+    <message>
+        <source>Like the songs I&apos;ve loved on ListenBrainz</source>
+        <translation>Aimer les morceaux auxquels j’ai donné un «&#xa0;love&#xa0;» sur ListenBrainz</translation>
     </message>
     <message>
         <source>Count songs heard on internet radio on Last.fm and ListenBrainz</source>
@@ -13746,6 +13766,14 @@
 <context>
     <name>WhatsNew</name>
     <message>
+        <source>Liking a song loves it on ListenBrainz too, free, and Settings → Scrobbling &amp; sharing can like the songs you&apos;ve loved there.</source>
+        <translation>Aimer un morceau lui donne aussi un «&#xa0;love&#xa0;» sur ListenBrainz, gratuitement, et Paramètres → Scrobbling et partage peut aimer ici les morceaux que vous y aviez aimés.</translation>
+    </message>
+    <message>
+        <source>Similar artists on an artist&apos;s page come from ListenBrainz, with no Last.fm key or Pro needed (Settings → Online &amp; privacy).</source>
+        <translation>Les artistes similaires sur la page d’un artiste viennent de ListenBrainz, sans clé Last.fm ni Pro (Paramètres → En ligne et confidentialité).</translation>
+    </message>
+    <message>
         <source>Fixes: casting to a Chromecast closes its connection cleanly, and the web remote takes a pairing code with letters such as é as just a wrong code.</source>
         <translation>Corrections&#xa0;: la diffusion vers un Chromecast ferme proprement sa connexion, et la télécommande web prend un code d’association contenant des lettres comme é pour un simple code erroné.</translation>
     </message>
@@ -14513,6 +14541,17 @@
         <translation>%1 mis à la corbeille</translation>
     </message>
     <message numerus="yes">
+        <source>Liked %n song(s) you&apos;d loved on ListenBrainz</source>
+        <translation>
+            <numerusform>%n morceau aimé auquel vous aviez donné un «&#xa0;love&#xa0;» sur ListenBrainz</numerusform>
+            <numerusform>%n morceaux aimés auxquels vous aviez donné un «&#xa0;love&#xa0;» sur ListenBrainz</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No new songs to like from your ListenBrainz loves</source>
+        <translation>Aucun nouveau morceau à aimer parmi vos «&#xa0;loves&#xa0;» ListenBrainz</translation>
+    </message>
+    <message numerus="yes">
         <source>Liked %n song(s) you&apos;d loved on Last.fm</source>
         <translation>
             <numerusform>%n morceau aimé auquel vous aviez donné un «&#xa0;love&#xa0;» sur Last.fm</numerusform>
@@ -14526,6 +14565,14 @@
     <message>
         <source>Safe start: Hallucinate closed while starting last time, so the visualizer and moving effects are off for now. Next start is a normal one.</source>
         <translation>Démarrage prudent&#xa0;: Hallucinate s’est fermé pendant son dernier démarrage, le visualiseur et les effets animés sont donc désactivés pour l’instant. Le prochain démarrage sera normal.</translation>
+    </message>
+    <message>
+        <source>Liking a song now loves it on ListenBrainz too, and unliking takes the love back (Settings → Scrobbling &amp; sharing).</source>
+        <translation>Aimer un morceau lui donne maintenant aussi un «&#xa0;love&#xa0;» sur ListenBrainz, et ne plus l’aimer le retire (Paramètres → Scrobbling et partage).</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Désactiver</translation>
     </message>
     <message>
         <source>Hallucinate closed unexpectedly</source>
