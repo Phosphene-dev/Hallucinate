@@ -100,11 +100,11 @@ jobs:
           timeout 45 ./hallucinate-*-x86_64.AppImage --appimage-extract-and-run --quit-after 3000
           timeout 90 ./hallucinate-*-x86_64.AppImage --appimage-extract-and-run --decode-check packaging/testclips/*
           ls -lh ./hallucinate-*-x86_64.AppImage
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: AppImage
           path: hallucinate-*.AppImage
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-packages
           path: linux-packages/*
@@ -149,7 +149,7 @@ jobs:
         with:
           ref: ${{ env.TAG }}
           persist-credentials: false
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v8
         with:
           name: linux-packages
           path: linux-packages
@@ -183,7 +183,7 @@ jobs:
     if: ${{ !cancelled() && needs.linux-packages.result == 'success' && (inputs.version != '' || startsWith(github.ref, 'refs/tags/v')) }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v8
         with:
           name: linux-packages
           path: linux-packages
@@ -223,7 +223,7 @@ jobs:
           if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'decode check did not finish' }
           if ($p.ExitCode -ne 0) { throw "some audio formats don't decode in the build" }
           Get-ChildItem dist\*.zip, dist\*-setup.exe | Format-Table Name, @{n='MB'; e={[math]::Round($_.Length / 1MB)}}
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: Windows
           path: |
@@ -270,7 +270,7 @@ jobs:
           python3 -c 'import glob, subprocess; subprocess.run(["dist/Hallucinate.app/Contents/MacOS/Hallucinate", "--decode-check", *sorted(glob.glob("packaging/testclips/*"))], timeout=90, check=True)'
           codesign --verify --deep --strict dist/Hallucinate.app
           ls -lh dist/*-macos-*.zip
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: macOS
           path: dist/*-macos-*.zip
@@ -339,7 +339,7 @@ jobs:
             "$clips/tone.ogg" "$clips/tone.opus"
       - name: Hand the build to the signing job
         run: tar -cf arm-repo.tar -C arm-repo .
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: flatpak-arm-repo
           path: arm-repo.tar
@@ -394,7 +394,7 @@ jobs:
           dbus-run-session -- flatpak run org.flatpak.Builder --user --force-clean --disable-rofiles-fuse --install-deps-from=flathub \
             --default-branch=stable --repo=flatpak-repo flatpak-build \
             packaging/flatpak/io.github.phosphene_dev.Hallucinate.yml
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v8
         if: steps.key.outputs.id && needs.flatpak-arm.result == 'success'
         with:
           name: flatpak-arm-repo
