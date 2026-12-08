@@ -152,7 +152,10 @@ def find(name, lastfm_key=""):
             return [{"name": s["name"], "match": s["match"], "url": "https://www.last.fm/music/" + _quote(s["name"]),
                      "source": "Last.fm"} for s in found]
     if failed is not None:
-        raise failed
+        try:
+            raise failed
+        finally:
+            failed = None  # (the error's traceback holds this frame: no cycle left behind)
     return []
 
 
