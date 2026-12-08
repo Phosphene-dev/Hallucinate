@@ -4,6 +4,10 @@ newest version's lines are ever shown, so translators can leave the older ones."
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
+    "2.6.1": [
+        QT_TRANSLATE_NOOP("WhatsNew", "Last.fm scrobbling still works with the key you have. Since 1 December, Last.fm needs Last.fm Pro for new keys, loves and its lookups."),
+        QT_TRANSLATE_NOOP("WhatsNew", "Without Pro, similar artists, genres and bios come from the free sources, and your likes stay here. ListenBrainz needs no subscription."),
+    ],
     "2.6.0": [
         QT_TRANSLATE_NOOP("WhatsNew", "Merge duplicates: Library health shows which copy stays, and it gets the others' likes, plays and playlist places."),
         QT_TRANSLATE_NOOP("WhatsNew", "Tidy up (Library health): fill in missing tags, merge duplicates and organize your files, step by step."),

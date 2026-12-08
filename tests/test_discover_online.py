@@ -4,6 +4,7 @@ left out (ones you have, Not interested, kinds not chosen), offline mode, and th
 import time
 
 import pytest
+from PySide6.QtCore import QObject, Signal
 
 from hallucinate.core import discover as dcore
 from hallucinate.core import online_discover as od
@@ -345,3 +346,64 @@ def test_deezer_pictures_for_any_source(qapp, db, tmp_path, monkeypatch, setting
         assert QSettings().value("discoverOnline/deezerPictures") in (True, "true")
     finally:
         o.shutdown()
+
+
+class LastfmSources(QObject):
+    """Sources with a Last.fm key or none (at module level: a class made inside a test is in a reference cycle,
+    freed by the collector at any moment later)."""
+    changed = Signal()
+    lastfm = ""
+    ticketmasterConnected = False
+
+    def ticketmaster_key(self, wait=3.0):
+        return ""
+
+    def lastfm_key(self):
+        return self.lastfm
+
+
+def test_artists_like_yours_from_lastfm_fall_back_without_a_key_it_takes(qapp, db, tmp_path, settings):
+    """Last.fm chosen for artists like yours, but no key it takes (it needs Last.fm Pro since 1 December 2026):
+    ListenBrainz's instead, so the shelf isn't left empty; with a key, Last.fm as chosen."""
+    from hallucinate.discoveronline import OnlineDiscover
+
+    sources = LastfmSources()
+    o = OnlineDiscover(tmp_path / "lib.db", tmp_path, None, None, sources, autostart=False)
+    try:
+        o.setSimilarSource("lastfm")
+        assert o._similar_source() == "listenbrainz"
+        sources.lastfm = "pro-key"
+        assert o._similar_source() == "lastfm"
+    finally:
+        o.shutdown()
+
+
+def test_without_pro_last_fm_stores_no_empty_lists(qapp, db, tmp_path, monkeypatch, settings):
+    """Last.fm answering that its lookups need Pro: the look-up stops at once and stores nothing (an empty list
+    stored as found would leave the shelf empty for two weeks after a restart)."""
+    from hallucinate import discoveronline
+    from hallucinate.core import lastfm
+
+    asked = []
+
+    def similar(name, key):
+        asked.append(name)
+        lastfm.set_lookups_need_pro(True)
+        return []
+
+    monkeypatch.setattr(od, "similar_lastfm", similar)
+    stored = []
+    monkeypatch.setattr(od, "store_similar", lambda *a: stored.append(a))
+    monkeypatch.setattr(od, "top_artists", lambda db, n: [("a", "Alpha"), ("b", "Beta"), ("c", "Gamma")])
+    monkeypatch.setattr(od, "similar_fetched", lambda *a: 0)
+    monkeypatch.setattr(od, "suggestions", lambda *a: [])
+    sources = LastfmSources()
+    sources.lastfm = "key"
+    o = discoveronline.OnlineDiscover(tmp_path / "lib.db", tmp_path, None, None, sources, autostart=False)
+    try:
+        o._look_up_similar(db, {"source": "lastfm", "seeds": 3, "lastfm": "key", "force": False, "pictures": False,
+                                "generation": o._generation})
+        assert asked == ["Alpha"] and stored == []
+    finally:
+        o.shutdown()
+        lastfm.set_lookups_need_pro(False)

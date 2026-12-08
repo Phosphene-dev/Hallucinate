@@ -8,13 +8,19 @@ import keyring
 from PySide6.QtCore import Property, QObject, QSettings, Signal, Slot
 
 from . import keyringwait
-from .core import net
+from .core import lastfm, net
 from .core.i18n import fill, translate
 
 logger = logging.getLogger(__name__)
 KEYRING_SERVICE = "Hallucinate Discogs"
 TICKETMASTER_SERVICE = "Hallucinate Ticketmaster"
 BIO_SOURCES = ("Wikipedia", "Last.fm", "Discogs")
+
+
+def usable_lastfm_key(key):
+    """The Last.fm key the lookups may use: none while Last.fm turns the key down, or says its lookups need Pro
+    (since 1 December 2026), so they go to the free sources."""
+    return (key or "") if lastfm.usable_for_lookups() else ""
 
 
 class OnlineSources(QObject):
@@ -24,11 +30,19 @@ class OnlineSources(QObject):
     _stored = Signal(str)  # a keyring write finished: "" or what went wrong
     _tm_late = Signal(object)
     _tm_checked = Signal(str, str)  # key, error ("bad": not accepted)
+    _pro_flag = Signal(bool)  # (from any thread) Last.fm's lookups need Pro, or no longer do
 
     def __init__(self, lastfm_key=None, parent=None):
         super().__init__(parent)
-        self._lastfm_key = lastfm_key or (lambda: "")
+        raw = lastfm_key or (lambda: "")
+        self._lastfm_key = lambda: usable_lastfm_key(raw())
         self._settings = QSettings("hallucinate", "hallucinate")
+        # Last.fm said its lookups need Pro for this key: remembered, so a restart doesn't ask again (and store
+        # nothing found) before the free sources are used; a new key or Try again clears it
+        if self._settings.value("lastfm/lookupsNeedPro", False, bool):
+            lastfm.set_lookups_need_pro(True)
+        self._pro_flag.connect(self._on_pro_flag)
+        lastfm._listeners.append(self._pro_flag.emit)
         self._token, self._user = "", ""
         self._status, self._busy = "", False
         self._loaded = threading.Event()
@@ -70,6 +84,17 @@ class OnlineSources(QObject):
         self.changed.emit()
 
     # --- what QML shows ---------------------------------------------------------------------------------
+    @Slot(bool)
+    def _on_pro_flag(self, on):
+        self._settings.setValue("lastfm/lookupsNeedPro", bool(on))
+        self.changed.emit()
+
+    def shutdown(self):
+        try:
+            lastfm._listeners.remove(self._pro_flag.emit)
+        except ValueError:
+            pass
+
     @Property(bool, notify=changed)
     def discogsConnected(self):
         return bool(self._token)

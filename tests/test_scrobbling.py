@@ -529,3 +529,182 @@ def test_now_playing_can_be_switched_off(make_scrobbler, memory_keyring, monkeyp
         assert not make().nowPlaying  # remembered
     finally:
         s.setNowPlaying(True)
+
+
+def test_a_key_lastfm_turns_down_stops_the_asking_and_keeps_the_scrobbles(make_scrobbler, memory_keyring, monkeypatch):
+    """From 1 December 2026 Last.fm's API needs a Pro subscriber's key. A refused key: said so once, nothing more
+    sent (no retries every few minutes), the scrobbles kept, and the lookups' key withheld so they use the free
+    sources; remembered after a restart; Try again (Send now) asks again, and a key it takes clears it all."""
+    from hallucinate.core import lastfm
+
+    _player, make = make_scrobbler
+    memory_keyring["session"] = "session"
+    calls, refuse = [], [True]
+
+    def api(method, *_args, **_kwargs):
+        calls.append(method)
+        if refuse[0]:
+            raise scrobbling.LastFmError(26, "Last.fm error 26: Suspended API key - Access for your account has been suspended")
+        return {"scrobbles": {"@attr": {"accepted": "1"}}}
+
+    monkeypatch.setattr(scrobbling, "api_request", api)
+    lastfm.set_key_refused(False)
+    try:
+        s = make()
+        refused = []
+        s.keyRefusedChanged.connect(lambda: refused.append(True))
+        s._queue_scrobble({"title": "Kept", "artist": "Artist"}, 1234)
+        assert wait_for(lambda: s.keyRefused, timeout=4)
+        assert "Pro" in s.status and s.pendingCount == 1 and refused == [True]
+        sent = len(calls)
+        s._retry_at = min(s._retry_at, 10**9)  # (even past any back-off: it doesn't ask by itself)
+        s._send_pending()
+        s._queue_scrobble({"title": "Also kept", "artist": "Artist"}, 1300)
+        assert len(calls) == sent and s.pendingCount == 2
+        # remembered: a restart doesn't start asking again either
+        s.shutdown()
+        lastfm.set_key_refused(False)
+        s = make()
+        assert s.keyRefused and lastfm.key_refused()
+        # Last.fm takes it again (a Pro key): Try again sends what waited
+        refuse[0] = False
+        s.retryNow()
+        assert wait_for(lambda: s.pendingCount == 0 and not s.keyRefused, timeout=4)
+    finally:
+        lastfm.set_key_refused(False)
+
+
+def test_what_counts_as_a_refused_key():
+    from hallucinate.core import lastfm
+
+    assert lastfm.refusal(10) == "key" and lastfm.refusal(26) == "key"  # invalid, suspended: nothing works
+    assert lastfm.refusal(33, "Pro Required - The owner of this API key must have an active Pro subscription "
+                              "to call this method") == "pro"  # this method needs Pro (scrobbling doesn't)
+    assert lastfm.refusal(17, "Pro Required") == "pro"
+    assert lastfm.refusal(11, "Service Offline - This service is temporarily offline. Try again later.") == ""
+    assert lastfm.refusal(29, "Rate limit exceeded") == "" and lastfm.refusal(0, "") == ""
+
+
+def test_lookups_give_up_a_refused_key(monkeypatch):
+    """Similar artists, genres and bios go through core.lastfm: Last.fm turning the key down there counts too
+    (and is answered with an HTTP error, its reason in the body)."""
+    import io
+    import urllib.error
+
+    from hallucinate.core import lastfm
+
+    answer = {"error": 26, "message": "Suspended API key"}
+
+    def refuse(request, timeout=10, limit=0):
+        raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(json.dumps(answer).encode()))
+
+    monkeypatch.setattr(lastfm.net, "urlopen", refuse)
+    lastfm.set_key_refused(False)
+    lastfm.set_lookups_need_pro(False)
+    try:
+        assert lastfm.similar_artists("Band", "key") == []
+        assert lastfm.key_refused()
+        # and the key is no longer handed to the lookups (they use the free sources). (The rule itself: a real
+        # OnlineSources reads the keyring on a thread, which could answer after the test is gone.)
+        from hallucinate.onlinesources import usable_lastfm_key
+        assert usable_lastfm_key("key") == ""
+        lastfm.set_key_refused(False)
+        assert usable_lastfm_key("key") == "key"
+        # since 1 December 2026 the lookups need Pro ("Pro Required", error 33): only they stop, the key stands
+        answer.update(error=33, message="Pro Required - The owner of this API key must have an active Pro "
+                                        "subscription to call this method")
+        assert lastfm.similar_artists("Band", "key") == []
+        assert lastfm.lookups_need_pro() and not lastfm.key_refused()
+        assert usable_lastfm_key("key") == ""
+    finally:
+        lastfm.set_key_refused(False)
+        lastfm.set_lookups_need_pro(False)
+
+
+def test_without_pro_loves_stop_and_scrobbling_goes_on(make_scrobbler, memory_keyring, monkeypatch):
+    """Since 1 December 2026 an existing key still scrobbles without Pro, while loves (and the lookups) answer
+    "Pro Required" (error 33): the loves stop and say so, the like stays, and scrobbles still go. A lookup's
+    error 33 doesn't make the scrobbler say the key is turned down either."""
+    from hallucinate.core import lastfm
+
+    _player, make = make_scrobbler
+    memory_keyring["session"] = "session"
+    calls = []
+    pro = "Last.fm error 33: Pro Required - The owner of this API key must have an active Pro subscription to call this method"
+
+    def api(method, *_args, **_kwargs):
+        calls.append(method)
+        if method in ("track.love", "track.unlove", "user.getInfo", "user.getLovedTracks"):
+            raise scrobbling.LastFmError(33, pro)
+        return {"scrobbles": {"@attr": {"accepted": "1"}}}
+
+    monkeypatch.setattr(scrobbling, "api_request", api)
+    lastfm.set_key_refused(False)
+    lastfm.set_lookups_need_pro(True)  # (a lookup was told it needs Pro: the scrobbler isn't refused for that)
+    try:
+        s = make()
+        assert not s.keyRefused
+        s.setSyncLoves(True)
+        s.love([("Artist", "Song")], True)
+        assert wait_for(lambda: s.lovesNeedPro, timeout=4)
+        assert "Pro" in s.status and "Scrobbling goes on" in s.status and not s.keyRefused
+        loves = calls.count("track.love")
+        s.love([("Artist", "Other")], True)  # (not asked again: it would only fail the same way)
+        s._queue_scrobble({"title": "Still scrobbled", "artist": "Artist"}, 1234)
+        assert wait_for(lambda: s.pendingCount == 0, timeout=4)
+        assert calls.count("track.love") == loves and "track.scrobble" in calls
+        s.importLoves()
+        assert wait_for(lambda: not s.lovesBusy and "loves needs Last.fm Pro" in s.status, timeout=4)
+    finally:
+        lastfm.set_lookups_need_pro(False)
+
+
+def test_importing_last_fm_history_without_pro_says_so(monkeypatch):
+    import io
+    import urllib.error
+
+    from hallucinate import listenbrainz
+
+    def refuse(request, timeout=10, limit=0):
+        raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(json.dumps(
+            {"error": 33, "message": "Pro Required - The owner of this API key must have an active Pro "
+                                     "subscription to call this method"}).encode()))
+
+    monkeypatch.setattr(listenbrainz.net, "urlopen", refuse)
+    with pytest.raises(RuntimeError) as err:
+        listenbrainz.fetch_lastfm_history("someone", "key")
+    assert "needs Last.fm Pro" in str(err.value) and "reach" not in str(err.value)
+
+
+def test_lookups_needing_pro_is_remembered_and_cleared(qapp, monkeypatch):
+    """Told once that its lookups need Pro, Hallucinate remembers it across restarts (so it doesn't ask again
+    and store nothing found), shows it in Settings at once, and asks again after Try again or a new key."""
+    from PySide6.QtCore import QSettings
+
+    from hallucinate import onlinesources
+    from hallucinate.core import lastfm
+
+    monkeypatch.setattr(onlinesources.keyring, "get_password", lambda *_a: None)
+    QSettings("hallucinate", "hallucinate").remove("lastfm/lookupsNeedPro")
+    lastfm.set_lookups_need_pro(False)
+    sources = onlinesources.OnlineSources(lambda: "key")
+    changed = []
+    sources.changed.connect(lambda: changed.append(1))
+    try:
+        assert sources.lastfm_key() == "key"
+        lastfm.set_lookups_need_pro(True)
+        qapp.processEvents()
+        assert changed and sources.lastfm_key() == "" and not sources.lastfmAvailable
+        assert QSettings("hallucinate", "hallucinate").value("lastfm/lookupsNeedPro", False, bool)
+        sources.shutdown()
+        lastfm.set_lookups_need_pro(False)  # (as if restarted)
+        again = onlinesources.OnlineSources(lambda: "key")
+        assert lastfm.lookups_need_pro() and again.lastfm_key() == ""
+        lastfm.set_lookups_need_pro(False)  # (Try again, or a new key)
+        qapp.processEvents()
+        assert again.lastfm_key() == "key"
+        assert not QSettings("hallucinate", "hallucinate").value("lastfm/lookupsNeedPro", False, bool)
+        again.shutdown()
+    finally:
+        lastfm.set_lookups_need_pro(False)
+        QSettings("hallucinate", "hallucinate").remove("lastfm/lookupsNeedPro")

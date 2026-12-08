@@ -95,6 +95,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.6.1" date="2026-12-07">
+      <description>
+        <p>Ready for Last.fm's Pro change of 1 December 2026: a key you already have still scrobbles, while loves, history import and Last.fm's lookups need Last.fm Pro. Without it, similar artists, genres and bios come from the free sources, your likes stay as they are, and scrobbling goes on.</p>
+        <p>A key Last.fm turns down is said once and not asked with again; scrobbles wait until you try again. ListenBrainz, which needs no subscription, comes first in Settings.</p>
+      </description>
+    </release>
     <release version="2.6.0" date="2026-11-18">
       <description>
         <p>Merge duplicates: Library health shows each set's copies with the best one picked to stay, and the copy kept gets the others' plays, likes, ratings and playlist places before they leave the library or go to the trash.</p>

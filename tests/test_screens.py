@@ -7,7 +7,8 @@ import os
 
 import numpy as np
 import pytest
-from PySide6.QtCore import Q_ARG, Q_RETURN_ARG, QMetaObject, QObject, QPointF, Qt, QUrl
+from conftest import release_qml
+from PySide6.QtCore import Q_ARG, Q_RETURN_ARG, QCoreApplication, QEvent, QMetaObject, QObject, QPointF, Qt, QUrl
 from PySide6.QtGui import QIcon, QImage
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
@@ -201,12 +202,16 @@ def app_window(qapp, tmp_path, monkeypatch, request):
     # every item is still there; handled as the window goes, it could reach one being torn down (a crash)
     for _ in range(5):
         qapp.processEvents()
+    # and what it left to delete (deleteLater outside an event loop waits for an explicit flush): gone now, while
+    # its engine and window stand
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     window.close()
-    del stack
+    del stack, window
     qapp.processEvents()
     for obj in objects.values():
         if hasattr(obj, "shutdown"):
             obj.shutdown()
+    release_qml(engine)  # (the window's items and textures, now and not in some later test)
 
 
 def test_every_page_in_every_theme(qapp, app_window):
@@ -2672,41 +2677,45 @@ def test_long_titles_glide_while_playing(qapp, app_window):
                  QUrl.fromLocalFile(str(qml_dir / "MarqueeProbe.qml")))
     holder = comp.create()
     assert holder is not None, comp.errorString()
-    holder.setParentItem(window.contentItem())
-    holder.setPosition(QPointF(window.width() / 2, window.height() / 2))
-    from PySide6.QtCore import QPoint
-    from PySide6.QtTest import QTest
-
-    QTest.mouseMove(window, QPoint(5, window.height() - 5))  # (pointing at it would make it glide too)
-    m = holder.findChild(QObject, "probe")
-
-    def settle(ms):
-        end = time.monotonic() + ms / 1000
-        while time.monotonic() < end:
-            qapp.processEvents()
-            time.sleep(0.005)
-
-    settle(50)
-    assert m.property("overflows") and not m.property("scrolling")  # paused: still, ending in …
-    m.setProperty("active", True)
-    settle(2600)  # it waits a moment, then glides
-    assert m.property("scrolling") and m.property("offset") > 5
-    m.setProperty("text", "Another quite long title for the next song that also overflows")
-    assert m.property("offset") == 0  # a new song starts at the beginning
-    m.setProperty("active", False)
-    settle(30)
-    assert not m.property("scrolling") and m.property("offset") == 0
     try:
-        shell.setUiValue("marquee", "off")
+        holder.setParentItem(window.contentItem())
+        holder.setPosition(QPointF(window.width() / 2, window.height() / 2))
+        from PySide6.QtCore import QPoint
+        from PySide6.QtTest import QTest
+
+        QTest.mouseMove(window, QPoint(5, window.height() - 5))  # (pointing at it would make it glide too)
+        m = holder.findChild(QObject, "probe")
+
+        def settle(ms):
+            end = time.monotonic() + ms / 1000
+            while time.monotonic() < end:
+                qapp.processEvents()
+                time.sleep(0.005)
+
+        settle(50)
+        assert m.property("overflows") and not m.property("scrolling")  # paused: still, ending in …
         m.setProperty("active", True)
+        settle(2600)  # it waits a moment, then glides
+        assert m.property("scrolling") and m.property("offset") > 5
+        m.setProperty("text", "Another quite long title for the next song that also overflows")
+        assert m.property("offset") == 0  # a new song starts at the beginning
+        m.setProperty("active", False)
         settle(30)
-        assert not m.property("scrolling")
+        assert not m.property("scrolling") and m.property("offset") == 0
+        try:
+            shell.setUiValue("marquee", "off")
+            m.setProperty("active", True)
+            settle(30)
+            assert not m.property("scrolling")
+        finally:
+            shell.setUiValue("marquee", "playing")
+        m.setProperty("text", "Short")
+        settle(30)
+        assert not m.property("overflows") and not m.property("scrolling")
     finally:
-        shell.setUiValue("marquee", "playing")
-    m.setProperty("text", "Short")
-    settle(30)
-    assert not m.property("overflows") and not m.property("scrolling")
-    holder.deleteLater()
+        holder.setParentItem(None)
+        holder.deleteLater()  # (now, while its engine and window stand)
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     assert not warnings, warnings[:3]
 
 

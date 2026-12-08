@@ -3,6 +3,24 @@
 All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.6.1] - 2026-12-07
+
+Last.fm asks for Last.fm Pro since 1 December 2026. A key you already have still scrobbles and shows what's
+playing, without Pro. A new key needs Pro, and so does everything else Last.fm's API does: loves, importing your
+Last.fm history, and Last.fm's similar artists, genres (tags) and bios, which answer "Pro Required" (error 33).
+ListenBrainz needs no subscription.
+
+### Changed
+- Without Pro, Last.fm's lookups make way for the free sources: similar artists, genres and bios come from
+  MusicBrainz, ListenBrainz, Deezer, Discogs and Wikipedia once Last.fm answers that they need Pro, and Discover's
+  artists like yours use ListenBrainz's when Last.fm is chosen but can't be asked. Scrobbling goes on.
+- Loves sync and the loves import say Last.fm needs Pro for them now, and leave your likes as they are (scrobbling
+  goes on); importing your history from Last.fm says the same instead of "couldn't reach Last.fm".
+- A key Last.fm turns down altogether (invalid or withdrawn) is said once, in Settings → Scrobbling & sharing with
+  Try again, and not asked with again every few minutes: scrobbles wait, kept across restarts, until Try again or
+  another key. The same if Last.fm ever asks for Pro to scrobble.
+- Settings → Scrobbling & sharing lists ListenBrainz first and says what needs Last.fm Pro; so does the welcome.
+
 ## [2.6.0] - 2026-11-18
 
 ### Added

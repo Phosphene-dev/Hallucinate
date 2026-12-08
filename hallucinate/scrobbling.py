@@ -2,6 +2,7 @@
 import hashlib
 import json
 import logging
+import math
 import os
 import threading
 import time
@@ -15,6 +16,7 @@ from PySide6.QtCore import Property, QObject, QTimer, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices
 
 from . import __version__, keyringwait
+from .core import lastfm as lastfm_api
 from .core import net
 from .core.i18n import QT_TRANSLATE_NOOP, fill, translate
 from .core.kinds import counts_for_scrobbling, scrobble_fields, track_kind
@@ -196,6 +198,8 @@ class LastFmScrobbler(QObject):
     syncChanged = Signal()
     lovesImported = Signal(object)  # [(artist, title)] loved on Last.fm, for the library to like
     deliveryChanged = Signal()  # rejectedCount, rejected or lastError changed
+    keyRefusedChanged = Signal()  # Last.fm turned the key (or scrobbling with it) down, or took it again
+    _loves_refused = Signal(str)  # (from the loves thread) what Last.fm said about the key: "pro" or "key"
     _loves_done = Signal(object)
     _keyring_late = Signal(object)
     _stored = Signal(str, object)  # a keyring write finished: (what went wrong or "", what to do next)
@@ -245,6 +249,15 @@ class LastFmScrobbler(QObject):
         self._now_playing = self._qsettings.value("lastfm/nowPlaying", True, bool)
         self._loves_busy = False
         self._loves_done.connect(self._on_loves_done)
+        # turned down before (see _refuse): not asked again by itself; Try again or a new key asks again
+        self._refused = str(self._qsettings.value("lastfm/refused", "") or "")  # "", "key" or "pro"
+        if self._refused not in ("key", "pro"):
+            self._refused = ""
+        if self._refused:  # (the key itself comes from the keyring later)
+            lastfm_api.set_key_refused(self._refused == "key")
+            self._retry_at = math.inf
+        self._loves_need_pro = False  # Last.fm said loves need Pro: liking stays here (this session)
+        self._loves_refused.connect(self._on_loves_refused)
         self._timer = QTimer(self)
         self._timer.setInterval(1000)
         self._timer.timeout.connect(self._tick)
@@ -354,10 +367,66 @@ class LastFmScrobbler(QObject):
         logger.info("Last.fm refused a scrobble (%s): dropped", reason)
         self.deliveryChanged.emit()
 
+    @Property(bool, notify=keyRefusedChanged)
+    def keyRefused(self):
+        """Whether Last.fm turned down scrobbling with this key: the key itself (invalid or withdrawn), or, should
+        it come to that, scrobbling needing Last.fm Pro. Scrobbles wait: nothing is sent until Try again or a new
+        key. (Since 1 December 2026 an existing key still scrobbles without Pro; see core.lastfm.)"""
+        return bool(self._refused)
+
+    @Property(str, notify=keyRefusedChanged)
+    def refusedWhy(self):
+        """"key" (the key itself is turned down), "pro" (scrobbling needs Last.fm Pro) or ""."""
+        return self._refused
+
+    @Property(bool, notify=syncChanged)
+    def lovesNeedPro(self):
+        """Last.fm said loves need Last.fm Pro (since 1 December 2026): likes stay here, none sent."""
+        return self._loves_need_pro
+
+    def _refuse(self, why, error):
+        logger.warning("Last.fm turned down %s: %s", "the API key" if why == "key" else "scrobbling without Pro", error)
+        self._refused = why
+        self._qsettings.setValue("lastfm/refused", why)
+        if why == "key":
+            lastfm_api.set_key_refused(True)
+        self._retry_at = math.inf  # (asking again won't change its mind)
+        self._pending_nowplaying = None
+        self._set_status(
+            translate("Scrobbling", "Last.fm turned down the API key, so scrobbles wait here until you try again or add "
+                      "another key (a new key needs Last.fm Pro).") if why == "key"
+            else translate("Scrobbling", "Last.fm now asks for Last.fm Pro to scrobble with this key, so scrobbles wait "
+                           "here until you try again."))
+        self.keyRefusedChanged.emit()
+
+    def _accepted(self):
+        if self._refused or self._qsettings.value("lastfm/refused", ""):
+            self._refused = ""
+            self._qsettings.setValue("lastfm/refused", "")
+            lastfm_api.set_key_refused(False)
+            self.keyRefusedChanged.emit()
+
+    @Slot(str)
+    def _on_loves_refused(self, why):
+        if why == "key":
+            lastfm_api.set_key_refused(True)
+            return
+        if not self._loves_need_pro:
+            self._loves_need_pro = True
+            self.syncChanged.emit()
+        self._set_status(translate("Scrobbling", "Last.fm needs Last.fm Pro for loves now: your likes stay here and "
+                                   "aren't sent. Scrobbling goes on."))
+
     @Slot()
     def retryNow(self):
-        """Send what's waiting now instead of after the back-off."""
+        """Send what's waiting now instead of after the back-off (and try a key Last.fm turned down again, its
+        lookups and loves too: Pro may have been taken out since)."""
         self._retry_at, self._retry_delay = 0.0, 5.0
+        if self._refused or self._loves_need_pro or lastfm_api.lookups_need_pro():
+            lastfm_api.set_lookups_need_pro(False)
+            if self._loves_need_pro:
+                self._loves_need_pro = False
+                self.syncChanged.emit()
         if self._pending_nowplaying:
             self._send_nowplaying()
         self._send_pending()
@@ -401,6 +470,10 @@ class LastFmScrobbler(QObject):
                 self._set_status(fill(translate("Scrobbling", "Could not save API credentials to the system keyring: %1"), error))
                 return
             self._api_key, self._api_secret = api_key, api_secret
+            self._retry_at = 0.0
+            self._accepted()  # (a new key: Last.fm is asked again, the lookups too)
+            lastfm_api.set_lookups_need_pro(False)
+            self._loves_need_pro = False
             self.statusChanged.emit()
             self._set_status(translate("Scrobbling", "Last.fm API credentials saved securely. ")
                              + (translate("Scrobbling", "Turn off offline mode (Settings → Online & privacy) to connect your account.")
@@ -498,6 +571,10 @@ class LastFmScrobbler(QObject):
         result, item, code = payload
         if error:
             self._set_last_error(error)
+            why = lastfm_api.refusal(code, error) if code else ""
+            if why and action in ("scrobble", "nowplaying", "token", "session"):
+                self._refuse(why, error)
+                return
             if code in SESSION_ERRORS and action in ("nowplaying", "scrobble"):
                 # the session was revoked (or the app's access taken back): asking again won't help
                 self._forget_session()
@@ -529,6 +606,7 @@ class LastFmScrobbler(QObject):
         self._retry_delay = 5.0
         self._retry_at = 0.0
         self._set_last_error("")
+        self._accepted()  # (a Pro key, or Last.fm took it again)
         if action == "token":
             token = result.get("token")
             if not token:
@@ -792,7 +870,7 @@ class LastFmScrobbler(QObject):
     def love(self, tracks, loved):
         """Love (or unlove) these [(artist, title)] on Last.fm, in the background. Nothing while offline or
         without the sync switched on; a failure is reported in the status, not retried."""
-        if not (self._sync_loves and self.connected) or net.is_offline():
+        if not (self._sync_loves and self.connected) or net.is_offline() or self._loves_need_pro or self._refused:
             return
         method = "track.love" if loved else "track.unlove"
         key, secret, sk = self._api_key, self._api_secret, self._session_key
@@ -804,6 +882,10 @@ class LastFmScrobbler(QObject):
                         api_request(method, {"artist": artist, "track": title}, key, secret, sk)
                     except RuntimeError as exc:
                         logger.info("Last.fm %s failed: %s", method, exc)
+                        why = lastfm_api.refusal(getattr(exc, "code", 0), str(exc))
+                        if why:  # (Pro needed, or the key turned down: the rest would fail the same way)
+                            self._loves_refused.emit(why)
+                            return
 
         threading.Thread(target=run, name="lastfm-love", daemon=True).start()
 
@@ -822,6 +904,9 @@ class LastFmScrobbler(QObject):
         def run():
             try:
                 self._loves_done.emit(loved_tracks(key, secret, sk))
+            except LastFmError as exc:
+                why = lastfm_api.refusal(exc.code, str(exc))
+                self._loves_done.emit("pro" if why == "pro" else str(exc))
             except (RuntimeError, KeyError, TypeError, ValueError) as exc:
                 self._loves_done.emit(str(exc))
 
@@ -831,6 +916,12 @@ class LastFmScrobbler(QObject):
     def _on_loves_done(self, result):
         self._loves_busy = False
         self.syncChanged.emit()
+        if result == "pro":
+            self._loves_need_pro = True
+            self.syncChanged.emit()
+            self._set_status(translate("Scrobbling", "Fetching your Last.fm loves needs Last.fm Pro now (since 1 December "
+                                       "2026). Scrobbling goes on without it."))
+            return
         if isinstance(result, str):
             self._set_status(fill(translate("Scrobbling", "Couldn't fetch your Last.fm loves: %1"), result))
             return
