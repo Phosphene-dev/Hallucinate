@@ -205,3 +205,4 @@ def test_a_late_keyring_answer_doesnt_undo_a_disconnect(qapp, monkeypatch):
     src.forgetDiscogs()
     src._apply_keyring({"values": {"token": "old", "user": "me"}, "error": ""})
     assert not src.discogsConnected
+    src.shutdown()

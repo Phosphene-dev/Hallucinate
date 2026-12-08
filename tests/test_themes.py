@@ -565,6 +565,7 @@ def test_settings_theme_switcher_updates_the_live_window(qapp, tmp_path, monkeyp
     headphone_finder.shutdown()
     user_lib.shutdown()
     similar.shutdown()
+    sources.shutdown()
     copies.shutdown()
     web_remote.shutdown()
     casting.shutdown()
