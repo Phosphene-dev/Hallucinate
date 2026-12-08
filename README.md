@@ -200,7 +200,8 @@ _Screenshots are rendered from a synthetic library by `scripts/screenshots.py` (
 - CLI controls (`hallucinate --next`, `--prev`, `--play-pause`) and JSON playback status (`--status`) through per-user single-instance IPC; optional desktop notifications on track changes.
 - Scrobbling to ListenBrainz (or a server of your own that speaks its API: Maloja, Koito, Multi-Scrobbler), free
   and open, and to Last.fm: now-playing updates, 50%-or-four-minutes scrobbling, secure system-keyring
-  credentials, a persistent offline retry queue, and optional two-way sync between Liked Songs and Last.fm loves.
+  credentials, a persistent offline retry queue, and two-way sync between Liked Songs and ListenBrainz loves
+  (free; on when you connect, with a switch), or Last.fm loves with Pro.
   **Since 1 December 2026 Last.fm asks for Last.fm Pro:** a key you already have still scrobbles and shows
   what's playing; a new key needs Pro, and so do loves, history import and Last.fm's similar artists, genres and
   bios. Without Pro those come from the free sources, your likes stay as they are, and scrobbling goes on.
@@ -394,6 +395,9 @@ enter its address (plain `http://` works but warns, since the
 token would travel unencrypted). The same page can import recent
 listening history from either ListenBrainz or Last.fm by username. Imported
 history is deduplicated and matched tracks update local listening statistics.
+Connected to listenbrainz.org, liking a song loves it there and unliking takes the love back (each song is
+matched to a MusicBrainz recording through ListenBrainz; a switch turns it off), and "Like the songs I've loved
+on ListenBrainz" brings your loves the other way. Similar artists on an artist's page come from ListenBrainz too.
 
 ## Discord Rich Presence
 Optional "Listening to" activity (title, artist, album, progress, cover via Cover Art Archive). Talks to Discord's local IPC directly (no extra dependency), runs off the GUI thread, and reconnects automatically if Discord is closed or started later. Works with native, Flatpak and Snap Discord on Linux, and on Windows.

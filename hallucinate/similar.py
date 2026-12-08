@@ -139,24 +139,24 @@ def find(name, lastfm_key=""):
 
     failed = None
     try:
-        mbid = online_discover.artist_id(name)
-        found = online_discover.similar_listenbrainz(mbid) if mbid else []
-        if found:
-            return [{"name": s["name"], "match": s["score"], "url": s["url"], "source": "ListenBrainz"} for s in found]
-    except (OSError, ValueError) as exc:
-        failed = exc
-        logger.info("Couldn't ask ListenBrainz for similar artists: %s", exc)
-    if lastfm_key:
-        found = lastfm.similar_artists(name, lastfm_key)
-        if found or failed is None:
-            return [{"name": s["name"], "match": s["match"], "url": "https://www.last.fm/music/" + _quote(s["name"]),
-                     "source": "Last.fm"} for s in found]
-    if failed is not None:
         try:
+            mbid = online_discover.artist_id(name)
+            found = online_discover.similar_listenbrainz(mbid) if mbid else []
+            if found:
+                return [{"name": s["name"], "match": s["score"], "url": s["url"], "source": "ListenBrainz"} for s in found]
+        except (OSError, ValueError) as exc:
+            failed = exc
+            logger.info("Couldn't ask ListenBrainz for similar artists: %s", exc)
+        if lastfm_key:
+            found = lastfm.similar_artists(name, lastfm_key)
+            if found or failed is None:
+                return [{"name": s["name"], "match": s["match"], "url": "https://www.last.fm/music/" + _quote(s["name"]),
+                         "source": "Last.fm"} for s in found]
+        if failed is not None:
             raise failed
-        finally:
-            failed = None  # (the error's traceback holds this frame: no cycle left behind)
-    return []
+        return []
+    finally:
+        failed = None  # (the error's traceback holds this frame, and the caller's: no cycle left behind, either way)
 
 
 def _quote(name):

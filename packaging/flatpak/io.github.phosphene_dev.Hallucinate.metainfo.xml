@@ -95,6 +95,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.7.0" date="2026-12-08">
+      <description>
+        <p>Liking a song loves it on ListenBrainz, which is free, and unliking takes the love back; the songs you've loved there can be liked here too. Someone already connected is told once, with a way to turn it off.</p>
+        <p>Similar artists on an artist's page come from ListenBrainz, with no Last.fm key or Last.fm Pro needed.</p>
+      </description>
+    </release>
     <release version="2.6.2" date="2026-12-08">
       <description>
         <p>Fixes: casting to a Chromecast closes its connection cleanly, and the web remote takes a pairing code with letters such as "é" as just a wrong code instead of failing.</p>

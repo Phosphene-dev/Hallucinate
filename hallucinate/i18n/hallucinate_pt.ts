@@ -13766,6 +13766,14 @@
 <context>
     <name>WhatsNew</name>
     <message>
+        <source>Liking a song loves it on ListenBrainz too, free, and Settings → Scrobbling &amp; sharing can like the songs you&apos;ve loved there.</source>
+        <translation>Curtir uma música também dá love no ListenBrainz, de graça, e em Configurações → Scrobbling e compartilhamento você pode curtir as músicas que deu love lá.</translation>
+    </message>
+    <message>
+        <source>Similar artists on an artist&apos;s page come from ListenBrainz, with no Last.fm key or Pro needed (Settings → Online &amp; privacy).</source>
+        <translation>Artistas parecidos na página de um artista vêm do ListenBrainz, sem precisar de chave do Last.fm nem de Pro (Configurações → On-line e privacidade).</translation>
+    </message>
+    <message>
         <source>Fixes: casting to a Chromecast closes its connection cleanly, and the web remote takes a pairing code with letters such as é as just a wrong code.</source>
         <translation>Correções: transmitir para um Chromecast fecha a conexão corretamente, e o controle remoto web trata um código de pareamento com letras como é apenas como um código errado.</translation>
     </message>

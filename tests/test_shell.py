@@ -279,9 +279,18 @@ def test_whats_new_once_after_an_update(make_shell):
     assert __version__ in HIGHLIGHTS, "this version needs its highlights in whatsnew.py"
     assert shell.whatsNew == []  # a first start
     shell._settings.setValue("ui/lastVersion", "0.0.1")
-    assert shell.whatsNew == HIGHLIGHTS[__version__]
+    lines = [line[1] if isinstance(line, tuple) else line for line in HIGHLIGHTS[__version__]]
+    assert shell.whatsNew == lines
     shell.dismissWhatsNew()
     assert shell.whatsNew == []
+
+
+def test_whats_new_leaves_out_switched_off_features(monkeypatch):
+    from hallucinate import whatsnew
+
+    monkeypatch.setitem(whatsnew.HIGHLIGHTS, "9.9.9", [("liked", "About likes"), "About anything"])
+    assert whatsnew.highlights("9.9.9", lambda name: name != "liked") == ["About anything"]
+    assert whatsnew.highlights("9.9.9", lambda name: True) == ["About likes", "About anything"]
 
 
 def test_sidebar_pages_can_be_rearranged(make_shell):
