@@ -138,8 +138,21 @@ class FakeChromecast:
             st["idleReason"] = idle_reason
         self.send(castv2.NS_MEDIA, {"type": "MEDIA_STATUS", "requestId": rid, "status": [st]}, src="web-5")
 
+    def close(self):
+        """Stop listening and hang up (a shutdown wakes the accept or recv the device's thread waits in)."""
+        for s in (self.sock, self.conn):
+            if s is not None:
+                try:
+                    s.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+                s.close()
+
     def run(self):
-        self.conn, _ = self.sock.accept()
+        try:
+            self.conn, _ = self.sock.accept()
+        except OSError:
+            return  # closed before anything connected
         buf = b""
         while True:
             try:
@@ -256,6 +269,10 @@ def test_pings_are_answered():
     device.send(castv2.NS_HEARTBEAT, {"type": "PING"})
     assert wait(lambda: (castv2.NS_HEARTBEAT, "receiver-0", "PONG") in device.seen)
     client.close()
+    # closing wakes the reader at once, even with the device still connected (it used to wait on, reading from a
+    # closed socket, until the device hung up)
+    client._reader.join(2)
+    assert not client._reader.is_alive()
 
 
 # --- UPnP ---------------------------------------------------------------------------------------------------
@@ -483,13 +500,18 @@ def test_a_slow_or_flooding_network_cant_hold_the_search_up(monkeypatch):
     answers = {f"http://192.168.1.{i}:1400/d.xml": f"192.168.1.{i}" for i in range(2, 30)}
     monkeypatch.setattr(upnp, "search", lambda *a, **k: answers)
 
+    answered = threading.Event()
+
     def slow(url, *a, **k):
-        time.sleep(3)
+        answered.wait(3)  # (a device taking its time; let go once the search has been seen to end without it)
         return 200, DESCRIPTION.encode()
 
     started = time.monotonic()
-    assert upnp.discover(fetch=slow, deadline=0.5) == {}
-    assert time.monotonic() - started < 2
+    try:
+        assert upnp.discover(fetch=slow, deadline=0.5) == {}
+        assert time.monotonic() - started < 2
+    finally:
+        answered.set()
 
 
 def test_a_device_error_is_kept_short(renderer):

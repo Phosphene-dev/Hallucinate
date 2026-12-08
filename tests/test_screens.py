@@ -3174,10 +3174,12 @@ def test_playing_on_several_speakers_together(qapp, app_window):
             pass
 
     casting.session_factories["group"] = Never
-    casting._devices = [
+    speakers = [
         {"id": "air:1", "kind": "airplay", "name": "Kitchen", "model": "", "host": "192.168.1.30", "port": 7000},
         {"id": "air:2", "kind": "airplay", "name": "Bedroom", "model": "", "host": "192.168.1.31", "port": 7000},
         {"id": "cc:1", "kind": "chromecast", "name": "TV", "model": "", "host": "192.168.1.32", "port": 8009}]
+    casting.discover = lambda _servers: [dict(s) for s in speakers]  # (what the menu's own search finds too)
+    casting._devices = [dict(s) for s in speakers]
     casting.devicesChanged.emit()
     menu = window.findChild(QObject, "castMenu")
     QMetaObject.invokeMethod(menu, "open", Qt.ConnectionType.DirectConnection)

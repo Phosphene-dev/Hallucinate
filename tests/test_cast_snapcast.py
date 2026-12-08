@@ -10,6 +10,7 @@ import pytest
 from audio import FFMPEG, encode
 from conftest import wait_for
 
+from hallucinate.cast import _discover as real_discover  # (the tests' own stub replaces it while they run)
 from hallucinate.core.cast import snapcast
 
 needs_snapserver = pytest.mark.skipif(not (FFMPEG and shutil.which("snapserver") and shutil.which("snapclient")),
@@ -159,5 +160,5 @@ def test_a_typed_server_name_is_looked_up_first(monkeypatch):
     monkeypatch.setattr(cast.upnp, "discover", lambda *a: {})
     monkeypatch.setattr(cast.airplay, "discover", lambda *a: {})
     monkeypatch.setattr(cast, "DISCOVERY_S", 0.1)
-    cast._discover(["localhost:1780", "127.0.0.1"])
+    real_discover(["localhost:1780", "127.0.0.1"])
     assert seen == [("127.0.0.1", 1780), ("127.0.0.1", 1705)]
