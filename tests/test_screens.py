@@ -2915,7 +2915,14 @@ def test_every_page_in_another_language(qapp, app_window, language):
                                                     Q_ARG("QVariant", page))
                     for _ in range(4):
                         qapp.processEvents()
-                    problems += [f"{width} {page}: {p}" for p in overflowing(window)]
+                    found = overflowing(window)
+                    for _ in range(20):  # (a busy machine lays a card out a pass or more late: a real spill stays)
+                        if not found:
+                            break
+                        for _ in range(4):
+                            qapp.processEvents()
+                        found = overflowing(window)
+                    problems += [f"{width} {page}: {p}" for p in found]
         new = [w for w in warnings[before:] if "TypeError" in w or "ReferenceError" in w]
         assert not new, "\n".join(new[:10])
         assert not problems, "\n".join(problems[:25])
