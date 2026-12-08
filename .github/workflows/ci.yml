@@ -214,7 +214,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
       - name: Build the flake
         run: nix build -L
       - name: Smoke test (offscreen)
