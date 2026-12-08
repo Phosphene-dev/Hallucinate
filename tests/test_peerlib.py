@@ -25,6 +25,7 @@ def test_links_are_signed_and_run_out():
     far = now + peerlib.LINK_S * 10
     assert not peerlib.check(secret, "dev1", "a" * 24, far, peerlib.sign(secret, "dev1", "a" * 24, far), now=now)
     assert not peerlib.check(secret, "dev1", "a" * 24, "soon", s, now=now)
+    assert not peerlib.check(secret, "dev1", "a" * 24, now + 600, "é" + s[1:], now=now)  # (not ASCII: just wrong)
     server = peerlib.Server("http://192.168.1.5:8483", "the-key", "dev1")
     url = server.stream_url("c" * 24, now=now)
     assert "the-key" not in url and url.startswith("http://192.168.1.5:8483/lib/s/dev1/" + "c" * 24 + "?e=")

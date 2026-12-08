@@ -202,3 +202,41 @@ def test_a_download_never_writes_through_a_planted_link(tmp_path):
     asset = {"url": "https://example/x", "size": 3, "sha256": hashlib.sha256(b"abc").hexdigest()}
     selfupdate.download(asset, dest, opener=lambda req, timeout=0, limit=0: Resp())
     assert victim.read_bytes() == b"precious" and dest.read_bytes() == b"abc" and not dest.is_symlink()
+
+
+def test_the_start_up_check_is_dropped_with_its_checker(qapp, monkeypatch):
+    """The first check waits a moment after start-up; a checker gone by then (a window closed straight away, a
+    test) must not be called back."""
+    import time
+
+    from PySide6.QtCore import QCoreApplication, QEvent, QSettings
+
+    from hallucinate import updates
+
+    called = []
+    monkeypatch.setattr(updates, "START_DELAY_MS", 20)
+    monkeypatch.setattr(updates.UpdateChecker, "_maybe_check", lambda self: called.append(self.objectName()))
+    settings = QSettings("hallucinate", "hallucinate")
+    settings.setValue("updates/check", "true")
+
+    def wait():
+        end = time.monotonic() + 0.3
+        while time.monotonic() < end:
+            qapp.processEvents()
+            time.sleep(0.01)
+
+    try:
+        kept = updates.UpdateChecker(fetch=dict)
+        kept.setObjectName("kept")
+        gone = updates.UpdateChecker(fetch=dict)
+        gone.setObjectName("gone")
+        assert gone.enabled and gone.supported
+        gone.shutdown()
+        gone.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        del gone
+        wait()
+        assert called == ["kept"]  # (the one still there checks, as it should)
+        kept.shutdown()
+    finally:
+        settings.remove("updates/check")

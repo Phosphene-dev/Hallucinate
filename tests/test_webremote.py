@@ -129,7 +129,9 @@ def test_wrong_codes_end_the_code_and_attempts_are_limited(remote):
     server.configure(enabled=True)
     code = server.new_code()
     wrong = "111111" if code != "111111" else "222222"
-    for _ in range(webserver.CODE_TRIES):
+    # a code that isn't plain ASCII is just wrong (not an error in the server)
+    assert request(server, "POST", "/api/pair", {"code": "12345é"}, APP)["status"] == 403
+    for _ in range(webserver.CODE_TRIES - 1):
         assert request(server, "POST", "/api/pair", {"code": wrong}, APP)["status"] == 403
     assert request(server, "POST", "/api/pair", {"code": code}, APP)["status"] == 403  # too late: it's gone
     for _ in range(10):

@@ -13746,6 +13746,10 @@
 <context>
     <name>WhatsNew</name>
     <message>
+        <source>Fixes: casting to a Chromecast closes its connection cleanly, and the web remote takes a pairing code with letters such as é as just a wrong code.</source>
+        <translation>Correcciones: al enviar a un Chromecast, su conexión se cierra limpiamente, y el mando web toma un código de emparejamiento con letras como é como un simple código incorrecto.</translation>
+    </message>
+    <message>
         <source>Last.fm scrobbling still works with the key you have. Since 1 December, Last.fm needs Last.fm Pro for new keys, loves and its lookups.</source>
         <translation>El scrobbling a Last.fm sigue funcionando con la clave que tienes. Desde el 1 de diciembre, Last.fm necesita Last.fm Pro para claves nuevas, favoritas y sus consultas.</translation>
     </message>

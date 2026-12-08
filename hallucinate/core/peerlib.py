@@ -59,7 +59,9 @@ def check(secret, device_id, sid, expires, signature, now=None):
         return False
     if not now <= expires <= now + LINK_S + 60:
         return False
-    return hmac.compare_digest(sign(secret, device_id, sid, expires), str(signature)[:40])
+    # (as bytes: compare_digest refuses a str with anything but ASCII, and the link's text is anyone's to send)
+    return hmac.compare_digest(sign(secret, device_id, sid, expires).encode("ascii"),
+                               str(signature)[:40].encode("utf-8", "replace"))
 
 
 # --- the sharing side ----------------------------------------------------------------------------------------

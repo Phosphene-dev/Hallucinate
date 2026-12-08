@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # A floor, not a pin: pip builds with the newest setuptools anyway, and raising it shuts out the
+      # distributions and nixpkgs a release or two behind (the Nix build rewrites this exact line)
+      - dependency-name: setuptools
   - package-ecosystem: github-actions
     directory: /
     schedule:

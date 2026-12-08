@@ -488,6 +488,7 @@ def main(argv=None) -> int:
     meta_editor.shutdown()
     artist_bios.shutdown()
     similar_artists.shutdown()
+    sources.shutdown()  # (after the lookups that use it: Last.fm's Pro flag no longer reaches it)
     user_lib.shutdown()
     discover.shutdown()
     sounds_like.shutdown()

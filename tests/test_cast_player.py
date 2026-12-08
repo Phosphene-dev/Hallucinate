@@ -131,8 +131,7 @@ def setup(qapp, tmp_path):
     for player, casting, dev in made:
         casting.shutdown()
         player.shutdown()
-        if isinstance(dev, Renderer):
-            dev.close()
+        dev.close()
 
 
 def connect(casting):

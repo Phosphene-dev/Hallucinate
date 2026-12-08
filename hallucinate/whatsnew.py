@@ -4,6 +4,9 @@ newest version's lines are ever shown, so translators can leave the older ones."
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
+    "2.6.2": [
+        QT_TRANSLATE_NOOP("WhatsNew", "Fixes: casting to a Chromecast closes its connection cleanly, and the web remote takes a pairing code with letters such as é as just a wrong code."),
+    ],
     "2.6.1": [
         QT_TRANSLATE_NOOP("WhatsNew", "Last.fm scrobbling still works with the key you have. Since 1 December, Last.fm needs Last.fm Pro for new keys, loves and its lookups."),
         QT_TRANSLATE_NOOP("WhatsNew", "Without Pro, similar artists, genres and bios come from the free sources, and your likes stay here. ListenBrainz needs no subscription."),

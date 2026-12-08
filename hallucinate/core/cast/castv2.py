@@ -10,6 +10,7 @@ The media itself isn't sent over this connection: the device is given an address
 (hallucinate/castserver.py) and fetches the song from there."""
 import itertools
 import json
+import socket
 import ssl
 import struct
 import threading
@@ -304,6 +305,10 @@ class CastClient:
             self._closed.set()
             sock, self._sock = self._sock, None
         if sock is not None:
+            try:  # (a reader waiting in recv isn't woken by close() alone, and would then wait on a closed socket,
+                sock.shutdown(socket.SHUT_RDWR)  # whose number the next connection may be given)
+            except OSError:
+                pass
             try:
                 sock.close()
             except OSError:

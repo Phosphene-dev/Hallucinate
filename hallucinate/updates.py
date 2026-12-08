@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 LATEST_URL = "https://api.github.com/repos/Phosphene-dev/Hallucinate/releases/latest"
 RELEASES_PAGE = "https://github.com/Phosphene-dev/Hallucinate/releases/latest"
 INTERVAL_S = 24 * 3600
+START_DELAY_MS = 8000  # the first check waits this long after start-up
 
 
 def version_tuple(text):
@@ -85,7 +86,7 @@ class UpdateChecker(QObject):
         self._status = ""
         self._done.connect(self._apply)
         if self.enabled and self.supported:
-            QTimer.singleShot(8000, self._maybe_check)  # quietly, a little after start-up
+            QTimer.singleShot(START_DELAY_MS, self, self._maybe_check)  # quietly, a little after start-up (not if it's gone)
 
     @Property(bool, constant=True)
     def supported(self):

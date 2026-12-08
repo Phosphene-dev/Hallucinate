@@ -65,6 +65,14 @@ class FakeDiscord(threading.Thread):
         b = json.dumps(obj).encode()
         c.sendall(struct.pack("<II", op, len(b)) + b)
 
+    def close(self):
+        """Stop listening (a shutdown wakes the accept the thread waits in; close alone doesn't)."""
+        try:
+            self.srv.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        self.srv.close()
+
     def run(self):
         while True:
             try:
@@ -107,7 +115,7 @@ def test_worker_connects_updates_and_reconnects(tmp_path):
     assert wait_for(lambda: srv.activities[-1] is None)
     w.stop()
     w.join(3)
-    srv.srv.close()
+    srv.close()
 
 
 class FakePlayer:
@@ -147,7 +155,8 @@ def test_controller_sends_presence_and_respects_privacy(qapp, tmp_path, monkeypa
     ctl.setEnabled(False)
     assert wait_for(lambda: srv.activities[-1] is None)
     ctl._s.clear()
-    srv.srv.close()
+    ctl.shutdown()
+    srv.close()
     assert os.path.exists(path)
 
 

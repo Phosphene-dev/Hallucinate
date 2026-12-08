@@ -140,6 +140,30 @@ def pytest_sessionfinish(session, exitstatus):
 
 
 _LEAKED_QOBJECTS = []
+THREAD_GRACE_S = 2.0  # how long a test's threads get to finish once it's over
+
+
+@pytest.fixture(autouse=True)
+def _no_threads_left():
+    """Fail the test that leaves a thread of its own running (a reader on a socket never closed, a search never
+    stopped, a fake server). Left running, they turned up much later in another test's crash report, and some
+    held on to objects of tests long gone."""
+    import threading
+    import time
+
+    before = set(threading.enumerate())
+    yield
+
+    def left():
+        return [t for t in threading.enumerate()
+                if t not in before and t.is_alive() and not isinstance(t, threading._DummyThread)]  # (Qt's own)
+
+    end = time.monotonic() + THREAD_GRACE_S
+    while left() and time.monotonic() < end:
+        time.sleep(0.02)
+    names = sorted(t.name for t in left())
+    if names:
+        pytest.fail("Threads left running: " + ", ".join(names))
 
 
 @pytest.fixture(autouse=True)
@@ -148,14 +172,22 @@ def _no_cyclic_qobjects():
 
     The cycle collector would otherwise destroy it later at an arbitrary point, often in the middle of an
     unrelated test with worker threads running, which crashed CI with segfaults. Leaked objects are kept
-    alive here instead, since leaking is harmless but collecting them is not."""
-    yield
-    from PySide6.QtCore import QObject
+    alive here instead, since leaking is harmless but collecting them is not.
 
+    What the test queued for deletion goes first: deleteLater outside an event loop otherwise waits for the next
+    explicit flush, some tests on, which then frees it far from its engine and window, and a cycle it hid (an
+    object kept alive by its C++ side) shows up in whichever test comes next."""
+    yield
+    import shiboken6
+    from PySide6.QtCore import QCoreApplication, QEvent, QObject
+
+    if QCoreApplication.instance() is not None:
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     gc.set_debug(gc.DEBUG_SAVEALL)
     try:
         gc.collect()
-        leaked = [o for o in gc.garbage if isinstance(o, QObject)]
+        # (only live ones: a wrapper whose C++ object is already deleted has nothing left to destroy)
+        leaked = [o for o in gc.garbage if isinstance(o, QObject) and shiboken6.isValid(o)]
     finally:
         gc.set_debug(0)
         _LEAKED_QOBJECTS.extend(gc.garbage)
@@ -214,6 +246,17 @@ def _isolated_qsettings(tmp_path_factory):
     # The interface in English whatever the machine's language: tests read its text
     QSettings("hallucinate", "hallucinate").setValue("ui/language", "en")
     yield
+
+
+@pytest.fixture(autouse=True)
+def no_network_search(monkeypatch):
+    """Tests never search the network for speakers or other computers: a real search ran for seconds on a thread,
+    past the end of the test whose page started it. What a search finds is up to each test (Casting.discover,
+    Handoff.search_fn)."""
+    from hallucinate import cast, handoff
+
+    monkeypatch.setattr(cast, "_discover", lambda *_a, **_k: [])
+    monkeypatch.setattr(handoff, "search", lambda *_a, **_k: {})
 
 
 @pytest.fixture(autouse=True)

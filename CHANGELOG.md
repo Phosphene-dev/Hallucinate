@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.6.2] - 2026-12-08
+
+### Fixed
+- Stopping casting to a Chromecast left the connection's reader waiting on the closed connection, where it could
+  end up reading the next connection's data. It now stops with the connection.
+- The web remote answered a pairing code with letters such as "é" with an error instead of "wrong code", and a
+  shared song link with such a signature the same way; both are now simply refused.
+- Online sources are let go at exit, after the lookups that use them.
+
+### Changed
+- Release builds use the newer upload and download actions, which check what they download.
+
 ## [2.6.1] - 2026-12-07
 
 Last.fm asks for Last.fm Pro since 1 December 2026. A key you already have still scrobbles and shows what's
