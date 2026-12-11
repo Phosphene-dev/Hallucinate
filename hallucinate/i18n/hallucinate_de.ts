@@ -2011,6 +2011,17 @@
         <source>“%1” won&apos;t be suggested again</source>
         <translation>„%1“ wird nicht mehr vorgeschlagen</translation>
     </message>
+    <message>
+        <source>From ListenBrainz, %1</source>
+        <translation>Von ListenBrainz, %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 of %n song(s) in your library</source>
+        <translation>
+            <numerusform>%1 von %n Titel in deiner Mediathek</numerusform>
+            <numerusform>%1 von %n Titeln in deiner Mediathek</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>DiscoverOnline</name>
@@ -2103,6 +2114,22 @@
     <message>
         <source>Made fresh each day from what you play, with a few songs you haven&apos;t yet</source>
         <translation>Jeden Tag neu aus dem, was du hörst, mit ein paar Titeln, die du noch nicht gehört hast</translation>
+    </message>
+    <message>
+        <source>Made for you by ListenBrainz</source>
+        <translation>Von ListenBrainz für dich gemacht</translation>
+    </message>
+    <message>
+        <source>Its weekly playlists from what you listen to: the songs you have play from here</source>
+        <translation>Seine wöchentlichen Playlists aus dem, was du hörst: die Titel, die du hast, spielen von hier</translation>
+    </message>
+    <message>
+        <source>Asking ListenBrainz…</source>
+        <translation>ListenBrainz wird gefragt…</translation>
+    </message>
+    <message>
+        <source>ListenBrainz hasn&apos;t made any for you yet: it makes them each week from your listens.</source>
+        <translation>ListenBrainz hat noch keine für dich gemacht: Es macht sie jede Woche aus deinen Listens.</translation>
     </message>
     <message>
         <source>New releases</source>
@@ -2421,6 +2448,10 @@
         <translation>Diesen Mix abspielen</translation>
     </message>
     <message>
+        <source>Play the songs you have</source>
+        <translation>Die Titel abspielen, die du hast</translation>
+    </message>
+    <message>
         <source>More for this mix</source>
         <translation>Mehr zu diesem Mix</translation>
     </message>
@@ -2455,6 +2486,10 @@
     <message>
         <source>Open</source>
         <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Open on ListenBrainz</source>
+        <translation>Auf ListenBrainz öffnen</translation>
     </message>
 </context>
 <context>
@@ -4765,6 +4800,26 @@
     <message>
         <source>Open</source>
         <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Not in your library (%1)</source>
+        <translation>Nicht in deiner Mediathek (%1)</translation>
+    </message>
+    <message>
+        <source>Add its album to your wishlist</source>
+        <translation>Sein Album zur Wunschliste hinzufügen</translation>
+    </message>
+    <message>
+        <source>Add the artist to your wishlist</source>
+        <translation>Den Künstler zur Wunschliste hinzufügen</translation>
+    </message>
+    <message>
+        <source>Added to your wishlist</source>
+        <translation>Zur Wunschliste hinzugefügt</translation>
+    </message>
+    <message>
+        <source>Open on ListenBrainz</source>
+        <translation>Auf ListenBrainz öffnen</translation>
     </message>
 </context>
 <context>
@@ -8911,10 +8966,6 @@
         <translation>Verschieb Seiten hier nach oben oder unten, zieh sie in der Seitenleiste oder klick dort mit rechts darauf. Mit einer fokussierten Seite verschieben Alt+Hoch und Alt+Runter sie auch.</translation>
     </message>
     <message>
-        <source>discover suggestions recommendations daily mixes forgotten favourites deep cuts never played on this day not interested hidden shelves rediscover sounds like this similar songs tempo bpm key energy timbre measure listen analyse radio flow new releases wishlist want buy store bandcamp preview similar artists musicbrainz listenbrainz deezer online concerts gigs shows tour tickets ticketmaster nearby city</source>
-        <translation>entdecken vorschläge empfehlungen tagesmixe vergessene lieblinge raritäten nie gespielt an diesem tag kein interesse ausgeblendete regale wiederentdecken klingt wie das ähnliche titel tempo bpm tonart energie klangfarbe messen hören analysieren radio fluss neuerscheinungen wunschliste wollen kaufen laden bandcamp hörprobe ähnliche künstler musicbrainz listenbrainz deezer online konzerte auftritte shows tour tickets ticketmaster in der nähe stadt discover suggestions recommendations daily mixes forgotten favourites deep cuts never played on this day not interested hidden shelves rediscover sounds like this similar songs tempo bpm key energy timbre measure listen analyse radio flow new releases wishlist want buy store bandcamp preview similar artists musicbrainz listenbrainz deezer online concerts gigs shows tour tickets ticketmaster nearby city</translation>
-    </message>
-    <message>
         <source>Discover suggests music from your own library, worked out on this computer from what you play. Choose which shelves it shows; a shelf that&apos;s off isn&apos;t even worked out. The whole page can be turned off in Features.</source>
         <translation>Entdecken schlägt Musik aus deiner eigenen Mediathek vor, auf diesem Computer aus dem berechnet, was du hörst. Wähle, welche Regale es zeigt; ein ausgeschaltetes Regal wird gar nicht erst berechnet. Die ganze Seite lässt sich unter Funktionen ausschalten.</translation>
     </message>
@@ -9211,6 +9262,14 @@
     <message>
         <source>Tick wishes off when they turn up in my library</source>
         <translation>Wünsche abhaken, wenn sie in meiner Mediathek auftauchen</translation>
+    </message>
+    <message>
+        <source>ListenBrainz&apos;s weekly playlists for you (Weekly Jams, Weekly Exploration), with the songs you have playing from here</source>
+        <translation>Die wöchentlichen Playlists von ListenBrainz für dich (Weekly Jams, Weekly Exploration), mit den Titeln, die du hast, von hier gespielt</translation>
+    </message>
+    <message>
+        <source>Connect ListenBrainz first (Settings → Scrobbling &amp; sharing): it makes them from your listens there.</source>
+        <translation>Verbinde zuerst ListenBrainz (Einstellungen → Scrobbling &amp; Teilen): Es macht sie aus deinen Listens dort.</translation>
     </message>
     <message>
         <source>Check now</source>
@@ -10606,6 +10665,10 @@
     <message>
         <source>Connect with your ListenBrainz user token to send now-playing updates and listens. The token stays in the system keyring; listens that can&apos;t be sent wait and are tried again.</source>
         <translation>Verbinde dich mit deinem ListenBrainz-Benutzertoken, um „Läuft gerade“-Meldungen und Hörvorgänge zu senden. Das Token bleibt im Schlüsselbund des Systems; Hörvorgänge, die nicht gesendet werden können, warten und werden erneut versucht.</translation>
+    </message>
+    <message>
+        <source>discover suggestions recommendations daily mixes forgotten favourites deep cuts never played on this day not interested hidden shelves rediscover sounds like this similar songs tempo bpm key energy timbre measure listen analyse radio flow new releases wishlist want buy store bandcamp preview similar artists musicbrainz listenbrainz weekly jams exploration playlists made for you deezer online concerts gigs shows tour tickets ticketmaster nearby city</source>
+        <translation>entdecken vorschläge empfehlungen tagesmixe vergessene lieblinge raritäten nie gespielt an diesem tag kein interesse ausgeblendete regale wiederentdecken klingt wie das ähnliche titel tempo bpm tonart energie klangfarbe messen hören analysieren radio fluss neuerscheinungen wunschliste wollen kaufen laden bandcamp hörprobe ähnliche künstler musicbrainz listenbrainz wöchentliche playlists für dich deezer online konzerte auftritte shows tour tickets ticketmaster in der nähe stadt discover suggestions recommendations daily mixes forgotten favourites deep cuts never played on this day not interested hidden shelves rediscover sounds like this similar songs tempo bpm key energy timbre measure listen analyse radio flow new releases wishlist want buy store bandcamp preview similar artists musicbrainz listenbrainz weekly jams exploration playlists made for you deezer online concerts gigs shows tour tickets ticketmaster nearby city</translation>
     </message>
     <message>
         <source>offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz listenbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</source>
@@ -13765,6 +13828,10 @@
 </context>
 <context>
     <name>WhatsNew</name>
+    <message>
+        <source>Discover can show ListenBrainz&apos;s weekly playlists for you: the songs you have play from here, and the others are listed to look into (Settings → Discover).</source>
+        <translation>Entdecken kann die wöchentlichen Playlists zeigen, die ListenBrainz für dich macht: Die Titel, die du hast, spielen von hier, die anderen stehen zum Reinschauen da (Einstellungen → Entdecken).</translation>
+    </message>
     <message>
         <source>Liking a song loves it on ListenBrainz too, free, and Settings → Scrobbling &amp; sharing can like the songs you&apos;ve loved there.</source>
         <translation>Einen Titel mögen markiert ihn jetzt auch auf ListenBrainz als Love, kostenlos, und unter Einstellungen → Scrobbling &amp; Teilen kannst du die Titel mögen, die du dort geliebt hast.</translation>

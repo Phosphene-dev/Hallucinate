@@ -2011,6 +2011,17 @@
         <source>“%1” won&apos;t be suggested again</source>
         <translation>«%1» no se volverá a sugerir</translation>
     </message>
+    <message>
+        <source>From ListenBrainz, %1</source>
+        <translation>De ListenBrainz, %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 of %n song(s) in your library</source>
+        <translation>
+            <numerusform>%1 de %n canción en tu biblioteca</numerusform>
+            <numerusform>%1 de %n canciones en tu biblioteca</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>DiscoverOnline</name>
@@ -2103,6 +2114,22 @@
     <message>
         <source>Made fresh each day from what you play, with a few songs you haven&apos;t yet</source>
         <translation>Hechas cada día a partir de lo que escuchas, con algunas canciones que aún no has oído</translation>
+    </message>
+    <message>
+        <source>Made for you by ListenBrainz</source>
+        <translation>Hecho para ti por ListenBrainz</translation>
+    </message>
+    <message>
+        <source>Its weekly playlists from what you listen to: the songs you have play from here</source>
+        <translation>Sus listas semanales a partir de lo que escuchas: las canciones que tienes suenan desde aquí</translation>
+    </message>
+    <message>
+        <source>Asking ListenBrainz…</source>
+        <translation>Preguntando a ListenBrainz…</translation>
+    </message>
+    <message>
+        <source>ListenBrainz hasn&apos;t made any for you yet: it makes them each week from your listens.</source>
+        <translation>ListenBrainz aún no ha hecho ninguna para ti: las hace cada semana a partir de lo que escuchas.</translation>
     </message>
     <message>
         <source>New releases</source>
@@ -2421,6 +2448,10 @@
         <translation>Reproducir esta mezcla</translation>
     </message>
     <message>
+        <source>Play the songs you have</source>
+        <translation>Reproducir las canciones que tienes</translation>
+    </message>
+    <message>
         <source>More for this mix</source>
         <translation>Más para esta mezcla</translation>
     </message>
@@ -2455,6 +2486,10 @@
     <message>
         <source>Open</source>
         <translation>Abrir</translation>
+    </message>
+    <message>
+        <source>Open on ListenBrainz</source>
+        <translation>Abrir en ListenBrainz</translation>
     </message>
 </context>
 <context>
@@ -4765,6 +4800,26 @@
     <message>
         <source>Open</source>
         <translation>Abrir</translation>
+    </message>
+    <message>
+        <source>Not in your library (%1)</source>
+        <translation>No están en tu biblioteca (%1)</translation>
+    </message>
+    <message>
+        <source>Add its album to your wishlist</source>
+        <translation>Añadir su álbum a la lista de deseos</translation>
+    </message>
+    <message>
+        <source>Add the artist to your wishlist</source>
+        <translation>Añadir el artista a la lista de deseos</translation>
+    </message>
+    <message>
+        <source>Added to your wishlist</source>
+        <translation>Añadido a la lista de deseos</translation>
+    </message>
+    <message>
+        <source>Open on ListenBrainz</source>
+        <translation>Abrir en ListenBrainz</translation>
     </message>
 </context>
 <context>
@@ -8847,10 +8902,6 @@
         <translation>Bajar %1</translation>
     </message>
     <message>
-        <source>discover suggestions recommendations daily mixes forgotten favourites deep cuts never played on this day not interested hidden shelves rediscover sounds like this similar songs tempo bpm key energy timbre measure listen analyse radio flow new releases wishlist want buy store bandcamp preview similar artists musicbrainz listenbrainz deezer online concerts gigs shows tour tickets ticketmaster nearby city</source>
-        <translation>descubrir sugerencias recomendaciones mezclas diarias favoritas olvidadas joyas escondidas nunca escuchadas tal día como hoy no me interesa ocultas estantes redescubrir suena parecido canciones parecidas tempo bpm tonalidad energía timbre medir escuchar analizar flujo novedades lista de deseos comprar tienda vista previa artistas parecidos en línea conciertos actuaciones gira entradas cerca ciudad discover suggestions recommendations daily mixes forgotten favourites deep cuts never played on this day not interested hidden shelves rediscover sounds like this similar songs tempo bpm key energy timbre measure listen analyse radio flow new releases wishlist want buy store bandcamp preview similar artists musicbrainz listenbrainz deezer online concerts gigs shows tour tickets ticketmaster nearby city</translation>
-    </message>
-    <message>
         <source>Discover suggests music from your own library, worked out on this computer from what you play. Choose which shelves it shows; a shelf that&apos;s off isn&apos;t even worked out. The whole page can be turned off in Features.</source>
         <translation>Descubrir sugiere música de tu propia biblioteca, calculada en este ordenador a partir de lo que escuchas. Elige qué estantes muestra; un estante desactivado ni siquiera se calcula. La página entera se puede desactivar en Funciones.</translation>
     </message>
@@ -8941,6 +8992,10 @@
     <message>
         <source>Discover&apos;s daily mixes</source>
         <translation>las mezclas diarias de Descubrir</translation>
+    </message>
+    <message>
+        <source>discover suggestions recommendations daily mixes forgotten favourites deep cuts never played on this day not interested hidden shelves rediscover sounds like this similar songs tempo bpm key energy timbre measure listen analyse radio flow new releases wishlist want buy store bandcamp preview similar artists musicbrainz listenbrainz weekly jams exploration playlists made for you deezer online concerts gigs shows tour tickets ticketmaster nearby city</source>
+        <translation>descubrir sugerencias recomendaciones mezclas diarias favoritas olvidadas joyas escondidas nunca escuchadas tal día como hoy no me interesa ocultas estantes redescubrir suena parecido canciones parecidas tempo bpm tonalidad energía timbre medir escuchar analizar flujo novedades lista de deseos comprar tienda vista previa artistas parecidos en línea conciertos actuaciones gira entradas cerca ciudad listas semanales hechas para ti discover suggestions recommendations daily mixes forgotten favourites deep cuts never played on this day not interested hidden shelves rediscover sounds like this similar songs tempo bpm key energy timbre measure listen analyse radio flow new releases wishlist want buy store bandcamp preview similar artists musicbrainz listenbrainz weekly jams exploration playlists made for you deezer online concerts gigs shows tour tickets ticketmaster nearby city</translation>
     </message>
     <message>
         <source>Forgotten after</source>
@@ -9211,6 +9266,14 @@
     <message>
         <source>Tick wishes off when they turn up in my library</source>
         <translation>Tachar los deseos cuando aparezcan en mi biblioteca</translation>
+    </message>
+    <message>
+        <source>ListenBrainz&apos;s weekly playlists for you (Weekly Jams, Weekly Exploration), with the songs you have playing from here</source>
+        <translation>Las listas semanales de ListenBrainz para ti (Weekly Jams, Weekly Exploration), con las canciones que tienes sonando desde aquí</translation>
+    </message>
+    <message>
+        <source>Connect ListenBrainz first (Settings → Scrobbling &amp; sharing): it makes them from your listens there.</source>
+        <translation>Conecta primero ListenBrainz (Ajustes → Scrobbling y compartir): las hace a partir de lo que escuchas allí.</translation>
     </message>
     <message>
         <source>Check now</source>
@@ -13765,6 +13828,10 @@
 </context>
 <context>
     <name>WhatsNew</name>
+    <message>
+        <source>Discover can show ListenBrainz&apos;s weekly playlists for you: the songs you have play from here, and the others are listed to look into (Settings → Discover).</source>
+        <translation>Descubrir puede mostrar las listas semanales que ListenBrainz hace para ti: las canciones que tienes suenan desde aquí y las demás aparecen para que las explores (Ajustes → Descubrir).</translation>
+    </message>
     <message>
         <source>Liking a song loves it on ListenBrainz too, free, and Settings → Scrobbling &amp; sharing can like the songs you&apos;ve loved there.</source>
         <translation>Dar Me gusta a una canción también la marca como favorita en ListenBrainz, gratis, y en Ajustes → Scrobbling y compartir puedes dar Me gusta a las que marcaste allí.</translation>

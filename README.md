@@ -397,7 +397,10 @@ listening history from either ListenBrainz or Last.fm by username. Imported
 history is deduplicated and matched tracks update local listening statistics.
 Connected to listenbrainz.org, liking a song loves it there and unliking takes the love back (each song is
 matched to a MusicBrainz recording through ListenBrainz; a switch turns it off), and "Like the songs I've loved
-on ListenBrainz" brings your loves the other way. Similar artists on an artist's page come from ListenBrainz too.
+on ListenBrainz" brings your loves the other way. Similar artists on an artist's page come from ListenBrainz too,
+and Discover can show the weekly playlists ListenBrainz makes for you (Weekly Jams, Weekly Exploration): the
+songs you have play from your library, and the rest are listed to look into (Settings → Discover, off until
+switched on).
 
 ## Discord Rich Presence
 Optional "Listening to" activity (title, artist, album, progress, cover via Cover Art Archive). Talks to Discord's local IPC directly (no extra dependency), runs off the GUI thread, and reconnects automatically if Discord is closed or started later. Works with native, Flatpak and Snap Discord on Linux, and on Windows.

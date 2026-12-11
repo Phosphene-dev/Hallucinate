@@ -9,16 +9,18 @@ Item {
     id: page
     objectName: "discover"
     // (kept between visits: see main.qml's keptPages) read when shown, and a preview stops when you leave
-    StackView.onActivated: { discover.open(); if (online) onlineDiscover.open() }
+    StackView.onActivated: { discover.open(); if (online) onlineDiscover.open(); if (lbShown) lbPlaylists.open() }
     StackView.onDeactivated: if (online) onlineDiscover.stopPreview()
     Component.onDestruction: if (online) onlineDiscover.stopPreview()
 
     readonly property bool online: typeof onlineDiscover !== "undefined"
+    readonly property bool lbShown: typeof lbPlaylists !== "undefined"
     // A daily mix clicked: its songs first (Settings → Discover can make a click play it straight away instead)
     function openMix(i) { if (discover.mixClick === "play") discover.playMix(i, false); else previewMix(i) }
     function previewMix(i) { mixPreview.show(i) }
+    function previewPlaylist(i) { mixPreview.show(i, lbPlaylists) }
     // the online shelves and the wishlist are switched on and off as features of their own (off unless chosen)
-    readonly property var ownSwitches: ["discoverNewReleases", "discoverSimilar", "discoverConcerts", "discoverWishlist"]
+    readonly property var ownSwitches: ["discoverNewReleases", "discoverSimilar", "discoverConcerts", "discoverWishlist", "discoverLbPlaylists"]
     function shelfOn(name) { return ownSwitches.indexOf(name) >= 0 ? shell.features[name] === true : shell.features[name] !== false }
     function setShelf(name, on) { if (ownSwitches.indexOf(name) >= 0) shell.setFeature(name, on); else discover.setShelf(name, on) }
     function hideShelf(name, title) {
@@ -108,6 +110,39 @@ Item {
                     Repeater {
                         model: discover.mixes
                         MixCard {}
+                    }
+                }
+            }
+
+            // --- ListenBrainz's playlists for you (online, off unless chosen) -------------------------------
+            Column {
+                objectName: "lbPlaylistsShelf"
+                visible: page.lbShown && page.shelfOn("discoverLbPlaylists") && lbPlaylists.on
+                width: parent.width
+                spacing: 14
+                ShelfHeader {
+                    shelf: "discoverLbPlaylists"
+                    title: qsTr("Made for you by ListenBrainz")
+                    subtitle: qsTr("Its weekly playlists from what you listen to: the songs you have play from here")
+                    online: true
+                }
+                Text {
+                    textFormat: Text.PlainText
+                    visible: text.length > 0
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: !page.lbShown ? "" : lbPlaylists.busy && lbPlaylists.mixes.length === 0 ? qsTr("Asking ListenBrainz…")
+                          : lbPlaylists.status.length > 0 ? lbPlaylists.status
+                          : lbPlaylists.mixes.length === 0 && !lbPlaylists.busy ? qsTr("ListenBrainz hasn't made any for you yet: it makes them each week from your listens.")
+                          : ""
+                    color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(13)
+                }
+                Flow {
+                    width: parent.width
+                    spacing: 18
+                    Repeater {
+                        model: page.lbShown ? lbPlaylists.mixes : []
+                        MixCard { source: lbPlaylists; objectName: "lbPlaylist_" + index }
                     }
                 }
             }
@@ -869,6 +904,9 @@ Item {
         id: mix
         required property var modelData
         required property int index
+        property var source: discover  // Discover's daily mixes, or ListenBrainz's playlists (lbPlaylists)
+        readonly property bool ownMix: source === discover
+        function show() { if (ownMix) page.openMix(index); else page.previewPlaylist(index) }
         objectName: "mix_" + index
         width: 220
         height: 300
@@ -912,7 +950,7 @@ Item {
             }
             Text {
                 textFormat: Text.PlainText
-                text: qsTr("%1 songs  ·  %2 min").arg(mix.modelData.count).arg(mix.modelData.minutes)
+                text: mix.modelData.note ? mix.modelData.note : qsTr("%1 songs  ·  %2 min").arg(mix.modelData.count).arg(mix.modelData.minutes)
                 color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(11)
             }
         }
@@ -922,15 +960,16 @@ Item {
             cursorShape: Qt.PointingHandCursor
             onClicked: function (mouse) {
                 if (mouse.button === Qt.RightButton) mixMenu.popup()
-                else page.openMix(mix.index)
+                else mix.show()
             }
         }
         IconButton {
             objectName: "mixPlay_" + mix.index
             anchors { right: moreButton.left; bottom: parent.bottom; margins: 8; rightMargin: 2 }
             icon: "play"
-            tip: qsTr("Play this mix")
-            onClicked: discover.playMix(mix.index, false)
+            tip: mix.ownMix ? qsTr("Play this mix") : qsTr("Play the songs you have")
+            enabled: mix.modelData.count > 0
+            onClicked: mix.source.playMix(mix.index, false)
         }
         IconButton {
             id: moreButton
@@ -939,7 +978,7 @@ Item {
             tip: qsTr("More for this mix")
             onClicked: mixMenu.popup()
         }
-        Keys.onReturnPressed: page.openMix(mix.index)
+        Keys.onReturnPressed: mix.show()
         Keys.onMenuPressed: mixMenu.popup()
         activeFocusOnTab: true
         Menu {
@@ -947,22 +986,28 @@ Item {
             MenuItem {
                 objectName: "mixShow"
                 text: qsTr("Show its songs"); icon.name: "queue"
-                onTriggered: page.previewMix(mix.index)
+                onTriggered: mix.ownMix ? page.previewMix(mix.index) : page.previewPlaylist(mix.index)
             }
-            MenuItem { text: qsTr("Play"); icon.name: "play"; onTriggered: discover.playMix(mix.index, false) }
-            MenuItem { text: qsTr("Shuffle"); icon.name: "shuffle"; onTriggered: discover.playMix(mix.index, true) }
+            MenuItem { text: qsTr("Play"); icon.name: "play"; enabled: mix.modelData.count > 0; onTriggered: mix.source.playMix(mix.index, false) }
+            MenuItem { text: qsTr("Shuffle"); icon.name: "shuffle"; enabled: mix.modelData.count > 0; onTriggered: mix.source.playMix(mix.index, true) }
             MenuItem {
-                text: qsTr("Add to queue"); icon.name: "queue"
-                onTriggered: { discover.queueMix(mix.index); Nav.notify(qsTr("“%1” added to the queue").arg(mix.modelData.title)) }
+                text: qsTr("Add to queue"); icon.name: "queue"; enabled: mix.modelData.count > 0
+                onTriggered: { mix.source.queueMix(mix.index); Nav.notify(qsTr("“%1” added to the queue").arg(mix.modelData.title)) }
             }
             MenuItem {
                 objectName: "saveMix"
-                text: qsTr("Save as a playlist"); icon.name: "playlist"
+                text: qsTr("Save as a playlist"); icon.name: "playlist"; enabled: mix.modelData.count > 0
                 onTriggered: {
-                    var id = discover.saveMix(mix.index)
+                    var id = mix.source.saveMix(mix.index)
                     if (id >= 0) Nav.notifyAction(qsTr("Saved as a playlist: it stays as it is when the mix changes"), qsTr("Open"),
                                                   function () { Nav.openPlaylist(id) })
                 }
+            }
+            MenuItem {
+                visible: !!mix.modelData.url
+                height: visible ? implicitHeight : 0
+                text: qsTr("Open on ListenBrainz"); icon.name: "discover"
+                onTriggered: Qt.openUrlExternally(mix.modelData.url)
             }
         }
     }

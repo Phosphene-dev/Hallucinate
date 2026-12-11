@@ -3,6 +3,21 @@
 All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.8.0] - 2026-12-11
+
+### Added
+- Made for you by ListenBrainz (Discover; off until switched on in Settings → Discover, and needs ListenBrainz
+  connected to listenbrainz.org): the newest Weekly Jams, Weekly Exploration and Daily Jams ListenBrainz made
+  for you. Each card says how many of its songs you have; those play, shuffle, queue or save as a playlist like a
+  daily mix, and its preview lists the others, each with its album (or artist) for the wishlist, and a link to
+  the playlist on ListenBrainz. Asked at most twice a day and kept between runs; Check now and Forget what was
+  found (Settings → Discover) cover it too.
+
+### Changed
+- Python 3.10 and 3.11 may use PySide6 6.12 again (all but 6.12.0): 6.12.1 fixes the reference to `True` that
+  6.12.0 dropped on every signal emit. The release builds (Python 3.12, which that never touched) stay on 6.12.0,
+  because 6.12.1's Qt Multimedia needs the system's libva, which not every system has.
+
 ## [2.7.0] - 2026-12-08
 
 ListenBrainz, free and open, takes over what Last.fm's API now keeps for Last.fm Pro.

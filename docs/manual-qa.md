@@ -74,6 +74,18 @@
 - [ ] Handoff with a typed address (on a network that blocks broadcasts), a wrong code (says so), Forget in
       Settings → Remote & web (needs pairing again), and with the firewall on (firewalld: the remote's port).
 
+## Release testing for 2.8.0
+
+- [ ] Settings → Discover → ListenBrainz's weekly playlists on, connected to listenbrainz.org: Discover shows
+      "Made for you by ListenBrainz" with Weekly Jams (and Weekly Exploration, Daily Jams if ListenBrainz made
+      them), each saying how many of its songs you have. The play button plays those; Show its songs lists them,
+      then the others under "Not in your library", each with the heart for the wishlist; Open on ListenBrainz opens
+      the playlist there.
+- [ ] Restart: the shelf shows at once, without asking ListenBrainz again (the log); Check now asks again.
+- [ ] Not connected: Settings says to connect ListenBrainz first and the shelf doesn't show. A server of your own
+      (Maloja…): no shelf. Offline mode: what's kept still shows, nothing is asked.
+- [ ] Python 3.10 or 3.11 from source with PySide6 6.12.1: runs and quits cleanly.
+
 ## Release testing for 2.7.0
 
 - [ ] Connected to listenbrainz.org before the update: once, a toast says liking a song now loves it on

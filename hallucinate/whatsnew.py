@@ -5,6 +5,9 @@ it's left out while that feature (shell.FEATURES) is switched off."""
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
+    "2.8.0": [
+        ("discover", QT_TRANSLATE_NOOP("WhatsNew", "Discover can show ListenBrainz's weekly playlists for you: the songs you have play from here, and the others are listed to look into (Settings → Discover).")),
+    ],
     "2.7.0": [
         ("liked", QT_TRANSLATE_NOOP("WhatsNew", "Liking a song loves it on ListenBrainz too, free, and Settings → Scrobbling & sharing can like the songs you've loved there.")),
         QT_TRANSLATE_NOOP("WhatsNew", "Similar artists on an artist's page come from ListenBrainz, with no Last.fm key or Pro needed (Settings → Online & privacy)."),
