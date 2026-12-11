@@ -10231,8 +10231,16 @@
         <translation>Port</translation>
     </message>
     <message>
+        <source>Command to open the casting ports with firewalld</source>
+        <translation>Commande pour ouvrir les ports de diffusion avec firewalld</translation>
+    </message>
+    <message>
         <source>or with ufw (Ubuntu, Mint):</source>
         <translation>ou avec ufw (Ubuntu, Mint) :</translation>
+    </message>
+    <message>
+        <source>Command to open the casting ports with ufw</source>
+        <translation>Commande pour ouvrir les ports de diffusion avec ufw</translation>
     </message>
     <message>
         <source>Control Hallucinate from your phone, a tablet or a browser: play, pause and skip, the queue, search and your library. Each device pairs once with a code from here, and can be removed any time. A remote can&apos;t change your files or settings.</source>
@@ -13846,6 +13854,10 @@
         <translation>Hallucinate garde votre historique d’écoute sur cet ordinateur dans tous les cas. Le scrobbling l’envoie aussi à ListenBrainz ou Last.fm. C’est facultatif, et vous pouvez le configurer plus tard dans les paramètres.</translation>
     </message>
     <message>
+        <source>ListenBrainz user token</source>
+        <translation type="unfinished">Jeton d’utilisateur ListenBrainz</translation>
+    </message>
+    <message>
         <source>Last.fm needs an API key of your own, and a new one needs Last.fm Pro (since 1 December 2026). If you have one, add it in Settings → Scrobbling &amp; sharing whenever you like; ListenBrainz needs no subscription.</source>
         <translation>Last.fm a besoin de votre propre clé d’API, et une nouvelle clé demande Last.fm Pro (depuis le 1er décembre 2026). Si vous en avez une, ajoutez-la quand vous voulez dans Paramètres → Scrobbling et partage&#xa0;; ListenBrainz ne demande aucun abonnement.</translation>
     </message>
@@ -13920,6 +13932,14 @@
 </context>
 <context>
     <name>WhatsNew</name>
+    <message>
+        <source>Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End.</source>
+        <translation>Les grandes bibliothèques se chargent plus vite, et la barre de lecture se pilote au clavier&#xa0;: Tab jusqu’à elle, puis les flèches, Page préc./suiv., Début et Fin.</translation>
+    </message>
+    <message>
+        <source>Screen readers hear a name for every control, checked on every page.</source>
+        <translation>Les lecteurs d’écran entendent un nom pour chaque contrôle, vérifié sur chaque page.</translation>
+    </message>
     <message>
         <source>A wake-up alarm: a playlist starts at the time you choose, fading in from silence (Settings → Playback).</source>
         <translation>Un réveil&#xa0;: une playlist démarre à l’heure choisie, en montant depuis le silence (Paramètres → Lecture).</translation>

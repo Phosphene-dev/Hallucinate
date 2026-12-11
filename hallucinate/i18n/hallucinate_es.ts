@@ -10389,8 +10389,16 @@
         <translation>El dispositivo obtiene cada canción de este ordenador por este puerto, y solo puede el dispositivo que elegiste, solo mientras transmites (un servidor Snapcast recibe el sonido por el puerto siguiente). Si no suena nada, puede que tu cortafuegos los bloquee: permite ambos para tu red doméstica. Por ejemplo, en Fedora, Bazzite y otros sistemas con firewalld:</translation>
     </message>
     <message>
+        <source>Command to open the casting ports with firewalld</source>
+        <translation>Orden para abrir los puertos de transmisión con firewalld</translation>
+    </message>
+    <message>
         <source>or with ufw (Ubuntu, Mint):</source>
         <translation>o con ufw (Ubuntu, Mint):</translation>
+    </message>
+    <message>
+        <source>Command to open the casting ports with ufw</source>
+        <translation>Orden para abrir los puertos de transmisión con ufw</translation>
     </message>
     <message>
         <source>Snapcast servers are found by themselves when they announce themselves on your network. If yours doesn&apos;t show up, type its address here (host or host:port, more than one separated by spaces).</source>
@@ -13862,6 +13870,10 @@
         <translation>Tu token de usuario</translation>
     </message>
     <message>
+        <source>ListenBrainz user token</source>
+        <translation type="unfinished">Token de usuario de ListenBrainz</translation>
+    </message>
+    <message>
         <source>Checking…</source>
         <translation>Comprobando…</translation>
     </message>
@@ -13920,6 +13932,14 @@
 </context>
 <context>
     <name>WhatsNew</name>
+    <message>
+        <source>Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End.</source>
+        <translation>Las bibliotecas grandes cargan más rápido, y la barra de avance funciona con el teclado: Tab hasta ella, luego las flechas, Re Pág/Av Pág, Inicio y Fin.</translation>
+    </message>
+    <message>
+        <source>Screen readers hear a name for every control, checked on every page.</source>
+        <translation>Los lectores de pantalla oyen un nombre para cada control, comprobado en cada página.</translation>
+    </message>
     <message>
         <source>A wake-up alarm: a playlist starts at the time you choose, fading in from silence (Settings → Playback).</source>
         <translation>Un despertador: una lista empieza a la hora que elijas, subiendo desde el silencio (Ajustes → Reproducción).</translation>

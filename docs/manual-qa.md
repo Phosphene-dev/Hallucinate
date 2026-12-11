@@ -74,6 +74,15 @@
 - [ ] Handoff with a typed address (on a network that blocks broadcasts), a wrong code (says so), Forget in
       Settings → Remote & web (needs pairing again), and with the firewall on (firewalld: the remote's port).
 
+## Release testing for 2.10.0
+
+- [ ] A big library (tens of thousands of songs): the window opens at once and stays responsive while the
+      library loads; search answers as you type.
+- [ ] Tab to the seek bar (a focus ring shows): arrows, Page Up/Down, Home and End move through the song.
+      On a radio station Tab passes it by.
+- [ ] With Orca (Linux) or NVDA/Narrator (Windows): Settings → Casting's firewall commands and the ListenBrainz
+      token and Last.fm secret fields are read out with what they are.
+
 ## Release testing for 2.9.0
 
 - [ ] Settings → Playback → Wake-up alarm on, two minutes from now, today ticked, a playlist chosen, fade 30

@@ -10385,8 +10385,16 @@
         <translation>Das Gerät holt jeden Titel über diesen Port von diesem Computer, und nur das gewählte Gerät kann das, nur während du streamst (ein Snapcast-Server bekommt den Ton auf dem Port danach). Wenn nichts spielt, blockiert sie vielleicht deine Firewall: Erlaube beide für dein Heimnetz. Zum Beispiel unter Fedora, Bazzite und anderen Systemen mit firewalld:</translation>
     </message>
     <message>
+        <source>Command to open the casting ports with firewalld</source>
+        <translation>Befehl, der die Streaming-Ports mit firewalld öffnet</translation>
+    </message>
+    <message>
         <source>or with ufw (Ubuntu, Mint):</source>
         <translation>oder mit ufw (Ubuntu, Mint):</translation>
+    </message>
+    <message>
+        <source>Command to open the casting ports with ufw</source>
+        <translation>Befehl, der die Streaming-Ports mit ufw öffnet</translation>
     </message>
     <message>
         <source>Snapcast servers are found by themselves when they announce themselves on your network. If yours doesn&apos;t show up, type its address here (host or host:port, more than one separated by spaces).</source>
@@ -13862,6 +13870,10 @@
         <translation>Dein Benutzertoken</translation>
     </message>
     <message>
+        <source>ListenBrainz user token</source>
+        <translation type="unfinished">ListenBrainz-Benutzertoken</translation>
+    </message>
+    <message>
         <source>Checking…</source>
         <translation>Wird geprüft…</translation>
     </message>
@@ -13920,6 +13932,14 @@
 </context>
 <context>
     <name>WhatsNew</name>
+    <message>
+        <source>Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End.</source>
+        <translation>Große Mediatheken laden schneller, und die Suchleiste geht mit der Tastatur: Tab dorthin, dann die Pfeiltasten, Bild auf/ab, Pos1 und Ende.</translation>
+    </message>
+    <message>
+        <source>Screen readers hear a name for every control, checked on every page.</source>
+        <translation>Screenreader hören für jedes Bedienelement einen Namen, auf jeder Seite geprüft.</translation>
+    </message>
     <message>
         <source>A wake-up alarm: a playlist starts at the time you choose, fading in from silence (Settings → Playback).</source>
         <translation>Ein Wecker: Eine Playlist startet zur Zeit deiner Wahl, aus der Stille eingeblendet (Einstellungen → Wiedergabe).</translation>

@@ -153,7 +153,10 @@ def _like_prefix(text: str) -> str:
 
 def fold(s: str) -> str:
     """Case- and accent-insensitive form used for searching and sorting (all scripts)."""
-    s = unicodedata.normalize("NFKD", (s or "").casefold())
+    s = s or ""
+    if s.isascii():  # (most tags: nothing to decompose or strip, and casefold is lower there; much quicker)
+        return s.lower()
+    s = unicodedata.normalize("NFKD", s.casefold())
     return "".join(c for c in s if not unicodedata.combining(c))
 
 

@@ -13,7 +13,10 @@ SEPARATOR = "; "
 
 def fold(s):
     """Case- and accent-insensitive form (as db.fold, which this module mustn't import)."""
-    s = unicodedata.normalize("NFKD", (s or "").casefold())
+    s = s or ""
+    if s.isascii():
+        return s.lower()
+    s = unicodedata.normalize("NFKD", s.casefold())
     return "".join(c for c in s if not unicodedata.combining(c))
 
 

@@ -351,6 +351,7 @@ FocusScope {
                             Layout.fillWidth: true
                             placeholderText: qsTr("Your user token")
                             echoMode: TextInput.Password
+                            Accessible.description: qsTr("ListenBrainz user token")
                             onAccepted: lbConnect.clicked()
                         }
                         PillButton {
