@@ -248,6 +248,10 @@ def main(argv=None) -> int:
 
     discover = Discover(paths.db_path(), player, user_lib, shell)
     library.reloaded.connect(discover.libraryChanged)
+    from .lbplaylists import ListenBrainzPlaylists
+
+    lb_playlists = ListenBrainzPlaylists(paths.db_path(), paths.data_dir(), listenbrainz, player, user_lib, shell)
+    library.reloaded.connect(lb_playlists.libraryChanged)
     from .likethis import SoundsLike
 
     sounds_like = SoundsLike(paths.db_path(), player, user_lib, shell)
@@ -377,6 +381,7 @@ def main(argv=None) -> int:
     ctx.setContextProperty("player", player)
     ctx.setContextProperty("userLib", user_lib)
     ctx.setContextProperty("discover", discover)
+    ctx.setContextProperty("lbPlaylists", lb_playlists)
     ctx.setContextProperty("soundsLike", sounds_like)
     ctx.setContextProperty("onlineDiscover", online_discover)
     ctx.setContextProperty("metaEditor", meta_editor)
@@ -491,6 +496,7 @@ def main(argv=None) -> int:
     sources.shutdown()  # (after the lookups that use it: Last.fm's Pro flag no longer reaches it)
     user_lib.shutdown()
     discover.shutdown()
+    lb_playlists.shutdown()
     sounds_like.shutdown()
     online_discover.shutdown()
     library.shutdown()

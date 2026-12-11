@@ -33,6 +33,8 @@ FEATURES = {
     # Discover online: new releases, artists like yours and concerts nearby (off until chosen: they ask services
     # online), and the wishlist (kept here; it only shows once something is on it)
     "discoverNewReleases": False, "discoverSimilar": False, "discoverConcerts": False, "discoverWishlist": True,
+    # ListenBrainz's weekly playlists for you (needs ListenBrainz connected): off unless chosen
+    "discoverLbPlaylists": False,
 }
 # Home's sections in their usual order, and the switch (FEATURES) each is under; people can rearrange them
 # (Settings → Features → Home, or a section's own menu). "recent" is Recently added (the old "Album shelves").

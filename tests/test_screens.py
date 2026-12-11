@@ -165,6 +165,10 @@ def app_window(qapp, tmp_path, monkeypatch, request):
     from hallucinate.discover import Discover
 
     objects["discover"] = Discover(db_path, player, user_lib, objects["shell"])
+    from hallucinate.lbplaylists import ListenBrainzPlaylists
+
+    objects["lbPlaylists"] = ListenBrainzPlaylists(db_path, tmp_path / "data", objects["listenbrainz"], player, user_lib,
+                                                   objects["shell"])
     from hallucinate.likethis import SoundsLike
 
     objects["soundsLike"] = SoundsLike(db_path, player, user_lib, objects["shell"], battery=lambda: False, autostart=False)
@@ -3281,6 +3285,54 @@ def test_a_daily_mix_shows_its_songs_before_playing(qapp, app_window):
         player.playList = real_play
         discover.setMixClick("preview")
     assert not [w for w in warnings if "DiscoverPage" in w or "TrackRow" in w], warnings[:3]
+
+
+def test_listenbrainz_playlists_on_discover(qapp, app_window):
+    """ListenBrainz's weekly playlists: a shelf only when switched on and connected to listenbrainz.org, a card
+    that says how many of its songs you have, and its preview with the songs you don't (to wish for)."""
+    from conftest import wait_for
+
+    window, objects, warnings = app_window
+    shell, lp, lb, library = objects["shell"], objects["lbPlaylists"], objects["listenbrainz"], objects["library"]
+    songs = [dict(t, durText="3:20") for t in library.allTracks()[:2]]
+    QMetaObject.invokeMethod(window, "go", Qt.ConnectionType.DirectConnection, Q_ARG("QVariant", "discover"))
+    qapp.processEvents()
+    page = window.findChild(QObject, "pageStack").property("currentItem")
+    shelf = page.findChild(QObject, "lbPlaylistsShelf")
+    assert shelf is not None and not shelf.property("visible")  # (off unless chosen)
+    shell.setFeature("discoverLbPlaylists", True)
+    try:
+        qapp.processEvents()
+        assert not shelf.property("visible")  # (and not without ListenBrainz connected)
+        lb._token, lb._user = "token", "listener"  # connected, without asking anyone
+        lp._wanted = False  # (nothing fetched: the playlists below are what's shown)
+        lb.connectionChanged.emit()
+        lp._songs = [songs]
+        lp._missing = [[{"artist": "New Artist", "title": "New One", "album": "New Album"}]]
+        lp._mixes = [{"title": "Weekly Jams", "subtitle": "From ListenBrainz, 2026-12-07", "date": "2026-12-07",
+                      "note": "2 of 3 songs in your library", "count": 2, "minutes": 7, "arts": [],
+                      "url": "https://listenbrainz.org/playlist/22222222-2222-4222-8222-222222222222/"}]
+        lp.changed.emit()
+        qapp.processEvents()
+        assert shelf.property("visible")
+        card = find_item(window, "lbPlaylist_0")
+        assert card is not None
+        texts = {c.property("text") for c in card.findChildren(QObject) if isinstance(c.property("text"), str)}
+        assert "2 of 3 songs in your library" in texts and "Weekly Jams" in texts
+        QMetaObject.invokeMethod(page, "previewPlaylist", Q_ARG("QVariant", 0))
+        preview = page.findChild(QObject, "mixPreview")
+        assert wait_for(lambda: preview.property("opened"), timeout=3)
+        assert len(preview.property("songs")) == 2 and len(preview.property("missing")) == 1
+        assert preview.property("canWish")
+        QMetaObject.invokeMethod(preview, "close")
+        qapp.processEvents()
+    finally:
+        shell.setFeature("discoverLbPlaylists", False)
+        lb._token, lb._user = "", ""
+        lb.connectionChanged.emit()
+    qapp.processEvents()
+    assert not shelf.property("visible")
+    assert not [w for w in warnings if "DiscoverPage" in w or "MixPreview" in w], warnings[:3]
 
 
 def test_like_what_is_playing_from_the_player_bar_or_with_h(qapp, app_window, tmp_path):

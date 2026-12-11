@@ -899,7 +899,7 @@ Item {
             id: sec_discover
             objectName: "settings_discover"
             title: qsTr("Discover")
-            keywords: qsTr("discover suggestions recommendations daily mixes forgotten favourites deep cuts never played on this day not interested hidden shelves rediscover sounds like this similar songs tempo bpm key energy timbre measure listen analyse radio flow new releases wishlist want buy store bandcamp preview similar artists musicbrainz listenbrainz deezer online concerts gigs shows tour tickets ticketmaster nearby city")
+            keywords: qsTr("discover suggestions recommendations daily mixes forgotten favourites deep cuts never played on this day not interested hidden shelves rediscover sounds like this similar songs tempo bpm key energy timbre measure listen analyse radio flow new releases wishlist want buy store bandcamp preview similar artists musicbrainz listenbrainz weekly jams exploration playlists made for you deezer online concerts gigs shows tour tickets ticketmaster nearby city")
             query: page.query
             visible: matches && (shell.features.discover !== false || shell.features.soundsLike !== false)
             readonly property bool pageOn: shell.features.discover !== false
@@ -1240,22 +1240,42 @@ Item {
                         onToggled: onlineDiscover.setTickOff(checked)
                     }
                 }
+                StyledCheck {
+                    objectName: "feature_discoverLbPlaylists"
+                    text: qsTr("ListenBrainz's weekly playlists for you (Weekly Jams, Weekly Exploration), with the songs you have playing from here")
+                    checked: shell.features.discoverLbPlaylists === true
+                    onToggled: shell.setFeature("discoverLbPlaylists", checked)
+                }
+                Text {
+                    textFormat: Text.PlainText
+                    visible: shell.features.discoverLbPlaylists === true && !(listenbrainz.connected && listenbrainz.server.length === 0)
+                    x: 28
+                    width: parent.width - 28
+                    wrapMode: Text.Wrap
+                    text: qsTr("Connect ListenBrainz first (Settings → Scrobbling & sharing): it makes them from your listens there.")
+                    color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12)
+                }
                 Row {
                     spacing: 8
+                    readonly property bool lb: shell.features.discoverLbPlaylists === true && typeof lbPlaylists !== "undefined"
                     visible: shell.features.discoverNewReleases === true || shell.features.discoverSimilar === true
-                             || shell.features.discoverConcerts === true
+                             || shell.features.discoverConcerts === true || lb
                     PillButton {
                         objectName: "discoverCheckNow"
                         height: 30
                         enabled: !onlineDiscover.offline && onlineDiscover.busy === ""
                         text: qsTr("Check now")
-                        onClicked: onlineDiscover.refresh()
+                        onClicked: { onlineDiscover.refresh(); if (parent.lb) lbPlaylists.refresh() }
                     }
                     PillButton {
                         objectName: "discoverForgetOnline"
                         height: 30
                         text: qsTr("Forget what was found")
-                        onClicked: { onlineDiscover.forget(); Nav.notify(qsTr("Forgotten: it's looked up again when the shelves are next shown")) }
+                        onClicked: {
+                            onlineDiscover.forget()
+                            if (typeof lbPlaylists !== "undefined") lbPlaylists.forget()
+                            Nav.notify(qsTr("Forgotten: it's looked up again when the shelves are next shown"))
+                        }
                     }
                 }
             }

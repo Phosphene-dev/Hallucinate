@@ -700,6 +700,15 @@ class ListenBrainzScrobbler(QObject):
 
         self._start("submit", submit, item=batch)
 
+    # (for the other ListenBrainz lookups, on the Python side only: the token never reaches QML)
+    @property
+    def base(self):
+        return self._base
+
+    @property
+    def token(self):
+        return self._token
+
     # --- loves ⇄ Liked Songs ---------------------------------------------------------
     @Property(bool, notify=lovesChanged)
     def lovesAvailable(self):

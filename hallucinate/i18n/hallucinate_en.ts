@@ -226,6 +226,13 @@
             <numerusform>%n years ago</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>%1 of %n song(s) in your library</source>
+        <translation>
+            <numerusform>%1 of %n song in your library</numerusform>
+            <numerusform>%1 of %n songs in your library</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>DiscoverOnline</name>
