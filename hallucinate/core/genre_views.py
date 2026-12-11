@@ -14,11 +14,14 @@ def overview(db):
     cover from the genre's biggest album."""
     names, tracks, seconds, albums, artists, plays = {}, Counter(), Counter(), {}, {}, Counter()
     album_size, cover = Counter(), {}
+    parsed = {}  # a genre text's [(key, name)]: a library has a few hundred texts, not one per song
     for genre, album_key, s_aa, duration, art, played in db.conn.execute(
             """SELECT t.genre, t.album_key, t.s_aa, t.duration, t.art, COALESCE(p.count, 0)
                FROM tracks t LEFT JOIN plays p ON p.path = t.path WHERE t.genre != ''"""):
-        for name in genre_names.split(genre):
-            key = fold(name)
+        each = parsed.get(genre)
+        if each is None:
+            each = parsed[genre] = [(fold(name), name) for name in genre_names.split(genre)]
+        for key, name in each:
             names.setdefault(key, name)
             tracks[key] += 1
             seconds[key] += duration or 0
