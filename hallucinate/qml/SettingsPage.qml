@@ -1759,96 +1759,101 @@ Item {
                 checked: typeof alarm !== "undefined" && alarm.on
                 onToggled: alarm.setOn(checked)
             }
-            Column {
-                objectName: "alarmOptions"
-                visible: typeof alarm !== "undefined" && alarm.on
+            // (made only while the alarm is on: nothing in it is read without one)
+            Loader {
                 width: parent.width
-                spacing: 8
-                leftPadding: 28
-                Flow {
-                    width: parent.width - 28
-                    spacing: 12
-                    Text { height: 38; verticalAlignment: Text.AlignVCenter; text: qsTr("At"); color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14); textFormat: Text.PlainText }
-                    TextField {
-                        objectName: "alarmTime"
-                        width: 90; height: 38
-                        text: alarm.time
-                        selectByMouse: true
-                        inputMethodHints: Qt.ImhTime
-                        validator: RegularExpressionValidator { regularExpression: /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/ }
-                        onEditingFinished: if (!alarm.setTime(text)) text = alarm.time
-                        Accessible.name: qsTr("Alarm time (hours:minutes)")
-                    }
-                    Repeater {
-                        // Monday first, as the alarm counts them (0 Monday … 6 Sunday); Qt's names count from Sunday
-                        model: 7
-                        StyledCheck {
-                            objectName: "alarmDay_" + index
-                            text: Qt.locale().dayName((index + 1) % 7, Locale.ShortFormat)
-                            checked: alarm.days.indexOf(index) >= 0
-                            onToggled: alarm.setDay(index, checked)
+                active: typeof alarm !== "undefined" && alarm.on
+                visible: active
+                sourceComponent: Column {
+                    objectName: "alarmOptions"
+                    width: parent ? parent.width : 0
+                    spacing: 8
+                    leftPadding: 28
+                    Flow {
+                        width: parent.width - 28
+                        spacing: 12
+                        Text { height: 38; verticalAlignment: Text.AlignVCenter; text: qsTr("At"); color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14); textFormat: Text.PlainText }
+                        TextField {
+                            objectName: "alarmTime"
+                            width: 90; height: 38
+                            text: alarm.time
+                            selectByMouse: true
+                            inputMethodHints: Qt.ImhTime
+                            validator: RegularExpressionValidator { regularExpression: /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/ }
+                            onEditingFinished: if (!alarm.setTime(text)) text = alarm.time
+                            Accessible.name: qsTr("Alarm time (hours:minutes)")
                         }
-                    }
-                }
-                Flow {
-                    width: parent.width - 28
-                    spacing: 12
-                    Text { height: 38; verticalAlignment: Text.AlignVCenter; text: qsTr("Play"); color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14); textFormat: Text.PlainText }
-                    StyledCombo {
-                        id: alarmList
-                        objectName: "alarmPlaylist"
-                        width: 240
-                        // Liked Songs, then the playlists (read again as they change)
-                        property var ids: [-1]
-                        function fill() {
-                            var ids = [-1], names = [qsTr("Liked Songs")]
-                            for (var i = 0; i < userLib.playlists.count; i++) {
-                                ids.push(userLib.playlists.get(i).id); names.push(userLib.playlists.get(i).name)
+                        Repeater {
+                            // Monday first, as the alarm counts them (0 Monday … 6 Sunday); Qt's names count from Sunday
+                            model: 7
+                            StyledCheck {
+                                objectName: "alarmDay_" + index
+                                text: Qt.locale().dayName((index + 1) % 7, Locale.ShortFormat)
+                                checked: alarm.days.indexOf(index) >= 0
+                                onToggled: alarm.setDay(index, checked)
                             }
-                            alarmList.ids = ids
-                            alarmList.model = names
-                            alarmList.currentIndex = Math.max(0, ids.indexOf(alarm.playlist))
                         }
-                        Component.onCompleted: fill()
-                        Connections {
-                            target: userLib.playlists
-                            function onModelReset() { alarmList.fill() }
-                            function onRowsInserted() { alarmList.fill() }
-                            function onRowsRemoved() { alarmList.fill() }
-                            function onDataChanged() { alarmList.fill() }
+                    }
+                    Flow {
+                        width: parent.width - 28
+                        spacing: 12
+                        Text { height: 38; verticalAlignment: Text.AlignVCenter; text: qsTr("Play"); color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14); textFormat: Text.PlainText }
+                        StyledCombo {
+                            id: alarmList
+                            objectName: "alarmPlaylist"
+                            width: 240
+                            // Liked Songs, then the playlists (read again as they change)
+                            property var ids: [-1]
+                            function fill() {
+                                var ids = [-1], names = [qsTr("Liked Songs")]
+                                for (var i = 0; i < userLib.playlists.count; i++) {
+                                    ids.push(userLib.playlists.get(i).id); names.push(userLib.playlists.get(i).name)
+                                }
+                                alarmList.ids = ids
+                                alarmList.model = names
+                                alarmList.currentIndex = Math.max(0, ids.indexOf(alarm.playlist))
+                            }
+                            Component.onCompleted: fill()
+                            Connections {
+                                target: userLib.playlists
+                                function onModelReset() { alarmList.fill() }
+                                function onRowsInserted() { alarmList.fill() }
+                                function onRowsRemoved() { alarmList.fill() }
+                                function onDataChanged() { alarmList.fill() }
+                            }
+                            selection: Math.max(0, ids.indexOf(alarm.playlist))
+                            onActivated: alarm.setPlaylist(ids[currentIndex], currentText)
+                            Accessible.name: qsTr("What the alarm plays")
                         }
-                        selection: Math.max(0, ids.indexOf(alarm.playlist))
-                        onActivated: alarm.setPlaylist(ids[currentIndex], currentText)
-                        Accessible.name: qsTr("What the alarm plays")
+                        StyledCheck {
+                            objectName: "alarmShuffle"
+                            text: qsTr("Shuffled")
+                            checked: alarm.shuffle
+                            onToggled: alarm.setShuffle(checked)
+                        }
+                        Text { height: 38; verticalAlignment: Text.AlignVCenter; text: qsTr("Fade in"); color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14); textFormat: Text.PlainText }
+                        StyledCombo {
+                            objectName: "alarmFade"
+                            readonly property var lengths: [0, 30, 60, 180, 600]
+                            width: 150
+                            model: [qsTr("Off"), qsTr("30 seconds"), qsTr("1 minute"), qsTr("3 minutes"), qsTr("10 minutes")]
+                            selection: Math.max(0, lengths.indexOf(alarm.fade))
+                            onActivated: alarm.setFade(lengths[currentIndex])
+                            Accessible.name: qsTr("How long the alarm takes to fade in")
+                        }
+                        PillButton { objectName: "alarmTry"; text: qsTr("Try it now"); onClicked: alarm.ring() }
                     }
-                    StyledCheck {
-                        objectName: "alarmShuffle"
-                        text: qsTr("Shuffled")
-                        checked: alarm.shuffle
-                        onToggled: alarm.setShuffle(checked)
+                    Text {
+                        objectName: "alarmNext"
+                        width: parent.width - 28
+                        wrapMode: Text.WordWrap
+                        // (its day by name and its time, as this language writes them)
+                        function when(d) { return Qt.locale().dayName(d.getDay(), Locale.LongFormat) + " " + Qt.locale().toString(d, Qt.locale().timeFormat(Locale.ShortFormat)) }
+                        text: (alarm.next ? qsTr("Next: %1.").arg(when(new Date(alarm.next)))
+                                          : qsTr("Choose at least one day."))
+                              + " " + qsTr("Hallucinate has to be open and the computer awake for it to go off; if it was asleep at the time, the alarm stays quiet.")
+                        color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12); textFormat: Text.PlainText
                     }
-                    Text { height: 38; verticalAlignment: Text.AlignVCenter; text: qsTr("Fade in"); color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14); textFormat: Text.PlainText }
-                    StyledCombo {
-                        objectName: "alarmFade"
-                        readonly property var lengths: [0, 30, 60, 180, 600]
-                        width: 150
-                        model: [qsTr("Off"), qsTr("30 seconds"), qsTr("1 minute"), qsTr("3 minutes"), qsTr("10 minutes")]
-                        selection: Math.max(0, lengths.indexOf(alarm.fade))
-                        onActivated: alarm.setFade(lengths[currentIndex])
-                        Accessible.name: qsTr("How long the alarm takes to fade in")
-                    }
-                    PillButton { objectName: "alarmTry"; text: qsTr("Try it now"); onClicked: alarm.ring() }
-                }
-                Text {
-                    objectName: "alarmNext"
-                    width: parent.width - 28
-                    wrapMode: Text.WordWrap
-                    // (its day by name and its time, as this language writes them)
-                    function when(d) { return Qt.locale().dayName(d.getDay(), Locale.LongFormat) + " " + Qt.locale().toString(d, Qt.locale().timeFormat(Locale.ShortFormat)) }
-                    text: (alarm.next ? qsTr("Next: %1.").arg(when(new Date(alarm.next)))
-                                      : qsTr("Choose at least one day."))
-                          + " " + qsTr("Hallucinate has to be open and the computer awake for it to go off; if it was asleep at the time, the alarm stays quiet.")
-                    color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12); textFormat: Text.PlainText
                 }
             }
             Text { width: parent.width; wrapMode: Text.WordWrap; text: qsTr("Gapless playback is always on; with crossfade off, consecutive tracks play back to back. Playback speed and the sleep timer are in the ⋯ menu of the player bar."); color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12); textFormat: Text.PlainText }

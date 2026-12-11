@@ -87,7 +87,10 @@ class Alarm(QObject):
             self._time = DEFAULT_TIME
         # (kept as "0,1,2": a list of one, or of none, doesn't come back from every settings format as a list)
         self._days = clean_days(str(self._settings.value("alarm/days", ",".join(map(str, WEEKDAYS))) or ""))
-        self._playlist = int(self._settings.value("alarm/playlist", -1) or -1)
+        try:
+            self._playlist = int(self._settings.value("alarm/playlist", -1))
+        except (TypeError, ValueError):
+            self._playlist = -1
         self._playlist_name = str(self._settings.value("alarm/playlistName", "") or "")
         self._shuffle = self._settings.value("alarm/shuffle", True, bool)
         try:
@@ -95,6 +98,7 @@ class Alarm(QObject):
         except (TypeError, ValueError):
             self._fade = DEFAULT_FADE
         self._last_rang = str(self._settings.value("alarm/lastRang", "") or "")
+        self._next_shown = ""  # what `next` last said, so a ring missed while asleep moves it on too
         self._fade_from = 0.0  # (monotonic) when the fade-in started; 0 while none is running
         self._rang_at = 0.0
         self._started = False
@@ -194,13 +198,17 @@ class Alarm(QObject):
         if not self._on:
             return ""
         ring = next_ring(self._clock(), self._time, self._days)
-        return ring.isoformat(timespec="minutes") if ring else ""
+        self._next_shown = ring.isoformat(timespec="minutes") if ring else ""
+        return self._next_shown
 
     # --- ringing -----------------------------------------------------------------------
     @Slot()
     def check(self):
         if not self._on:
             return
+        shown = self._next_shown
+        if self.next != shown:  # (its time went by unrung: say the one after)
+            self.changed.emit()
         ring = due(self._clock(), self._time, self._days, self._last_rang)
         if ring is None:
             return

@@ -3301,11 +3301,11 @@ def test_wake_up_alarm_settings_and_sending_a_playlist_to_listenbrainz(qapp, app
     QSettings("hallucinate", "hallucinate").remove("alarm")
     QMetaObject.invokeMethod(window, "go", Qt.ConnectionType.DirectConnection, Q_ARG("QVariant", "settings"))
     qapp.processEvents()
-    assert find_item(window, "alarmOn").property("visible") and not find_item(window, "alarmOptions").property("visible")
+    assert find_item(window, "alarmOn").property("visible") and find_item(window, "alarmOptions") is None
     pid = user_lib.createPlaylist("Mornings")
     try:
         alarm.setOn(True)
-        qapp.processEvents()
+        assert wait_for(lambda: find_item(window, "alarmOptions") is not None)
         assert find_item(window, "alarmOptions").property("visible")
         assert "Next:" in find_item(window, "alarmNext").property("text")
         combo = find_item(window, "alarmPlaylist")

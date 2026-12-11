@@ -128,3 +128,22 @@ def test_an_alarm_with_nothing_to_play_says_so(qapp, clean_alarm_settings, monke
         assert player.gains[-1] == 1.0  # the volume isn't left at silence
     finally:
         a.shutdown()
+
+
+def test_a_missed_alarm_moves_next_on_and_odd_settings_are_survived(qapp, clean_alarm_settings):
+    now = [MON.replace(hour=6)]
+    QSettings("hallucinate", "hallucinate").setValue("alarm/playlist", "not a number")
+    player = FakePlayer()
+    a = Alarm(player, FakeUserLib(player), clock=lambda: now[0])
+    changed = []
+    a.changed.connect(lambda: changed.append(True))
+    try:
+        assert a.playlist == -1
+        a.setOn(True)
+        assert a.next == "2026-12-07T07:00"
+        changed.clear()
+        now[0] = MON.replace(hour=9)  # slept through it
+        a.check()
+        assert changed and a.next == "2026-12-08T07:00"
+    finally:
+        a.shutdown()
