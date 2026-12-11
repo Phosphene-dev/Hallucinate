@@ -10232,7 +10232,7 @@
     </message>
     <message>
         <source>Command to open the casting ports with firewalld</source>
-        <translation type="unfinished"></translation>
+        <translation>Commande pour ouvrir les ports de diffusion avec firewalld</translation>
     </message>
     <message>
         <source>or with ufw (Ubuntu, Mint):</source>
@@ -10240,7 +10240,7 @@
     </message>
     <message>
         <source>Command to open the casting ports with ufw</source>
-        <translation type="unfinished"></translation>
+        <translation>Commande pour ouvrir les ports de diffusion avec ufw</translation>
     </message>
     <message>
         <source>Control Hallucinate from your phone, a tablet or a browser: play, pause and skip, the queue, search and your library. Each device pairs once with a code from here, and can be removed any time. A remote can&apos;t change your files or settings.</source>
@@ -13932,6 +13932,14 @@
 </context>
 <context>
     <name>WhatsNew</name>
+    <message>
+        <source>Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End.</source>
+        <translation>Les grandes bibliothèques se chargent plus vite, et la barre de lecture se pilote au clavier&#xa0;: Tab jusqu’à elle, puis les flèches, Page préc./suiv., Début et Fin.</translation>
+    </message>
+    <message>
+        <source>Screen readers hear a name for every control, checked on every page.</source>
+        <translation>Les lecteurs d’écran entendent un nom pour chaque contrôle, vérifié sur chaque page.</translation>
+    </message>
     <message>
         <source>A wake-up alarm: a playlist starts at the time you choose, fading in from silence (Settings → Playback).</source>
         <translation>Un réveil&#xa0;: une playlist démarre à l’heure choisie, en montant depuis le silence (Paramètres → Lecture).</translation>

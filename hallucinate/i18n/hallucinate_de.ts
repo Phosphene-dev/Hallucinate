@@ -10386,7 +10386,7 @@
     </message>
     <message>
         <source>Command to open the casting ports with firewalld</source>
-        <translation type="unfinished"></translation>
+        <translation>Befehl, der die Streaming-Ports mit firewalld öffnet</translation>
     </message>
     <message>
         <source>or with ufw (Ubuntu, Mint):</source>
@@ -10394,7 +10394,7 @@
     </message>
     <message>
         <source>Command to open the casting ports with ufw</source>
-        <translation type="unfinished"></translation>
+        <translation>Befehl, der die Streaming-Ports mit ufw öffnet</translation>
     </message>
     <message>
         <source>Snapcast servers are found by themselves when they announce themselves on your network. If yours doesn&apos;t show up, type its address here (host or host:port, more than one separated by spaces).</source>
@@ -13932,6 +13932,14 @@
 </context>
 <context>
     <name>WhatsNew</name>
+    <message>
+        <source>Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End.</source>
+        <translation>Große Mediatheken laden schneller, und die Suchleiste geht mit der Tastatur: Tab dorthin, dann die Pfeiltasten, Bild auf/ab, Pos1 und Ende.</translation>
+    </message>
+    <message>
+        <source>Screen readers hear a name for every control, checked on every page.</source>
+        <translation>Screenreader hören für jedes Bedienelement einen Namen, auf jeder Seite geprüft.</translation>
+    </message>
     <message>
         <source>A wake-up alarm: a playlist starts at the time you choose, fading in from silence (Settings → Playback).</source>
         <translation>Ein Wecker: Eine Playlist startet zur Zeit deiner Wahl, aus der Stille eingeblendet (Einstellungen → Wiedergabe).</translation>

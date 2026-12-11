@@ -5,6 +5,10 @@ it's left out while that feature (shell.FEATURES) is switched off."""
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
+    "2.10.0": [
+        QT_TRANSLATE_NOOP("WhatsNew", "Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End."),
+        QT_TRANSLATE_NOOP("WhatsNew", "Screen readers hear a name for every control, checked on every page."),
+    ],
     "2.9.0": [
         QT_TRANSLATE_NOOP("WhatsNew", "A wake-up alarm: a playlist starts at the time you choose, fading in from silence (Settings → Playback)."),
         QT_TRANSLATE_NOOP("WhatsNew", "A playlist can go to ListenBrainz as a private playlist there (its ⋯ menu)."),

@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.10.0] - 2026-12-11
+
+### Changed
+- Big libraries load faster: names in plain ASCII skip Unicode folding, which gives the same result for them,
+  and each genre text is read once rather than once per song. On a 100,000-song library the background load goes
+  from 2.1 s to 1.9 s; the window stays responsive throughout, as before (measured: no pause over 0.1 s).
+- The seek bar can be reached with Tab: the arrow keys move 5 seconds, Page Up/Down 30, Home to the start and End
+  to just before the end. With nothing to seek (live radio) it says it's disabled and Tab passes it by.
+- Screen readers: the firewall commands in Settings → Casting have names, and password fields say what they hold
+  (Qt reads no name out for them, only a description). A test now walks the tree a screen reader reads on every
+  page, and fails if a control has no name or can't be reached from the keyboard.
+
 ## [2.9.0] - 2026-12-11
 
 ### Added
