@@ -33,6 +33,8 @@ TRANSITION_MS = 250  # seeks stop this far before the end, so the next track sti
 HANDOFF_WINDOW_MS = 400  # positions arrive every ~100 ms; within this window the exact handoff is scheduled
 HANDOFF_LEAD_MS = 20  # start the next track this early to cover its startup (~16 ms measured on Qt 6.11)
 FINISH_GRACE_MS = 1000
+SILENCE_LEVEL = 2 / 255  # a waveform point at or below this (about -42 dB under the song's loudest) is silence
+MIN_SILENT_TAIL_MS = 1500  # less silence than this at a song's end isn't worth crossfading early for
 UNDO_STEPS = 20  # queue changes that can be undone
 SKIP_MIN_MS = 1500  # moving on sooner than this is browsing the queue, not a skip
 RADIO_LOW_WATER = 2  # ask for more radio tracks once fewer than this many are left to play
@@ -224,6 +226,18 @@ def track_window(track):
         return 0, 0
     return int(round((track.get("cue_start") or 0) * 1000)), int(round((track.get("cue_end") or 0) * 1000))
 
+
+def sound_end(peaks, dur_ms):
+    """Where a song's sound ends (ms), from its waveform (POINTS loudness values, the loudest 1): before the
+    silence it ends with, when there is at least MIN_SILENT_TAIL_MS of it, else dur_ms. A song that's silent
+    throughout, or with no waveform yet, ends at dur_ms; a hidden track after a silence ends where it does."""
+    if not peaks or dur_ms <= 0:
+        return dur_ms
+    last = next((i for i in range(len(peaks) - 1, -1, -1) if peaks[i] > SILENCE_LEVEL), -1)
+    if last < 0:
+        return dur_ms
+    end = int((last + 1) * dur_ms / len(peaks))
+    return end if dur_ms - end >= MIN_SILENT_TAIL_MS else dur_ms
 
 class _Voice:
     """A QMediaPlayer + QAudioOutput pair. Two of them alternate for near-gapless playback.
@@ -453,6 +467,8 @@ class Player(QObject):
         # an album's songs run into each other as the album has them (a live album, a DJ mix): no crossfade
         # between two songs of the same album unless asked for
         self._crossfade_albums = str(self._settings.value("crossfadeAlbums", "false")).lower() == "true"
+        # with crossfade on, the fade ends where a song's sound does, not after the silence some songs end with
+        self._crossfade_silence = str(self._settings.value("crossfadeSkipSilence", "true")).lower() == "true"
         self._pause_fade = int(self._float_setting("pauseFade", 0, 0, 2000))  # ms to fade out on pause, in on play
         self._pause_gain = 1.0
         self._pause_goal = 1.0
@@ -665,6 +681,22 @@ class Player(QObject):
             self._crossfade_albums = bool(on)
             self._settings.setValue("crossfadeAlbums", "true" if on else "false")
             self.audioSettingsChanged.emit()
+
+    @Property(bool, notify=audioSettingsChanged)
+    def crossfadeSkipSilence(self):
+        return self._crossfade_silence
+
+    @Slot(bool)
+    def setCrossfadeSkipSilence(self, on):
+        if bool(on) != self._crossfade_silence:
+            self._crossfade_silence = bool(on)
+            self._settings.setValue("crossfadeSkipSilence", "true" if on else "false")
+            self.audioSettingsChanged.emit()
+
+    def _crossfade_end(self, dur):
+        """Where the crossfade into the next song should end (ms): where this song's sound ends, when its waveform
+        shows silence after that, or its very end."""
+        return sound_end(self._waveform, dur) if self._crossfade_silence else dur
 
     @Property(int, notify=audioSettingsChanged)
     def pauseFade(self):
@@ -2882,7 +2914,7 @@ class Player(QObject):
         if not self.hasTrack or not self.playing or self._fading:
             return
         dur = self._voice.duration()
-        if dur <= 0 or dur - self._voice.position() > PRELOAD_MS + self._crossfade * 1000:
+        if dur <= 0 or self._crossfade_end(dur) - self._voice.position() > PRELOAD_MS + self._crossfade * 1000:
             return
         nxt = self._compute_next(auto=True)
         sb = self._standby
@@ -2931,7 +2963,8 @@ class Player(QObject):
         if (not xf or self._fading or self._transitioning or not self.playing or self._repeat == REPEAT_ONE
                 or self._sleep_after_track):
             return False
-        if dur < 2 * xf or dur - pos > xf:
+        end = self._crossfade_end(dur)
+        if dur < 2 * xf or end - pos > xf:
             return False
         nxt = self._compute_next(auto=True)
         if self._sleep_album and self._sleep_at_end(nxt):
@@ -2942,7 +2975,7 @@ class Player(QObject):
         album = self.current.get("album_key") or ""
         if not self._crossfade_albums and album and (self._queue[nxt].get("album_key") or "") == album:
             return False  # the next song of the same album: gapless, as the album runs
-        self._load(nxt, fade_ms=dur - pos)
+        self._load(nxt, fade_ms=max(end - pos, 1))
         return True
 
     def _count_listening(self, pos, dur):

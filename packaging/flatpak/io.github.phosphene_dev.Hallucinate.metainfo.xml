@@ -95,6 +95,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.9.0" date="2026-12-11">
+      <description>
+        <p>A wake-up alarm starts a playlist at the time you choose, fading in from silence. A playlist can be sent to ListenBrainz as a private playlist there. With crossfade on, the fade ends where a song's sound ends rather than after the silence some songs end with.</p>
+      </description>
+    </release>
     <release version="2.8.0" date="2026-12-11">
       <description>
         <p>Discover can show the weekly playlists ListenBrainz makes for you: the songs you have play from your library, and the others are listed with a way to add them to your wishlist.</p>

@@ -1578,7 +1578,7 @@ Item {
             id: sec_playback
             objectName: "settings_playback"
             title: qsTr("Playback")
-            keywords: qsTr("unplug unplugged headphones bluetooth disconnect sample rate resample resampling bit perfect signal path pipewire allowed rates 44.1 48 output device audio replaygain loudness preamp measure crossfade gapless album fade pause resume start startup open volume step wheel maximum limit loud speed sleep timer alarm wake up morning clock")
+            keywords: qsTr("unplug unplugged headphones bluetooth disconnect sample rate resample resampling bit perfect signal path pipewire allowed rates 44.1 48 output device audio replaygain loudness preamp measure crossfade gapless album fade pause resume start startup open volume step wheel maximum limit loud speed sleep timer alarm wake up morning clock silence")
             query: page.query
             StyledCheck {
                 objectName: "pauseOnUnplug"
@@ -1730,6 +1730,13 @@ Item {
                 checked: player.crossfadeAlbums
                 onToggled: player.setCrossfadeAlbums(checked)
             }
+            StyledCheck {
+                objectName: "crossfadeSkipSilence"
+                visible: player.crossfade > 0
+                text: qsTr("End the crossfade where a song's sound ends, not after the silence some songs end with")
+                checked: player.crossfadeSkipSilence
+                onToggled: player.setCrossfadeSkipSilence(checked)
+            }
             Flow {
                 width: parent.width
                 spacing: 12
@@ -1836,9 +1843,10 @@ Item {
                     objectName: "alarmNext"
                     width: parent.width - 28
                     wrapMode: Text.WordWrap
-                    text: (alarm.next
-                           ? qsTr("Next: %1.").arg(Qt.locale().toString(new Date(alarm.next), "dddd " + Qt.locale().timeFormat(Locale.ShortFormat)))
-                           : qsTr("Choose at least one day."))
+                    // (its day by name and its time, as this language writes them)
+                    function when(d) { return Qt.locale().dayName(d.getDay(), Locale.LongFormat) + " " + Qt.locale().toString(d, Qt.locale().timeFormat(Locale.ShortFormat)) }
+                    text: (alarm.next ? qsTr("Next: %1.").arg(when(new Date(alarm.next)))
+                                      : qsTr("Choose at least one day."))
                           + " " + qsTr("Hallucinate has to be open and the computer awake for it to go off; if it was asleep at the time, the alarm stays quiet.")
                     color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12); textFormat: Text.PlainText
                 }

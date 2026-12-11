@@ -366,6 +366,46 @@ def test_crossfade_overlaps_tracks(make_player, tmp_path):
     p.setCrossfade(0)
 
 
+def test_where_a_songs_sound_ends():
+    from hallucinate.player import sound_end
+
+    loud = [1.0] * 500
+    assert sound_end(loud + [0.0] * 100, 60_000) == 50_000  # ten seconds of silence at the end
+    assert sound_end(loud + [0.004] * 100, 60_000) == 50_000  # (a hiss far below the music is silence too)
+    assert sound_end(loud + [0.0] * 5, 60_000) == 60_000  # half a second: not worth it
+    assert sound_end(loud + [0.0] * 50 + [0.5] * 50, 60_000) == 60_000  # a hidden track after the silence
+    assert sound_end([0.0] * 600, 60_000) == 60_000 and sound_end([], 60_000) == 60_000 and sound_end(loud, 0) == 0
+
+
+def test_crossfade_skips_the_silence_a_song_ends_with(make_player, tmp_path):
+    p = make_player(session=False)
+    p.setVolume(1.0)
+    p.setCrossfade(1)
+    assert p.crossfadeSkipSilence  # (on unless switched off)
+    tracks = [track(encode(tmp_path / f"s{i}.flac", "flac", seconds=8, title=f"s{i}"), i, 8) for i in range(2)]
+    p.playList(tracks, 0)
+    assert wait_for(lambda: is_playing(p) and p.position > 100 and p._voice.duration() > 0)
+    p._waveform = [1.0] * 300 + [0.0] * 300  # its sound ends halfway: the rest is silence
+    p.seek(2500)
+    assert wait_for(lambda: p._fading, timeout=6)
+    assert p.currentIndex == 1 and p._standby.position() < 4500  # faded where its sound ended, not at 7 s
+    assert wait_for(lambda: not p._fading, timeout=4)
+    p.setCrossfadeSkipSilence(False)
+    assert not p.crossfadeSkipSilence and p._crossfade_end(8000) == 8000
+    p.setCrossfadeSkipSilence(True)
+    p.setCrossfade(0)
+
+
+def test_the_alarms_fade_in_is_on_top_of_the_volume(make_player, tmp_path):
+    p = make_player(session=False)
+    p.setVolume(1.0)
+    p.playList([track(encode(tmp_path / "w.flac", "flac", seconds=2), 0, 2)], 0)
+    p.set_wake_gain(0.25)
+    assert p._voice.audio.volume() == pytest.approx(0.25) and p.volume == pytest.approx(1.0)
+    p.set_wake_gain(1.0)
+    assert p._voice.audio.volume() == pytest.approx(1.0)
+
+
 def test_no_crossfade_between_songs_of_one_album_unless_asked(make_player, tmp_path):
     p = make_player(session=False)
     p.setCrossfade(1)

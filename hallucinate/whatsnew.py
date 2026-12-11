@@ -5,6 +5,11 @@ it's left out while that feature (shell.FEATURES) is switched off."""
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
+    "2.9.0": [
+        QT_TRANSLATE_NOOP("WhatsNew", "A wake-up alarm: a playlist starts at the time you choose, fading in from silence (Settings → Playback)."),
+        QT_TRANSLATE_NOOP("WhatsNew", "A playlist can go to ListenBrainz as a private playlist there (its ⋯ menu)."),
+        QT_TRANSLATE_NOOP("WhatsNew", "With crossfade on, the fade ends where a song's sound does, not after the silence some songs end with."),
+    ],
     "2.8.0": [
         ("discover", QT_TRANSLATE_NOOP("WhatsNew", "Discover can show ListenBrainz's weekly playlists for you: the songs you have play from here, and the others are listed to look into (Settings → Discover).")),
     ],
