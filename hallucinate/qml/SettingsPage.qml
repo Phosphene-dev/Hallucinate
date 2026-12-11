@@ -2540,6 +2540,7 @@ Item {
                 wrapMode: TextEdit.WrapAnywhere
                 textFormat: TextEdit.PlainText
                 text: "sudo firewall-cmd --permanent --add-port=" + casting.port + "-" + (casting.port + 1) + "/tcp && sudo firewall-cmd --reload"  // i18n: keep
+                Accessible.name: qsTr("Command to open the casting ports with firewalld")
                 color: Theme.text; font.family: Theme.monoFamily; font.pixelSize: Theme.fontSize(12)
             }
             Text {
@@ -2555,6 +2556,7 @@ Item {
                 wrapMode: TextEdit.WrapAnywhere
                 textFormat: TextEdit.PlainText
                 text: "sudo ufw allow " + casting.port + ":" + (casting.port + 1) + "/tcp"  // i18n: keep
+                Accessible.name: qsTr("Command to open the casting ports with ufw")
                 color: Theme.text; font.family: Theme.monoFamily; font.pixelSize: Theme.fontSize(12)
             }
             Text {
@@ -2982,6 +2984,8 @@ Item {
                     visible: !listenbrainz.connected
                     placeholderText: qsTr("ListenBrainz user token")
                     echoMode: TextInput.Password
+                    // (Qt reads no name out for a password field, only its description: the placeholder unless set)
+                    Accessible.description: qsTr("ListenBrainz user token")
                     color: Theme.text; placeholderTextColor: Theme.textDim
                     font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14); leftPadding: 14
                     background: Rectangle { radius: Theme.radiusLarge; color: Theme.surface; border.color: lbToken.activeFocus ? Theme.accent : Theme.border; Bevel { sunken: true } }
@@ -3087,6 +3091,7 @@ Item {
                         width: Math.min(250, parent.width); height: 38
                         placeholderText: scrobbler.configured ? qsTr("Saved") : qsTr("Last.fm API secret")
                         echoMode: TextInput.Password
+                        Accessible.description: qsTr("Last.fm API secret")  // (not "Saved", once it is)
                         color: Theme.text; placeholderTextColor: Theme.textDim
                         font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14); leftPadding: 14
                         background: Rectangle { radius: Theme.radiusLarge; color: Theme.surface; border.color: apiSecret.activeFocus ? Theme.accent : Theme.border; Bevel { sunken: true } }

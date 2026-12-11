@@ -118,6 +118,31 @@ Item {
         onPositionChanged: mouse => { if (pressed) update(mouse.x) }
         onReleased: player.seek(ratio * seek.duration)
     }
+    // From the keyboard too (Tab to it): arrows 5 s, Page Up/Down 30 s, Home to the start, End to just before the end
+    // (nothing to seek, live radio say: disabled, as a screen reader should hear it, and out of the Tab order)
+    enabled: interactive
+    activeFocusOnTab: true
+    // (focused, these keys are its own, not the window's shortcuts for them)
+    Keys.onShortcutOverride: function (event) {
+        event.accepted = [Qt.Key_PageUp, Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End].indexOf(event.key) >= 0
+    }
+    Keys.onLeftPressed: player.seekBy(-5000)
+    Keys.onRightPressed: player.seekBy(5000)
+    Keys.onPressed: function (event) {
+        if (event.key === Qt.Key_PageUp) player.seekBy(30000)
+        else if (event.key === Qt.Key_PageDown) player.seekBy(-30000)
+        else if (event.key === Qt.Key_Home) player.seek(0)
+        else if (event.key === Qt.Key_End) player.seek(Math.max(0, seek.duration - 5000))
+        else return
+        event.accepted = true
+    }
+    Rectangle {
+        anchors.fill: parent; anchors.margins: -3
+        radius: Theme.radiusSmall
+        color: "transparent"; border.width: 2; border.color: Theme.accent
+        visible: seek.activeFocus
+    }
     Accessible.role: Accessible.Slider
     Accessible.name: qsTr("Seek")
+    Accessible.description: Theme.fmtTime(player.position) + " / " + Theme.fmtTime(player.duration)
 }

@@ -10385,8 +10385,16 @@
         <translation>O dispositivo busca cada música deste computador nesta porta, e só o dispositivo escolhido pode, só enquanto você transmite (um servidor Snapcast recebe o som na porta seguinte). Se nada tocar, seu firewall pode estar bloqueando: libere as duas para sua rede de casa. Por exemplo, no Fedora, Bazzite e outros sistemas com firewalld:</translation>
     </message>
     <message>
+        <source>Command to open the casting ports with firewalld</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>or with ufw (Ubuntu, Mint):</source>
         <translation>ou com ufw (Ubuntu, Mint):</translation>
+    </message>
+    <message>
+        <source>Command to open the casting ports with ufw</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Snapcast servers are found by themselves when they announce themselves on your network. If yours doesn&apos;t show up, type its address here (host or host:port, more than one separated by spaces).</source>
@@ -13860,6 +13868,10 @@
     <message>
         <source>Your user token</source>
         <translation>Seu token de usuário</translation>
+    </message>
+    <message>
+        <source>ListenBrainz user token</source>
+        <translation type="unfinished">Token de usuário do ListenBrainz</translation>
     </message>
     <message>
         <source>Checking…</source>

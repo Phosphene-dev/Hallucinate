@@ -10385,8 +10385,16 @@
         <translation>Das Gerät holt jeden Titel über diesen Port von diesem Computer, und nur das gewählte Gerät kann das, nur während du streamst (ein Snapcast-Server bekommt den Ton auf dem Port danach). Wenn nichts spielt, blockiert sie vielleicht deine Firewall: Erlaube beide für dein Heimnetz. Zum Beispiel unter Fedora, Bazzite und anderen Systemen mit firewalld:</translation>
     </message>
     <message>
+        <source>Command to open the casting ports with firewalld</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>or with ufw (Ubuntu, Mint):</source>
         <translation>oder mit ufw (Ubuntu, Mint):</translation>
+    </message>
+    <message>
+        <source>Command to open the casting ports with ufw</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Snapcast servers are found by themselves when they announce themselves on your network. If yours doesn&apos;t show up, type its address here (host or host:port, more than one separated by spaces).</source>
@@ -13860,6 +13868,10 @@
     <message>
         <source>Your user token</source>
         <translation>Dein Benutzertoken</translation>
+    </message>
+    <message>
+        <source>ListenBrainz user token</source>
+        <translation type="unfinished">ListenBrainz-Benutzertoken</translation>
     </message>
     <message>
         <source>Checking…</source>
