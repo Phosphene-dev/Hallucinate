@@ -624,6 +624,15 @@ class UserLibrary(QObject):
         self.refresh()
         self.playlistImported.emit(result)
 
+    def export_tracks(self, kind):
+        """The songs of "playlist" (the open one), "smart", "liked" or "queue", for exporting (Python only)."""
+        if kind == "queue":
+            tracks = self._player.queue if self._player is not None else []
+        else:
+            tracks = self._models.get({"playlist": "playlistTracks", "smart": "smartTracks", "liked": "liked"}.get(kind, ""))
+            tracks = tracks.items() if tracks is not None else []
+        return [t for t in tracks if t.get("path")]
+
     @Slot(str, str, result=str)
     def exportPlaylist(self, kind, url):
         """Write songs as an M3U8 file: kind is "playlist" (the open one), "smart", "liked" or "queue".
@@ -633,12 +642,7 @@ class UserLibrary(QObject):
             return translate("UserLib", "No file chosen")
         if not os.path.splitext(path)[1]:
             path += ".m3u8"
-        if kind == "queue":
-            tracks = self._player.queue if self._player is not None else []
-        else:
-            tracks = self._models.get({"playlist": "playlistTracks", "smart": "smartTracks", "liked": "liked"}.get(kind, ""))
-            tracks = tracks.items() if tracks is not None else []
-        tracks = [t for t in tracks if t.get("path")]
+        tracks = self.export_tracks(kind)
         if not tracks:
             return translate("UserLib", "There are no songs to export")
         from .core.atomic import write_atomic

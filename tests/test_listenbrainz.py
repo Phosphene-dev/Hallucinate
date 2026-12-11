@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from conftest import wait_for
 from PySide6.QtCore import QObject, Signal
 
@@ -481,3 +482,109 @@ def test_loves_going_to_listenbrainz_are_said_once(tmp_path, monkeypatch, qapp):
         scrobbler.shutdown()
         settings.remove("listenbrainz/lovesNoticeShown")
         settings.remove("listenbrainz/syncLoves")
+
+
+def test_a_playlist_goes_up_as_recordings_in_order():
+    looked = []
+
+    def lookup(artist, title):
+        looked.append((artist, title))
+        return "" if title == "Unknown" else f"mbid-{title}"
+
+    made = []
+
+    def request(base, path, token=None, payload=None, params=None):
+        made.append((path, token, payload))
+        return {"playlist_mbid": "new-id"}
+
+    tracks = [{"artist": "A", "title": "One", "album": "First", "path": "/1"}, {"artist": "A", "title": "Unknown", "path": "/2"},
+              {"artist": "", "title": "no artist", "path": "/3"}, {"artist": "a", "title": "ONE", "path": "/4"}]
+    old = listenbrainz.lb_request
+    listenbrainz.lb_request = request
+    try:
+        result = listenbrainz.create_playlist("https://api.listenbrainz.org", "token", "Mine", tracks, lookup=lookup)
+    finally:
+        listenbrainz.lb_request = old
+    assert result == {"mbid": "new-id", "sent": 2, "skipped": 2}
+    assert looked == [("A", "One"), ("A", "Unknown")]  # each song once, whatever its case
+    path, token, payload = made[0]
+    assert path == "/1/playlist/create" and token == "token"
+    playlist = payload["playlist"]
+    assert playlist["title"] == "Mine" and playlist["extension"][listenbrainz.JSPF_PLAYLIST] == {"public": False}
+    assert [t["identifier"] for t in playlist["track"]] == [["https://musicbrainz.org/recording/mbid-One"]] * 2
+    assert playlist["track"][0]["album"] == "First" and "album" not in playlist["track"][1]
+
+
+def test_a_playlist_with_no_known_songs_makes_nothing_and_a_busy_lookup_is_tried_again():
+    calls = []
+
+    def flaky(artist, title):
+        calls.append(title)
+        if len(calls) == 1:
+            raise RuntimeError("Couldn't reach ListenBrainz: HTTP Error 429")
+        return ""
+
+    pauses = []
+    result = listenbrainz.create_playlist("b", "t", "x", [{"artist": "A", "title": "S", "path": "/1"}] * 3, lookup=flaky,
+                                          pause=pauses.append)
+    assert result == {"mbid": "", "sent": 0, "skipped": 3} and calls == ["S", "S"] and pauses == [5]
+    long = [{"artist": "A", "title": f"S{i}", "path": f"/{i}"} for i in range(listenbrainz.MAX_PLAYLIST + 3)]
+    with pytest.raises(RuntimeError):  # (a second failure ends it)
+        listenbrainz.create_playlist("b", "t", "x", long, lookup=lambda a, t: (_ for _ in ()).throw(RuntimeError("down")),
+                                     pause=lambda s: None)
+
+
+class PlaylistUserLib(FakeUserLib):
+    def __init__(self, tracks):
+        super().__init__()
+        self.tracks = tracks
+
+    def export_tracks(self, kind):
+        return self.tracks if kind == "playlist" else []
+
+
+def test_sending_a_playlist_says_where_it_went(tmp_path, monkeypatch, qapp):
+    def request(base, path, token=None, payload=None, params=None):
+        if path == "/1/metadata/lookup/":
+            return {"recording_mbid": "m-" + params["recording_name"]} if params["recording_name"] != "Gone" else {}
+        assert path == "/1/playlist/create"
+        return {"playlist_mbid": "abc"}
+
+    lib = PlaylistUserLib([{"artist": "A", "title": "One", "path": "/1"}, {"artist": "A", "title": "Gone", "path": "/2"}])
+    scrobbler = _loves_scrobbler(tmp_path, monkeypatch, request, lib)
+    said = []
+    scrobbler.playlistSent.connect(lambda *a: said.append(a))
+    try:
+        scrobbler.sendPlaylist("playlist", "Road trip")
+        assert scrobbler.playlistSending
+        assert wait_for(lambda: said)
+        assert said == [("https://listenbrainz.org/playlist/abc/", 1, 1, "")] and not scrobbler.playlistSending
+        scrobbler.sendPlaylist("liked", "Liked Songs")  # (nothing in it here)
+        assert said[-1][3] and not scrobbler.playlistSending
+        scrobbler._server = "https://maloja.example/apis/listenbrainz"  # a server of your own: not sent
+        scrobbler.sendPlaylist("playlist", "Road trip")
+        assert len(said) == 2 and not scrobbler.playlistSending
+    finally:
+        scrobbler.shutdown()
+
+
+def test_sending_a_playlist_offline_or_failing_is_said(tmp_path, monkeypatch, qapp):
+    from hallucinate.core import net
+
+    def request(base, path, token=None, payload=None, params=None):
+        raise listenbrainz.Rejected(401, "ListenBrainz rejected the request (401)")
+
+    lib = PlaylistUserLib([{"artist": "A", "title": "One", "path": "/1"}])
+    scrobbler = _loves_scrobbler(tmp_path, monkeypatch, request, lib)
+    said = []
+    scrobbler.playlistSent.connect(lambda *a: said.append(a))
+    try:
+        monkeypatch.setattr(net, "is_offline", lambda: True)
+        scrobbler.sendPlaylist("playlist", "x")
+        assert said and "Offline" in said[0][3] and not scrobbler.playlistSending
+        monkeypatch.setattr(net, "is_offline", lambda: False)
+        scrobbler.sendPlaylist("playlist", "x")
+        assert wait_for(lambda: len(said) == 2)
+        assert said[1][0] == "" and "401" in said[1][3]
+    finally:
+        scrobbler.shutdown()

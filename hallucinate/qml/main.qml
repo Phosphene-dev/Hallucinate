@@ -808,6 +808,23 @@ ApplicationWindow {
         }
     }
     Connections {
+        target: typeof alarm !== "undefined" ? alarm : null
+        ignoreUnknownSignals: true
+        function onRang(name) { toast.show(name ? qsTr("Good morning: playing %1").arg(name) : qsTr("Good morning")) }
+        function onFailed() { toast.show(qsTr("The alarm went off, but there was nothing to play: choose a playlist with songs in it (Settings → Playback)")) }
+    }
+    Connections {
+        target: typeof listenbrainz !== "undefined" ? listenbrainz : null
+        ignoreUnknownSignals: true
+        function onPlaylistSendingChanged() { if (listenbrainz.playlistSending) toast.show(qsTr("Sending the playlist to ListenBrainz…")) }
+        function onPlaylistSent(url, sent, skipped, error) {
+            if (error) { toast.show(skipped ? error + " " + Theme.counted(qsTr("(%n song(s) not found there)", "", skipped), skipped) : error); return }
+            var text = Theme.counted(qsTr("Sent %n song(s) to ListenBrainz, as a private playlist", "", sent), sent)
+            if (skipped) text += " " + Theme.counted(qsTr("(%n song(s) not found there)", "", skipped), skipped)
+            toast.show(text, 0, qsTr("Open"), function () { Qt.openUrlExternally(url) })
+        }
+    }
+    Connections {
         target: userLib
         function onLovesMatched(n, source) {
             if (source === "listenbrainz")

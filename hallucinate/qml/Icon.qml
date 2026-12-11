@@ -159,6 +159,8 @@ Canvas {
             ctx.strokeRect(w*.14, h*.14, w*.48, h*.56); ctx.strokeRect(w*.38, h*.32, w*.48, h*.56); break
         case "download":  // an arrow into a tray
             line([.5,.12,.5,.62]); line([.3,.44,.5,.64,.7,.44]); line([.14,.66,.14,.86,.86,.86,.86,.66]); break
+        case "upload":  // an arrow up out of a tray
+            line([.5,.64,.5,.14]); line([.3,.34,.5,.14,.7,.34]); line([.14,.66,.14,.86,.86,.86,.86,.66]); break
         case "dice":
             ctx.strokeRect(w*.16, h*.16, w*.68, h*.68)
             var pips = [[.34,.34],[.66,.66],[.5,.5],[.66,.34],[.34,.66]]

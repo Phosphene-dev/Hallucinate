@@ -465,6 +465,7 @@ class Player(QObject):
         self._sleep_after_track = False
         self._sleep_album = ""  # pause when the songs of this album run out
         self._sleep_gain = 1.0
+        self._wake_gain = 1.0  # the wake-up alarm's fade-in (alarm.py), on top of the volume you set
         self._sleep_timer = QTimer(self)
         self._sleep_timer.setInterval(1000)
         self._sleep_timer.timeout.connect(self._sleep_tick)
@@ -1619,15 +1620,23 @@ class Player(QObject):
     def _apply_volume(self):
         for voice in self._voices:
             if self._bit_perfect:
-                level = self._sleep_gain  # (only the sleep timer's fade at its very end: it was asked for)
+                level = self._sleep_gain * self._wake_gain  # (only the sleep timer's and alarm's fades: asked for)
             else:
                 gain = replaygain_factor(self._voice_track(voice), self._rg_mode, self._rg_preamp)
-                level = min(1.0, self._volume ** 2 * gain * voice.fade * self._sleep_gain * self._pause_gain)
+                level = min(1.0, self._volume ** 2 * gain * voice.fade * self._sleep_gain * self._pause_gain
+                            * self._wake_gain)
             if voice.tap is not None and not voice.tap.failed:
                 voice.audio.setVolume(0.0)  # still paces the decoder; the tap's sink plays the sound
                 voice.tap.setVolume(level)
             else:
                 voice.audio.setVolume(level)
+
+    def set_wake_gain(self, gain):
+        """The wake-up alarm's fade-in, 0–1 (Python only: alarm.py)."""
+        gain = min(max(float(gain), 0.0), 1.0) if math.isfinite(gain) else 1.0
+        if gain != self._wake_gain:
+            self._wake_gain = gain
+            self._apply_volume()
 
     @Slot(str)
     def _on_tap_failed(self, reason):

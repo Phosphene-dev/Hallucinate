@@ -169,6 +169,9 @@ def app_window(qapp, tmp_path, monkeypatch, request):
 
     objects["lbPlaylists"] = ListenBrainzPlaylists(db_path, tmp_path / "data", objects["listenbrainz"], player, user_lib,
                                                    objects["shell"])
+    from hallucinate.alarm import Alarm
+
+    objects["alarm"] = Alarm(player, user_lib)
     from hallucinate.likethis import SoundsLike
 
     objects["soundsLike"] = SoundsLike(db_path, player, user_lib, objects["shell"], battery=lambda: False, autostart=False)
@@ -3285,6 +3288,55 @@ def test_a_daily_mix_shows_its_songs_before_playing(qapp, app_window):
         player.playList = real_play
         discover.setMixClick("preview")
     assert not [w for w in warnings if "DiscoverPage" in w or "TrackRow" in w], warnings[:3]
+
+
+def test_wake_up_alarm_settings_and_sending_a_playlist_to_listenbrainz(qapp, app_window):
+    """The alarm's options show only once it's switched on, with the playlists to choose from; a playlist can go
+    to ListenBrainz only when connected to listenbrainz.org."""
+    from conftest import wait_for
+    from PySide6.QtCore import QSettings
+
+    window, objects, warnings = app_window
+    alarm, user_lib, lb = objects["alarm"], objects["userLib"], objects["listenbrainz"]
+    QSettings("hallucinate", "hallucinate").remove("alarm")
+    QMetaObject.invokeMethod(window, "go", Qt.ConnectionType.DirectConnection, Q_ARG("QVariant", "settings"))
+    qapp.processEvents()
+    assert find_item(window, "alarmOn").property("visible") and not find_item(window, "alarmOptions").property("visible")
+    pid = user_lib.createPlaylist("Mornings")
+    try:
+        alarm.setOn(True)
+        qapp.processEvents()
+        assert find_item(window, "alarmOptions").property("visible")
+        assert "Next:" in find_item(window, "alarmNext").property("text")
+        combo = find_item(window, "alarmPlaylist")
+        assert wait_for(lambda: "Mornings" in combo.property("model"))
+        assert find_item(window, "alarmDay_0").property("checked") and not find_item(window, "alarmDay_6").property("checked")
+        alarm.setDay(6, True)
+        qapp.processEvents()
+        assert find_item(window, "alarmDay_6").property("checked")
+
+        QMetaObject.invokeMethod(window, "openPlaylist", Qt.ConnectionType.DirectConnection, Q_ARG("QVariant", pid),
+                                 Q_ARG("QVariant", "Mornings"))
+        qapp.processEvents()
+        page = window.findChild(QObject, "pageStack").property("currentItem")
+        menu = page.findChild(QObject, "playlistMenu")
+        item = page.findChild(QObject, "sendToListenBrainz")
+        QMetaObject.invokeMethod(menu, "open")
+        assert wait_for(lambda: menu.property("opened"), timeout=3)
+        assert item is not None and not item.property("visible")  # (not connected)
+        lb._token, lb._user = "token", "listener"
+        lb.connectionChanged.emit()
+        qapp.processEvents()
+        assert item.property("visible")
+        QMetaObject.invokeMethod(menu, "close")
+        qapp.processEvents()
+    finally:
+        lb._token, lb._user = "", ""
+        lb.connectionChanged.emit()
+        alarm.setOn(False)
+        user_lib.deletePlaylist(pid)
+        QSettings("hallucinate", "hallucinate").remove("alarm")
+    assert not warnings, warnings[:3]
 
 
 def test_listenbrainz_playlists_on_discover(qapp, app_window):
