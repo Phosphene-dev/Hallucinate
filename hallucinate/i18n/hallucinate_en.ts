@@ -1504,6 +1504,20 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>(%n song(s) not found there)</source>
+        <translation>
+            <numerusform>(%n song not found there)</numerusform>
+            <numerusform>(%n songs not found there)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Sent %n song(s) to ListenBrainz, as a private playlist</source>
+        <translation>
+            <numerusform>Sent %n song to ListenBrainz, as a private playlist</numerusform>
+            <numerusform>Sent %n songs to ListenBrainz, as a private playlist</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Liked %n song(s) you'd loved on ListenBrainz</source>
         <translation>
             <numerusform>Liked %n song you'd loved on ListenBrainz</numerusform>

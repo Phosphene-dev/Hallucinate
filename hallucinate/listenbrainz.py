@@ -22,6 +22,9 @@ KEYRING_SERVICE = "Hallucinate ListenBrainz"
 MAX_RETRY_SECONDS = 900
 MAX_BATCH = 100  # listens sent in one submit-listens ("import" for more than one)
 MAX_LOVES = 5000  # loves fetched at most when you import them
+MAX_PLAYLIST = 500  # songs sent at most in one playlist (each is looked up on its own)
+RECORDING_URI = "https://musicbrainz.org/recording/"
+JSPF_PLAYLIST = "https://musicbrainz.org/doc/jspf#playlist"
 logger = logging.getLogger(__name__)
 
 
@@ -154,11 +157,55 @@ def fetch_listenbrainz_history(base, user, token=None, progress=None, limit=1000
     return items
 
 
-def lookup_recording(base, artist, title):
+def lookup_recording(base, artist, title, token=None):
     """The MusicBrainz recording ListenBrainz matches to this artist and title ("" when it knows none): loves
     (feedback) are given to a recording, not to a name."""
-    data = lb_request(base, "/1/metadata/lookup/", params={"artist_name": artist, "recording_name": title})
+    data = lb_request(base, "/1/metadata/lookup/", token, params={"artist_name": artist, "recording_name": title})
     return str((data or {}).get("recording_mbid") or "") if isinstance(data, dict) else ""
+
+
+def create_playlist(base, token, title, tracks, lookup=None, stop=None, pause=time.sleep):
+    """Make a private playlist on ListenBrainz from these songs, in their order: each is matched to a MusicBrainz
+    recording (a playlist there holds recordings, not names), and a song it can't match, a stream with no artist
+    or title, or one past MAX_PLAYLIST is left out. A lookup that fails is tried once more after a pause (a busy
+    server asks clients to slow down); a second failure ends it. stop() → True gives up between songs.
+    Returns {"mbid": the new playlist's id ("" when no song matched, and nothing was made), "sent", "skipped"}."""
+    if lookup is None:
+        def lookup(artist, name):
+            return lookup_recording(base, artist, name, token)
+    tracks = list(tracks)
+    items, found, skipped = [], {}, max(0, len(tracks) - MAX_PLAYLIST)
+    for track in tracks[:MAX_PLAYLIST]:
+        if stop is not None and stop():
+            raise RuntimeError(translate("ListenBrainz", "Stopped"))
+        fields = scrobble_fields(track)
+        artist, name = str(fields.get("artist") or "").strip(), str(fields.get("title") or "").strip()
+        if not artist or not name:
+            skipped += 1
+            continue
+        key = (artist.casefold(), name.casefold())
+        if key not in found:
+            try:
+                found[key] = lookup(artist, name)
+            except RuntimeError:
+                pause(5)
+                found[key] = lookup(artist, name)
+        mbid = found[key]
+        if not mbid:
+            skipped += 1
+            continue
+        item = {"identifier": [RECORDING_URI + mbid], "title": name, "creator": artist}
+        if fields.get("album"):
+            item["album"] = str(fields["album"])
+        items.append(item)
+    if not items:
+        return {"mbid": "", "sent": 0, "skipped": skipped}
+    data = lb_request(base, "/1/playlist/create", token, {"playlist": {
+        "title": title, "track": items, "extension": {JSPF_PLAYLIST: {"public": False}}}})
+    mbid = str((data or {}).get("playlist_mbid") or "") if isinstance(data, dict) else ""
+    if not mbid:
+        raise RuntimeError(translate("ListenBrainz", "ListenBrainz didn't say what it made"))
+    return {"mbid": mbid, "sent": len(items), "skipped": skipped}
 
 
 def fetch_loves(base, user, token=None, limit=MAX_LOVES):
@@ -229,6 +276,10 @@ class ListenBrainzScrobbler(QObject):
     listenPointChanged = Signal()
     lovesChanged = Signal()  # syncLoves, lovesBusy or lovesAvailable changed
     _lovesDone = Signal(object)  # [(artist, title)] fetched, or what went wrong
+    playlistSendingChanged = Signal()
+    # a playlist went up (its address, songs sent, songs left out) or didn't (error, the rest empty)
+    playlistSent = Signal(str, int, int, str)
+    _playlistDone = Signal(object)
     _jobFinished = Signal(str, object, str)
     _importDone = Signal(object, str)
     _stored = Signal(str, object)  # a keyring write finished: (what went wrong or "", what to do next)
@@ -276,12 +327,14 @@ class ListenBrainzScrobbler(QObject):
         self._love_queue = []  # [(artist, title, score)] waiting to be sent, in order
         self._love_lock = threading.Lock()
         self._love_sending = False
+        self._playlist_sending = False
         self._load_keyring()
         self._load_queue()
         self._jobFinished.connect(self._on_job_finished)
         self._importDone.connect(self._on_import_done)
         self._stored.connect(self._on_stored)
         self._lovesDone.connect(self._on_loves_done)
+        self._playlistDone.connect(self._on_playlist_done)
         self.connectionChanged.connect(self.lovesChanged)
         if userlib is not None and hasattr(userlib, "likeChanged"):
             userlib.likeChanged.connect(self.love)
@@ -812,6 +865,53 @@ class ListenBrainzScrobbler(QObject):
             return
         if self.userlib is not None:
             self.userlib.likeLoved(result, "listenbrainz")
+
+    # --- playlists → ListenBrainz --------------------------------------------------
+    @Property(bool, notify=playlistSendingChanged)
+    def playlistSending(self):
+        return self._playlist_sending
+
+    @Slot(str, str)
+    def sendPlaylist(self, kind, title):
+        """Make a private copy of a playlist on ListenBrainz: kind as for UserLib.exportPlaylist ("playlist", the
+        open one; "smart", "liked" or "queue"). Only to listenbrainz.org, which matches songs to recordings;
+        playlistSent says how it went."""
+        if self._playlist_sending or self._closing or not self.lovesAvailable or self.userlib is None:
+            return
+        if net.is_offline():
+            self.playlistSent.emit("", 0, 0, translate("ListenBrainz", "Offline mode is on, so nothing was sent."))
+            return
+        tracks = self.userlib.export_tracks(kind)
+        if not tracks:
+            self.playlistSent.emit("", 0, 0, translate("ListenBrainz", "There are no songs to send"))
+            return
+        self._playlist_sending = True
+        self.playlistSendingChanged.emit()
+        base, token = self._base, self._token
+        title = str(title or "").strip() or translate("ListenBrainz", "Playlist")
+
+        def run():
+            try:
+                result = create_playlist(base, token, title, tracks, stop=lambda: self._closing)
+            except (Rejected, RuntimeError, KeyError, TypeError, ValueError, AttributeError) as exc:
+                result = str(exc) or type(exc).__name__
+            if not self._closing:
+                self._playlistDone.emit(result)
+
+        threading.Thread(target=run, name="listenbrainz-playlist", daemon=True).start()
+
+    @Slot(object)
+    def _on_playlist_done(self, result):
+        self._playlist_sending = False
+        self.playlistSendingChanged.emit()
+        if isinstance(result, str):
+            self.playlistSent.emit("", 0, 0, result)
+        elif not result["mbid"]:
+            self.playlistSent.emit("", 0, result["skipped"],
+                                   translate("ListenBrainz", "ListenBrainz knows none of these songs, so nothing was sent."))
+        else:
+            url = "https://listenbrainz.org/playlist/%s/" % quote(result["mbid"], safe="")
+            self.playlistSent.emit(url, result["sent"], result["skipped"], "")
 
     # --- history import ----------------------------------------------------------
     @Slot(str, str)

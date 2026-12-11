@@ -59,6 +59,15 @@ Item {
         property var copies: ({ servers: 0, kept: 0, waiting: 0 })
         onAboutToShow: copies = page.tracksModel ? serverCopies.status(page.tracksModel.paths()) : copies
         MenuItem { objectName: "exportPlaylist"; text: qsTr("Export…"); icon.name: "download"; enabled: list.count > 0; onTriggered: Nav.exportPlaylist(page.liked ? "liked" : "playlist", page.liked ? qsTr("Liked Songs") : page.playlistName) }
+        MenuItem {
+            // a private copy on ListenBrainz (connected to listenbrainz.org), songs matched to recordings there
+            objectName: "sendToListenBrainz"
+            visible: typeof listenbrainz !== "undefined" && listenbrainz.lovesAvailable
+            height: visible ? implicitHeight : 0
+            enabled: list.count > 0 && !listenbrainz.playlistSending
+            text: qsTr("Send to ListenBrainz"); icon.name: "upload"
+            onTriggered: listenbrainz.sendPlaylist(page.liked ? "liked" : "playlist", page.liked ? qsTr("Liked Songs") : page.playlistName)
+        }
         MenuItem { visible: !page.liked; height: visible ? implicitHeight : 0; text: qsTr("Rename…"); icon.name: "edit"; onTriggered: { nameField.text = page.playlistName; renameDlg.open() } }
         MenuItem {
             objectName: "duplicatePlaylist"

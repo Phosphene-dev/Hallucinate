@@ -252,6 +252,9 @@ def main(argv=None) -> int:
 
     lb_playlists = ListenBrainzPlaylists(paths.db_path(), paths.data_dir(), listenbrainz, player, user_lib, shell)
     library.reloaded.connect(lb_playlists.libraryChanged)
+    from .alarm import Alarm
+
+    alarm = Alarm(player, user_lib)
     from .likethis import SoundsLike
 
     sounds_like = SoundsLike(paths.db_path(), player, user_lib, shell)
@@ -382,6 +385,7 @@ def main(argv=None) -> int:
     ctx.setContextProperty("userLib", user_lib)
     ctx.setContextProperty("discover", discover)
     ctx.setContextProperty("lbPlaylists", lb_playlists)
+    ctx.setContextProperty("alarm", alarm)
     ctx.setContextProperty("soundsLike", sounds_like)
     ctx.setContextProperty("onlineDiscover", online_discover)
     ctx.setContextProperty("metaEditor", meta_editor)
@@ -497,6 +501,7 @@ def main(argv=None) -> int:
     user_lib.shutdown()
     discover.shutdown()
     lb_playlists.shutdown()
+    alarm.shutdown()
     sounds_like.shutdown()
     online_discover.shutdown()
     library.shutdown()

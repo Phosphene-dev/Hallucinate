@@ -4305,6 +4305,14 @@
         <translation>ListenBrainz exige un titre et un artiste.</translation>
     </message>
     <message>
+        <source>Stopped</source>
+        <translation>Arrêté</translation>
+    </message>
+    <message>
+        <source>ListenBrainz didn&apos;t say what it made</source>
+        <translation>ListenBrainz n’a pas dit ce qu’il a créé</translation>
+    </message>
+    <message>
         <source>Couldn&apos;t reach Last.fm: %1</source>
         <translation>Impossible de joindre Last.fm&#xa0;: %1</translation>
     </message>
@@ -4410,6 +4418,22 @@
     <message>
         <source>Couldn&apos;t fetch your ListenBrainz loves: %1</source>
         <translation>Impossible de récupérer vos «&#xa0;loves&#xa0;» ListenBrainz&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Offline mode is on, so nothing was sent.</source>
+        <translation>Le mode hors ligne est activé, donc rien n’a été envoyé.</translation>
+    </message>
+    <message>
+        <source>There are no songs to send</source>
+        <translation>Il n’y a aucun morceau à envoyer</translation>
+    </message>
+    <message>
+        <source>Playlist</source>
+        <translation>Playlist</translation>
+    </message>
+    <message>
+        <source>ListenBrainz knows none of these songs, so nothing was sent.</source>
+        <translation>ListenBrainz ne connaît aucun de ces morceaux, donc rien n’a été envoyé.</translation>
     </message>
     <message>
         <source>Choose ListenBrainz or Last.fm as the import source.</source>
@@ -6446,6 +6470,10 @@
     <message>
         <source>No songs repeat</source>
         <translation>Aucun morceau en double</translation>
+    </message>
+    <message>
+        <source>Send to ListenBrainz</source>
+        <translation>Envoyer à ListenBrainz</translation>
     </message>
     <message numerus="yes">
         <source>Remove %n repeat(s)</source>
@@ -9198,10 +9226,6 @@
         <translation>Supprimer les téléchargements</translation>
     </message>
     <message>
-        <source>unplug unplugged headphones bluetooth disconnect sample rate resample resampling bit perfect signal path pipewire allowed rates 44.1 48 output device audio replaygain loudness preamp measure crossfade gapless album fade pause resume start startup open volume step wheel maximum limit loud speed sleep timer</source>
-        <translation>débrancher débranché casque bluetooth déconnexion fréquence échantillonnage rééchantillonnage bit perfect chemin du signal pipewire fréquences autorisées 44.1 48 sortie appareil audio replaygain volume sonore préampli mesurer fondu enchaîné sans blanc album fondu pause reprise démarrage ouverture volume pas molette maximum limite fort vitesse minuterie sommeil unplug headphones disconnect sample rate resample signal path allowed rates output device loudness preamp measure crossfade gapless fade resume startup step wheel limit loud speed sleep timer</translation>
-    </message>
-    <message>
         <source>Pause when the headphones (or the device playing) go away</source>
         <translation>Mettre en pause quand le casque (ou l’appareil qui joue) disparaît</translation>
     </message>
@@ -9665,6 +9689,10 @@
         <translation>Tout réintégrer</translation>
     </message>
     <message>
+        <source>unplug unplugged headphones bluetooth disconnect sample rate resample resampling bit perfect signal path pipewire allowed rates 44.1 48 output device audio replaygain loudness preamp measure crossfade gapless album fade pause resume start startup open volume step wheel maximum limit loud speed sleep timer alarm wake up morning clock silence</source>
+        <translation>débrancher débranché casque bluetooth déconnexion fréquence échantillonnage rééchantillonnage bit perfect chemin du signal pipewire fréquences autorisées 44.1 48 sortie appareil audio replaygain volume sonore préampli mesurer fondu enchaîné sans blanc album fondu pause reprise démarrage ouverture volume pas molette maximum limite fort vitesse minuterie sommeil alarme réveil matin horloge silence unplug headphones disconnect sample rate resample signal path allowed rates output device loudness preamp measure crossfade gapless fade resume startup step wheel limit loud speed sleep timer alarm wake up morning clock silence</translation>
+    </message>
+    <message>
         <source>ReplayGain details</source>
         <translation>Détails du ReplayGain</translation>
     </message>
@@ -9732,6 +9760,10 @@
         <translation>Fondu enchaîné aussi entre morceaux d’un même album (désactivé&#xa0;: un album est lu sans blanc, tel quel)</translation>
     </message>
     <message>
+        <source>End the crossfade where a song&apos;s sound ends, not after the silence some songs end with</source>
+        <translation>Terminer le fondu enchaîné là où le son d’un morceau s’arrête, pas après le silence qui termine certains morceaux</translation>
+    </message>
+    <message>
         <source>Fade on pause and play</source>
         <translation>Fondu à la pause et à la reprise</translation>
     </message>
@@ -9742,6 +9774,62 @@
     <message>
         <source>Gentle</source>
         <translation>Doux</translation>
+    </message>
+    <message>
+        <source>Wake-up alarm: start a playlist at a set time, fading in from silence</source>
+        <translation>Réveil&#xa0;: lancer une playlist à heure fixe, en montant depuis le silence</translation>
+    </message>
+    <message>
+        <source>At</source>
+        <translation>À</translation>
+    </message>
+    <message>
+        <source>Alarm time (hours:minutes)</source>
+        <translation>Heure du réveil (heures&#xa0;:minutes)</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Lire</translation>
+    </message>
+    <message>
+        <source>What the alarm plays</source>
+        <translation>Ce que joue le réveil</translation>
+    </message>
+    <message>
+        <source>Shuffled</source>
+        <translation>Aléatoire</translation>
+    </message>
+    <message>
+        <source>Fade in</source>
+        <translation>Montée</translation>
+    </message>
+    <message>
+        <source>3 minutes</source>
+        <translation>3 minutes</translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation>10 minutes</translation>
+    </message>
+    <message>
+        <source>How long the alarm takes to fade in</source>
+        <translation>Durée de la montée du réveil</translation>
+    </message>
+    <message>
+        <source>Try it now</source>
+        <translation>Essayer maintenant</translation>
+    </message>
+    <message>
+        <source>Next: %1.</source>
+        <translation>Prochain&#xa0;: %1.</translation>
+    </message>
+    <message>
+        <source>Choose at least one day.</source>
+        <translation>Choisissez au moins un jour.</translation>
+    </message>
+    <message>
+        <source>Hallucinate has to be open and the computer awake for it to go off; if it was asleep at the time, the alarm stays quiet.</source>
+        <translation>Hallucinate doit être ouvert et l’ordinateur éveillé pour qu’il sonne&#xa0;; s’il était en veille à ce moment-là, le réveil reste silencieux.</translation>
     </message>
     <message>
         <source>Gapless playback is always on; with crossfade off, consecutive tracks play back to back. Playback speed and the sleep timer are in the ⋯ menu of the player bar.</source>
@@ -11580,6 +11668,10 @@
     <message>
         <source>Export</source>
         <translation>Exporter</translation>
+    </message>
+    <message>
+        <source>Send to ListenBrainz</source>
+        <translation>Envoyer à ListenBrainz</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -13829,6 +13921,18 @@
 <context>
     <name>WhatsNew</name>
     <message>
+        <source>A wake-up alarm: a playlist starts at the time you choose, fading in from silence (Settings → Playback).</source>
+        <translation>Un réveil&#xa0;: une playlist démarre à l’heure choisie, en montant depuis le silence (Paramètres → Lecture).</translation>
+    </message>
+    <message>
+        <source>A playlist can go to ListenBrainz as a private playlist there (its ⋯ menu).</source>
+        <translation>Une playlist peut aller sur ListenBrainz comme playlist privée (son menu ⋯).</translation>
+    </message>
+    <message>
+        <source>With crossfade on, the fade ends where a song&apos;s sound does, not after the silence some songs end with.</source>
+        <translation>Avec le fondu enchaîné, il se termine là où le son d’un morceau s’arrête, pas après le silence qui termine certains morceaux.</translation>
+    </message>
+    <message>
         <source>Discover can show ListenBrainz&apos;s weekly playlists for you: the songs you have play from here, and the others are listed to look into (Settings → Discover).</source>
         <translation>Découvrir peut afficher les playlists hebdomadaires que ListenBrainz fait pour vous&#xa0;: les morceaux que vous avez se jouent d’ici, les autres sont listés pour les découvrir (Paramètres → Découvrir).</translation>
     </message>
@@ -14606,6 +14710,40 @@
     <message>
         <source>%1 moved to the trash</source>
         <translation>%1 mis à la corbeille</translation>
+    </message>
+    <message>
+        <source>Good morning: playing %1</source>
+        <translation>Bonjour&#xa0;: %1 en lecture</translation>
+    </message>
+    <message>
+        <source>Good morning</source>
+        <translation>Bonjour</translation>
+    </message>
+    <message>
+        <source>The alarm went off, but there was nothing to play: choose a playlist with songs in it (Settings → Playback)</source>
+        <translation>Le réveil a sonné, mais il n’y avait rien à lire&#xa0;: choisissez une playlist qui contient des morceaux (Paramètres → Lecture)</translation>
+    </message>
+    <message>
+        <source>Sending the playlist to ListenBrainz…</source>
+        <translation>Envoi de la playlist à ListenBrainz…</translation>
+    </message>
+    <message numerus="yes">
+        <source>(%n song(s) not found there)</source>
+        <translation>
+            <numerusform>(%n morceau introuvable là-bas)</numerusform>
+            <numerusform>(%n morceaux introuvables là-bas)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Sent %n song(s) to ListenBrainz, as a private playlist</source>
+        <translation>
+            <numerusform>%n morceau envoyé à ListenBrainz, en playlist privée</numerusform>
+            <numerusform>%n morceaux envoyés à ListenBrainz, en playlist privée</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Ouvrir</translation>
     </message>
     <message numerus="yes">
         <source>Liked %n song(s) you&apos;d loved on ListenBrainz</source>

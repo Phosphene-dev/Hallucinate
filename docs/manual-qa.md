@@ -74,6 +74,19 @@
 - [ ] Handoff with a typed address (on a network that blocks broadcasts), a wrong code (says so), Forget in
       Settings → Remote & web (needs pairing again), and with the firewall on (firewalld: the remote's port).
 
+## Release testing for 2.9.0
+
+- [ ] Settings → Playback → Wake-up alarm on, two minutes from now, today ticked, a playlist chosen, fade 30
+      seconds: at that minute it plays from silence up to your volume (the volume slider doesn't move), with a
+      "Good morning" toast. Try it now does the same at once; pausing during the fade leaves the volume as it was.
+- [ ] With music already playing at the alarm's time: it's left alone. Computer asleep through the alarm, woken
+      ten minutes later: it stays quiet. A deleted playlist: the toast says there was nothing to play.
+- [ ] Connected to listenbrainz.org: a playlist's ⋯ → Send to ListenBrainz: a toast while sending, then how many
+      went and how many weren't found, with Open showing the private playlist there. Liked Songs and a smart
+      playlist too. Not connected, or a server of your own: no such item. Offline: says so.
+- [ ] Crossfade 6 s, a song that ends with ten seconds or more of silence: the next song fades in as its sound
+      ends, not after the silence. The switch beside crossfade off: it fades after the silence, as before.
+
 ## Release testing for 2.8.0
 
 - [ ] Settings → Discover → ListenBrainz's weekly playlists on, connected to listenbrainz.org: Discover shows

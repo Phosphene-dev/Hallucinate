@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.9.0] - 2026-12-11
+
+### Added
+- Wake-up alarm (Settings → Playback; off until switched on): a playlist or Liked Songs, shuffled or not, starts
+  at the time you choose on the days you choose, fading in from silence over up to ten minutes, without changing
+  your volume. It rings only while Hallucinate is open and the computer awake; one missed by more than five
+  minutes (the computer was asleep) stays quiet, and it leaves music that's already playing alone. Try it now
+  plays it at once.
+- Send to ListenBrainz (a playlist's or Liked Songs' ⋯ menu, a smart playlist's page; connected to
+  listenbrainz.org): a private copy of the playlist there, each song matched to a MusicBrainz recording through
+  ListenBrainz. Songs it can't match are left out and counted, and the toast opens the new playlist.
+
+### Changed
+- With crossfade on, the fade into the next song ends where a song's sound ends (read from its waveform), not
+  after the silence some songs end with; a hidden track after a silence still plays. A switch beside crossfade
+  turns it off.
+
 ## [2.8.0] - 2026-12-11
 
 ### Added
