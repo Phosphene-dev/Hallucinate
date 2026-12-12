@@ -1681,6 +1681,42 @@ Item {
                         font.pixelSize: Theme.fontSize(12)
                     }
                 }
+                // What was measured here, into the files themselves: for the car, a phone, other players
+                Flow {
+                    width: parent.width
+                    spacing: 12
+                    PillButton {
+                        objectName: "writeReplayGain"
+                        enabled: !replayGain.busy
+                        text: replayGain.writing ? qsTr("Stop saving") : qsTr("Save measured loudness into the files…")
+                        onClicked: {
+                            if (replayGain.writing) { replayGain.cancelWriting(); return }
+                            var n = replayGain.measuredCount()
+                            if (n === 0) { Nav.notify(qsTr("No measured songs to save: measure some first")); return }
+                            writeRgDlg.count = n
+                            writeRgDlg.open()
+                        }
+                    }
+                    Text {
+                        textFormat: Text.PlainText
+                        width: Math.min(implicitWidth, parent.width)
+                        wrapMode: Text.WordWrap
+                        text: replayGain.writing ? qsTr("Saved %1 of %2…").arg(Theme.num(replayGain.writeDone)).arg(Theme.num(replayGain.writeTotal))
+                            : qsTr("So other players, phones and car stereos play them at an even volume too.")
+                        color: Theme.textDim
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize(12)
+                    }
+                }
+                ConfirmDialog {
+                    id: writeRgDlg
+                    objectName: "writeReplayGainDialog"
+                    property int count: 0
+                    title: qsTr("Save loudness into the files?")
+                    confirmText: qsTr("Save into the files")
+                    body: Theme.counted(qsTr("ReplayGain tags are added to %n song(s) that were measured here and have none. Nothing else in the files changes, and the sound itself isn't touched.", "", count), count)
+                    onAccepted: replayGain.writeToFiles()
+                }
             }
             Flow {
                 width: parent.width

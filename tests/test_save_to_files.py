@@ -209,3 +209,13 @@ def test_a_tag_that_fits_is_written_in_place_and_one_that_doesnt_in_a_copy(tmp_p
     tagedit.write_tags(str(song), {"title": "y" * 50000})  # ...so it goes through a copy
     got = tags.read_track(str(song), art_known=lambda k: False)
     assert copies == [1] and got["title"] == "y" * 50000 and got["genre"] == "IDM" and got["duration"] > 0.9
+
+
+@needs_ffmpeg
+def test_a_wav_with_its_names_in_its_info_chunk_keeps_them(tmp_path):
+    """An ID3 tag added to such a file would be read before its own names and hide them: it's left as it is."""
+    from hallucinate.core import tags
+
+    path = encode(tmp_path / "song.wav", "wav", seconds=0.5, title="Named", artist="Someone")
+    tagedit.write_rating(path, 4)
+    assert mutagen.File(path).tags is None and tags.read_track(str(path))["title"] == "Named"

@@ -141,3 +141,72 @@ def test_new_music_is_measured_after_a_scan_when_asked(qapp, tmp_path, monkeypat
     assert runs == [1]
     rg.setAuto(False)
     rg.shutdown()
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("ext", ["mp3", "flac", "ogg", "opus", "m4a", "wma", "wv", "wav", "aiff"])
+def test_measured_gain_can_be_written_into_every_format(tmp_path, ext):
+    import mutagen
+    from audio import encode
+
+    from hallucinate.core import tagedit, tags
+
+    path = str(encode(tmp_path / ("a." + ext), ext, seconds=1, title="Kept", artist="Me"))
+    before = tags.read_track(path)
+    if ext in ("wav", "aiff"):  # names in the file's info chunk, no ID3 tag: one added would hide them
+        with pytest.raises(tagedit.TagWriteError):
+            tagedit.write_replaygain(path, -7.25, 0.9)
+        assert tags.read_track(path)["title"] == before["title"]
+        tagedit.write_tags(path, {"title": "Kept"})  # with an ID3 tag of its own, it takes the gain too
+        before = tags.read_track(path)
+    tagedit.write_replaygain(path, -7.25, 0.912345, -6.5, 0.99)
+    track, album, peak = tags.read_replaygain(mutagen.File(path).tags)
+    assert track == pytest.approx(-7.25, abs=0.01) and album == pytest.approx(-6.5, abs=0.01)
+    if ext != "opus":  # (Opus keeps gains only, as R128)
+        assert peak == pytest.approx(0.912345, abs=1e-5)
+    tagedit.write_replaygain(path, -3.0, 0.5)  # again: replaced, not added; no album gain leaves it out
+    track, album, _ = tags.read_replaygain(mutagen.File(path).tags)
+    assert track == pytest.approx(-3.0, abs=0.01) and album is None
+    after = tags.read_track(path)
+    assert (after["title"], after["artist"]) == (before["title"], before["artist"])  # nothing else touched
+
+
+@needs_ffmpeg
+def test_measured_gain_is_written_into_the_files_when_asked(qapp, tmp_path, db):
+    import mutagen
+
+    from hallucinate.core import tags
+    from hallucinate.replaygain import ReplayGainAnalyzer
+
+    loud, soft = _clip(tmp_path / "loud.flac", 0.9), _clip(tmp_path / "soft.flac", 0.3)
+    tagged = _clip(tmp_path / "tagged.flac", 0.5)
+    for p in (loud, soft, tagged):
+        st = os.stat(p)
+        db.upsert_track({
+            "path": p, "mtime": st.st_mtime, "size": st.st_size, "title": p, "artist": "X", "album_artist": "X",
+            "aa_tag": 1, "album": "A", "album_key": "X|A", "track_no": 1, "disc_no": 0, "year": 0, "genre": "",
+            "duration": 4.0, "fmt": "FLAC", "codec": "FLAC", "bitrate": 0, "sample_rate": 48000,
+        })
+    db.store_loudness([{"path": loud, "track_gain": -17.1, "album_gain": -14.0, "peak": 0.9},
+                       {"path": soft, "track_gain": -7.6, "album_gain": -14.0, "peak": 0.3}])
+    db.commit()
+    rg = ReplayGainAnalyzer(db.conn.execute("PRAGMA database_list").fetchone()["file"])
+    said = []
+    rg.written.connect(lambda n, failed: said.append((n, failed)))
+    try:
+        assert rg.measuredCount() == 2  # the one with no measurement isn't written
+        rg.writeToFiles()
+        assert rg.writing and rg.writeTotal == 2
+        assert wait_for(lambda: said, 20)
+        assert said == [(2, 0)] and not rg.writing
+        track, album, peak = tags.read_replaygain(mutagen.File(soft).tags)
+        assert (track, album) == (pytest.approx(-7.6), pytest.approx(-14.0))
+        assert tags.read_replaygain(mutagen.File(loud).tags)[2] == pytest.approx(0.9)
+        assert tags.read_replaygain(mutagen.File(tagged).tags) == (None, None, None)
+        assert rg.measuredCount() == 0  # the files' own now
+        row = db._rows("SELECT mtime, size FROM tracks WHERE path=?", (soft,))[0]
+        assert (row["mtime"], row["size"]) == (os.stat(soft).st_mtime, os.stat(soft).st_size)
+        rg.writeToFiles()  # nothing left: said at once
+        assert said[-1] == (0, 0)
+    finally:
+        rg.shutdown()

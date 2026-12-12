@@ -374,6 +374,8 @@ def write_rating(path, stars):
     kind = _kind(f)
     if kind is None:
         raise TagWriteError(fill(translate("TagEdit", "Ratings can't be saved in %1 files"), type(f).__name__))
+    if f.tags is None and type(f).__name__ in ("WAVE", "AIFF"):
+        return  # its names are in its own info chunk: an ID3 tag added for the stars would hide them (kept here)
     try:
         if f.tags is None:
             if not stars:
@@ -416,3 +418,79 @@ def write_rating(path, stars):
         raise
     except Exception as exc:  # noqa: BLE001
         raise TagWriteError(fill(translate("TagEdit", "Could not save the rating: %1"), exc)) from exc
+
+
+R128_OFFSET_DB = 5.0  # Opus's R128 gains aim at -23 LUFS, ReplayGain's at -18: 5 dB quieter
+
+
+def _rg_text(gain, peak):
+    return f"{gain:+.2f} dB", f"{max(0.0, peak):.6f}"
+
+
+@_one_at_a_time
+def write_replaygain(path, track_gain, track_peak, album_gain=None, album_peak=None):
+    """Put ReplayGain 2.0 values in the file's tags, as other players read them: REPLAYGAIN_* (ID3 TXXX, Vorbis,
+    APE, MP4 freeform, WMA), or R128_*_GAIN for Opus (in 1/256 dB, to -23 LUFS). An album gain of None leaves
+    the album's out. Only gain tags are touched. Raises TagWriteError."""
+    path = os.fspath(path)
+    _writable(path)
+    f = _open(path)
+    kind = _kind(f)
+    if kind is None:
+        raise TagWriteError(fill(translate("TagEdit", "Loudness can't be saved in %1 files"), type(f).__name__))
+    if f.tags is None and type(f).__name__ in ("WAVE", "AIFF"):
+        # its names are in the file's own info chunk, if anywhere: an ID3 tag added beside it would be read first
+        # and hide them, so it's left as it is
+        raise TagWriteError(translate("TagEdit", "This file has no tags that can hold loudness"))
+    values = {"track": _rg_text(track_gain, track_peak)}
+    if album_gain is not None:
+        values["album"] = _rg_text(album_gain, track_peak if album_peak is None else album_peak)
+    try:
+        if f.tags is None:
+            f.add_tags()
+    except Exception:  # noqa: BLE001 - APE and friends create tags on save
+        pass
+    try:
+        opus = type(f).__name__ == "OggOpus"
+        for which in ("track", "album"):
+            gain_key, peak_key = f"replaygain_{which}_gain", f"replaygain_{which}_peak"
+            gain, peak = values.get(which, (None, None))
+            if kind == "id3":
+                for key in [k for k in f.tags.keys() if k.lower() in ("txxx:" + gain_key, "txxx:" + peak_key)]:
+                    del f.tags[key]
+                if gain is not None:
+                    f.tags.add(id3.TXXX(encoding=3, desc=gain_key.upper(), text=[gain]))
+                    f.tags.add(id3.TXXX(encoding=3, desc=peak_key.upper(), text=[peak]))
+            elif kind == "vorbis" and opus:
+                key = f"r128_{which}_gain"
+                for k in (key, gain_key, peak_key):
+                    if k in f.tags:
+                        del f.tags[k]
+                if gain is not None:
+                    db = (track_gain if which == "track" else album_gain) - R128_OFFSET_DB
+                    f.tags[key] = [str(max(-32768, min(32767, round(db * 256))))]
+            elif kind == "vorbis":
+                for k in (gain_key, peak_key):
+                    if k in f.tags:
+                        del f.tags[k]
+                if gain is not None:
+                    f.tags[gain_key], f.tags[peak_key] = [gain], [peak]
+            elif kind == "mp4":
+                from mutagen.mp4 import MP4FreeForm
+
+                for k in [k for k in f.tags.keys() if k.lower() in ("----:com.apple.itunes:" + gain_key,
+                                                                     "----:com.apple.itunes:" + peak_key)]:
+                    del f.tags[k]
+                if gain is not None:
+                    f.tags["----:com.apple.iTunes:" + gain_key] = [MP4FreeForm(gain.encode("ascii"))]
+                    f.tags["----:com.apple.iTunes:" + peak_key] = [MP4FreeForm(peak.encode("ascii"))]
+            elif kind in ("ape", "asf"):
+                for k in [k for k in list(f.tags.keys()) if str(k).lower() in (gain_key, peak_key)]:
+                    del f.tags[k]
+                if gain is not None:
+                    f.tags[gain_key.upper()], f.tags[peak_key.upper()] = gain, peak
+        _save_safely(f, path)
+    except TagWriteError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise TagWriteError(fill(translate("TagEdit", "Could not save the loudness: %1"), exc)) from exc

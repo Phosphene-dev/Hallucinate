@@ -815,6 +815,14 @@ ApplicationWindow {
         }
     }
     Connections {
+        target: replayGain
+        function onWritten(n, failed) {
+            if (!n && !failed) return
+            toast.show(Theme.counted(qsTr("Loudness saved into %n file(s)", "", n), n)
+                       + (failed ? " · " + Theme.counted(qsTr("%n couldn't be changed (read-only, or a kind of file that can't hold it)", "", failed), failed) : ""))
+        }
+    }
+    Connections {
         target: player
         function onResumedAt(ms) { toast.show(qsTr("Picking up where you left off, at %1").arg(Theme.fmtTime(ms)), 0, qsTr("Start over"), function () { player.seek(0) }) }
     }
