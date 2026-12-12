@@ -95,6 +95,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.11.0" date="2026-12-12">
+      <description>
+        <p>Long files like audiobooks pick up where you left off, a part of a song can loop (A-B), and folders can be left out of the library.</p>
+      </description>
+    </release>
     <release version="2.10.0" date="2026-12-11">
       <description>
         <p>Big libraries load faster, the seek bar works from the keyboard, and screen readers hear a name for every control.</p>

@@ -1162,6 +1162,14 @@
         <translation>Afficher dans le gestionnaire de fichiers</translation>
     </message>
     <message>
+        <source>Leave this folder out of the library</source>
+        <translation>Exclure ce dossier de la bibliothèque</translation>
+    </message>
+    <message>
+        <source>“%1” is left out of the library. Settings can let it back in.</source>
+        <translation>«&#xa0;%1&#xa0;» est exclu de la bibliothèque. Vous pouvez le réintégrer dans les Paramètres.</translation>
+    </message>
+    <message>
         <source>Keep on this computer</source>
         <translation>Garder sur cet ordinateur</translation>
     </message>
@@ -1410,6 +1418,22 @@
     <message>
         <source>Playback  ·  H</source>
         <translation>Lecture  ·  H</translation>
+    </message>
+    <message>
+        <source>Stop looping</source>
+        <translation>Arrêter la boucle</translation>
+    </message>
+    <message>
+        <source>Loop: mark the end here (B)</source>
+        <translation>Boucle&#xa0;: marquer la fin ici (B)</translation>
+    </message>
+    <message>
+        <source>Loop a part: mark the start here (A)</source>
+        <translation>Boucler un passage&#xa0;: marquer le début ici (A)</translation>
+    </message>
+    <message>
+        <source>Playback  ·  B</source>
+        <translation>Lecture  ·  B</translation>
     </message>
     <message>
         <source>Play on after this song</source>
@@ -6226,6 +6250,18 @@
         <translation>Vitesse de lecture</translation>
     </message>
     <message>
+        <source>Stop looping %1–%2</source>
+        <translation>Arrêter la boucle %1–%2</translation>
+    </message>
+    <message>
+        <source>Loop: mark the end here (B)</source>
+        <translation>Boucle&#xa0;: marquer la fin ici (B)</translation>
+    </message>
+    <message>
+        <source>Loop a part: mark the start here (A)</source>
+        <translation>Boucler un passage&#xa0;: marquer le début ici (A)</translation>
+    </message>
+    <message>
         <source>Sleep timer (%1 min)</source>
         <translation>Minuterie (%1 min)</translation>
     </message>
@@ -9689,10 +9725,6 @@
         <translation>Tout réintégrer</translation>
     </message>
     <message>
-        <source>unplug unplugged headphones bluetooth disconnect sample rate resample resampling bit perfect signal path pipewire allowed rates 44.1 48 output device audio replaygain loudness preamp measure crossfade gapless album fade pause resume start startup open volume step wheel maximum limit loud speed sleep timer alarm wake up morning clock silence</source>
-        <translation>débrancher débranché casque bluetooth déconnexion fréquence échantillonnage rééchantillonnage bit perfect chemin du signal pipewire fréquences autorisées 44.1 48 sortie appareil audio replaygain volume sonore préampli mesurer fondu enchaîné sans blanc album fondu pause reprise démarrage ouverture volume pas molette maximum limite fort vitesse minuterie sommeil alarme réveil matin horloge silence unplug headphones disconnect sample rate resample signal path allowed rates output device loudness preamp measure crossfade gapless fade resume startup step wheel limit loud speed sleep timer alarm wake up morning clock silence</translation>
-    </message>
-    <message>
         <source>ReplayGain details</source>
         <translation>Détails du ReplayGain</translation>
     </message>
@@ -9828,10 +9860,6 @@
         <translation>Choisissez au moins un jour.</translation>
     </message>
     <message>
-        <source>Hallucinate has to be open and the computer awake for it to go off; if it was asleep at the time, the alarm stays quiet.</source>
-        <translation>Hallucinate doit être ouvert et l’ordinateur éveillé pour qu’il sonne&#xa0;; s’il était en veille à ce moment-là, le réveil reste silencieux.</translation>
-    </message>
-    <message>
         <source>Gapless playback is always on; with crossfade off, consecutive tracks play back to back. Playback speed and the sleep timer are in the ⋯ menu of the player bar.</source>
         <translation>La lecture sans blanc est toujours active&#xa0;; avec le fondu enchaîné désactivé, les morceaux s’enchaînent directement. La vitesse de lecture et la minuterie sont dans le menu ⋯ de la barre de lecture.</translation>
     </message>
@@ -9868,10 +9896,6 @@
         <translation>Fort</translation>
     </message>
     <message>
-        <source>genres genre music folders scan rescan start startup watch watching health tags files ratings stars cover art cover.jpg embed import strawberry clementine rhythmbox musicbee itunes foobar playlists hidden removed restore albums backup export your data move computer duplicates already sort order sidebar select selection selecting drag multiple</source>
-        <translation>genres genre dossiers musique analyse réanalyse démarrage surveiller santé tags fichiers notes étoiles pochette cover.jpg intégrer import strawberry clementine rhythmbox musicbee itunes foobar playlists masqués retirés restaurer albums sauvegarde exporter vos données déplacer ordinateur doublons déjà tri ordre barre latérale sélectionner sélection glisser plusieurs music folders scan rescan startup watch health files ratings stars cover art embed hidden removed restore backup export your data move computer duplicates sort order sidebar select selection drag multiple</translation>
-    </message>
-    <message>
         <source>Look for new and changed files when Hallucinate starts</source>
         <translation>Chercher les fichiers nouveaux et modifiés au démarrage d’Hallucinate</translation>
     </message>
@@ -9894,6 +9918,26 @@
     <message>
         <source>Rescan now</source>
         <translation>Analyser maintenant</translation>
+    </message>
+    <message>
+        <source>Left out of the library:</source>
+        <translation>Exclus de la bibliothèque&#xa0;:</translation>
+    </message>
+    <message>
+        <source>To leave a folder out of the library, right-click it in Folders, choose it below, or put a file named .nomedia in it.</source>
+        <translation>Pour exclure un dossier de la bibliothèque, faites un clic droit dessus dans Dossiers, choisissez-le ci-dessous, ou placez-y un fichier nommé .nomedia.</translation>
+    </message>
+    <message>
+        <source>Leave out a folder…</source>
+        <translation>Exclure un dossier…</translation>
+    </message>
+    <message>
+        <source>Choose a folder to leave out</source>
+        <translation>Choisissez un dossier à exclure</translation>
+    </message>
+    <message>
+        <source>Choose a folder inside one of your music folders.</source>
+        <translation>Choisissez un dossier à l’intérieur de l’un de vos dossiers de musique.</translation>
     </message>
     <message>
         <source>Bring them back</source>
@@ -10515,6 +10559,18 @@
         <translation>Exclus de Découvrir et de Dans le même son (faites un clic droit sur un élément de Découvrir et choisissez Pas intéressé pour l’ajouter ici).</translation>
     </message>
     <message>
+        <source>unplug unplugged headphones bluetooth disconnect sample rate resample resampling bit perfect signal path pipewire allowed rates 44.1 48 output device audio replaygain loudness preamp measure crossfade gapless album fade pause resume start startup open volume step wheel maximum limit loud speed sleep timer alarm wake up morning clock silence audiobook audiobooks mix long files pick up where left off loop repeat section a-b</source>
+        <translation>débrancher débranché casque bluetooth déconnexion fréquence échantillonnage rééchantillonnage bit perfect chemin du signal pipewire fréquences autorisées 44.1 48 sortie appareil audio replaygain volume sonore préampli mesurer fondu enchaîné sans blanc album fondu pause reprise démarrage ouverture volume pas molette maximum limite fort vitesse minuterie sommeil alarme réveil matin horloge silence unplug headphones disconnect sample rate resample signal path allowed rates output device loudness preamp measure crossfade gapless fade resume startup step wheel limit loud speed sleep timer alarm wake up morning clock silence livre audio livres audio mix fichiers longs reprendre là où arrêté boucle répéter passage a-b</translation>
+    </message>
+    <message>
+        <source>Pick up long files (20 minutes or more, like audiobooks and mixes) where you left off</source>
+        <translation>Reprendre les fichiers longs (20 minutes ou plus, comme les livres audio et les mixes) là où vous vous étiez arrêté</translation>
+    </message>
+    <message>
+        <source>Hallucinate has to be open and the computer awake for it to go off; if it was asleep at the time, it says so when it wakes.</source>
+        <translation>Pour qu’elle sonne, Hallucinate doit être ouvert et l’ordinateur éveillé&#xa0;; s’il était en veille à ce moment-là, Hallucinate vous le signale à son réveil.</translation>
+    </message>
+    <message>
         <source>equalizer eq bass treble headphones autoeq crossfeed bit-perfect bitperfect exclusive untouched resample sample rate pipewire audiophile dsd dsf dff sacd wasapi exclusive mode core audio</source>
         <translation>égaliseur eq graves aigus casque autoeq crossfeed bit-perfect bitperfect exclusif intact rééchantillonnage fréquence d’échantillonnage pipewire audiophile dsd dsf dff sacd wasapi mode exclusif core audio equalizer bass treble headphones untouched resample sample rate exclusive mode</translation>
     </message>
@@ -10553,6 +10609,10 @@
     <message>
         <source>Take the output by itself (exclusive mode)</source>
         <translation>Prendre la sortie pour lui seul (mode exclusif)</translation>
+    </message>
+    <message>
+        <source>genres genre music folders scan rescan exclude leave out skip ignore nomedia start startup watch watching health tags files ratings stars cover art cover.jpg embed import strawberry clementine rhythmbox musicbee itunes foobar playlists hidden removed restore albums backup export your data move computer duplicates already sort order sidebar select selection selecting drag multiple</source>
+        <translation>genres genre dossiers musique analyse réanalyse démarrage surveiller santé tags fichiers notes étoiles pochette cover.jpg intégrer import strawberry clementine rhythmbox musicbee itunes foobar playlists masqués retirés restaurer albums sauvegarde exporter vos données déplacer ordinateur doublons déjà tri ordre barre latérale sélectionner sélection glisser plusieurs music folders scan rescan startup watch health files ratings stars cover art embed hidden removed restore backup export your data move computer duplicates sort order sidebar select selection drag multiple exclure laisser de côté ignorer nomedia</translation>
     </message>
     <message>
         <source>The device fetches each song from this computer on this port, and only the device you picked can, only while you&apos;re casting (a Snapcast server takes the sound on the port after it). If nothing plays, your firewall may be blocking them: allow both for your home network. For example, on Fedora, Bazzite and other systems with firewalld:</source>
@@ -13704,6 +13764,10 @@
         <source>Seek</source>
         <translation>Se déplacer</translation>
     </message>
+    <message>
+        <source>looping %1–%2</source>
+        <translation>en boucle %1–%2</translation>
+    </message>
 </context>
 <context>
     <name>WebRemote</name>
@@ -13932,6 +13996,18 @@
 </context>
 <context>
     <name>WhatsNew</name>
+    <message>
+        <source>Long files, like audiobooks and mixes, pick up where you left off.</source>
+        <translation>Les fichiers longs, comme les livres audio et les mixes, reprennent là où vous vous étiez arrêté.</translation>
+    </message>
+    <message>
+        <source>Loop a part of a song: press B at its start and again at its end (or use the playback menu).</source>
+        <translation>Bouclez un passage d’un morceau&#xa0;: appuyez sur B à son début, puis de nouveau à sa fin (ou utilisez le menu de lecture).</translation>
+    </message>
+    <message>
+        <source>Leave a folder out of the library: right-click it in Folders, or choose it in Settings.</source>
+        <translation>Excluez un dossier de la bibliothèque&#xa0;: clic droit dessus dans Dossiers, ou choisissez-le dans les Paramètres.</translation>
+    </message>
     <message>
         <source>Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End.</source>
         <translation>Les grandes bibliothèques se chargent plus vite, et la barre de lecture se pilote au clavier&#xa0;: Tab jusqu’à elle, puis les flèches, Page préc./suiv., Début et Fin.</translation>
@@ -14582,6 +14658,22 @@
         <translation>%1 retiré de «&#xa0;%2&#xa0;»</translation>
     </message>
     <message>
+        <source>Only a song with a length, playing on this computer, can loop</source>
+        <translation>Seul un morceau d’une durée définie, joué sur cet ordinateur, peut être mis en boucle</translation>
+    </message>
+    <message>
+        <source>Looping %1–%2. Press B again to stop.</source>
+        <translation>Boucle %1–%2. Appuyez de nouveau sur B pour l’arrêter.</translation>
+    </message>
+    <message>
+        <source>Loop starts at %1. Press B where it should end.</source>
+        <translation>La boucle commence à %1. Appuyez sur B là où elle doit finir.</translation>
+    </message>
+    <message>
+        <source>Loop off</source>
+        <translation>Boucle désactivée</translation>
+    </message>
+    <message>
         <source>Stops after this song</source>
         <translation>S&apos;arrêtera après ce titre</translation>
     </message>
@@ -14732,12 +14824,28 @@
         <translation>%1 mis à la corbeille</translation>
     </message>
     <message>
+        <source>Picking up where you left off, at %1</source>
+        <translation>Reprise là où vous vous étiez arrêté, à %1</translation>
+    </message>
+    <message>
+        <source>Start over</source>
+        <translation>Recommencer</translation>
+    </message>
+    <message>
         <source>Good morning: playing %1</source>
         <translation>Bonjour&#xa0;: %1 en lecture</translation>
     </message>
     <message>
         <source>Good morning</source>
         <translation>Bonjour</translation>
+    </message>
+    <message>
+        <source>Missed alarm at %1: the computer was asleep</source>
+        <translation>Réveil de %1 manqué&#xa0;: l’ordinateur était en veille</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished">OK</translation>
     </message>
     <message>
         <source>The alarm went off, but there was nothing to play: choose a playlist with songs in it (Settings → Playback)</source>

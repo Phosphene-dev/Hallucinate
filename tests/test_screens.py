@@ -3731,3 +3731,44 @@ def test_tidy_up_lists_the_steps_with_what_each_found(qapp, app_window):
         QMetaObject.invokeMethod(dlg, "close")  # (a dialog left open as the window goes can take the process down)
         qapp.processEvents()
     assert not [w for w in warnings if "TidyDialog" in w]
+
+
+def test_left_out_folders_long_files_and_the_loop_in_the_window(qapp, app_window, tmp_path):
+    """Settings lists the folders left out (Let back in) and has the long-files switch; a folder's menu can leave
+    it out, but not a music folder itself; the playback menu's loop is there, disabled with nothing to loop."""
+    from conftest import wait_for
+
+    window, objects, warnings = app_window
+    library, player = objects["library"], objects["player"]
+    root, inner = str(tmp_path / "music"), str(tmp_path / "music" / "memos")
+    library._db.add_folder(root)
+    library._db.exclude_folder(inner)
+    library.foldersChanged.emit()
+    QMetaObject.invokeMethod(window, "go", Qt.ConnectionType.DirectConnection, Q_ARG("QVariant", "settings"))
+    qapp.processEvents()
+    try:
+        assert find_item(window, "resumeLongFiles").property("checked")
+        assert find_item(window, "excludedHeading").property("text") == "Left out of the library:"
+        assert wait_for(lambda: find_item(window, "excludedFolder") is not None)
+        assert find_item(window, "excludeFolderButton").property("visible")
+
+        menu = window.findChild(QObject, "collectionMenu")
+        QMetaObject.invokeMethod(menu, "showFolder", Q_ARG("QVariant", str(tmp_path / "music" / "rock")),
+                                 Q_ARG("QVariant", "rock"))
+        assert wait_for(lambda: menu.property("opened"), timeout=3)
+        assert menu.findChild(QObject, "collectionExclude").property("visible")
+        QMetaObject.invokeMethod(menu, "close")
+        assert wait_for(lambda: not menu.property("visible"), timeout=3)
+        QMetaObject.invokeMethod(menu, "showFolder", Q_ARG("QVariant", root), Q_ARG("QVariant", "music"))
+        assert wait_for(lambda: menu.property("opened"), timeout=3)
+        assert not menu.findChild(QObject, "collectionExclude").property("visible")
+        QMetaObject.invokeMethod(menu, "close")
+        qapp.processEvents()
+
+        loop = window.findChild(QObject, "loopItem")
+        assert loop is not None and not loop.property("enabled") and not player.canLoop
+    finally:
+        library._db.include_folder(inner)
+        library._db.forget_folder(root)
+        library.foldersChanged.emit()
+    assert not warnings, warnings[:3]
