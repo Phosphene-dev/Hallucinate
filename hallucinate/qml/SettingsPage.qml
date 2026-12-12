@@ -1578,7 +1578,7 @@ Item {
             id: sec_playback
             objectName: "settings_playback"
             title: qsTr("Playback")
-            keywords: qsTr("unplug unplugged headphones bluetooth disconnect sample rate resample resampling bit perfect signal path pipewire allowed rates 44.1 48 output device audio replaygain loudness preamp measure crossfade gapless album fade pause resume start startup open volume step wheel maximum limit loud speed sleep timer alarm wake up morning clock silence")
+            keywords: qsTr("unplug unplugged headphones bluetooth disconnect sample rate resample resampling bit perfect signal path pipewire allowed rates 44.1 48 output device audio replaygain loudness preamp measure crossfade gapless album fade pause resume start startup open volume step wheel maximum limit loud speed sleep timer alarm wake up morning clock silence audiobook audiobooks mix long files pick up where left off loop repeat section a-b")
             query: page.query
             StyledCheck {
                 objectName: "pauseOnUnplug"
@@ -1729,6 +1729,12 @@ Item {
                 text: qsTr("Crossfade between songs of the same album too (off: an album plays gaplessly, as it runs)")
                 checked: player.crossfadeAlbums
                 onToggled: player.setCrossfadeAlbums(checked)
+            }
+            StyledCheck {
+                objectName: "resumeLongFiles"
+                text: qsTr("Pick up long files (20 minutes or more, like audiobooks and mixes) where you left off")
+                checked: player.resumeLongFiles
+                onToggled: player.setResumeLongFiles(checked)
             }
             StyledCheck {
                 objectName: "crossfadeSkipSilence"
@@ -1942,7 +1948,7 @@ Item {
             id: sec_library
             objectName: "settings_library"
             title: qsTr("Library")
-            keywords: qsTr("genres genre music folders scan rescan start startup watch watching health tags files ratings stars cover art cover.jpg embed import strawberry clementine rhythmbox musicbee itunes foobar playlists hidden removed restore albums backup export your data move computer duplicates already sort order sidebar select selection selecting drag multiple")
+            keywords: qsTr("genres genre music folders scan rescan exclude leave out skip ignore nomedia start startup watch watching health tags files ratings stars cover art cover.jpg embed import strawberry clementine rhythmbox musicbee itunes foobar playlists hidden removed restore albums backup export your data move computer duplicates already sort order sidebar select selection selecting drag multiple")
             query: page.query
             Text {
                 textFormat: Text.PlainText

@@ -808,6 +808,10 @@ ApplicationWindow {
         }
     }
     Connections {
+        target: player
+        function onResumedAt(ms) { toast.show(qsTr("Picking up where you left off, at %1").arg(Theme.fmtTime(ms)), 0, qsTr("Start over"), function () { player.seek(0) }) }
+    }
+    Connections {
         target: typeof alarm !== "undefined" ? alarm : null
         ignoreUnknownSignals: true
         function onRang(name) { toast.show(name ? qsTr("Good morning: playing %1").arg(name) : qsTr("Good morning")) }
