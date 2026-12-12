@@ -1857,7 +1857,7 @@ Item {
                         function when(d) { return Qt.locale().dayName(d.getDay(), Locale.LongFormat) + " " + Qt.locale().toString(d, Qt.locale().timeFormat(Locale.ShortFormat)) }
                         text: (alarm.next ? qsTr("Next: %1.").arg(when(new Date(alarm.next)))
                                           : qsTr("Choose at least one day."))
-                              + " " + qsTr("Hallucinate has to be open and the computer awake for it to go off; if it was asleep at the time, the alarm stays quiet.")
+                              + " " + qsTr("Hallucinate has to be open and the computer awake for it to go off; if it was asleep at the time, it says so when it wakes.")
                         color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12); textFormat: Text.PlainText
                     }
                 }

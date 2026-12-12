@@ -822,6 +822,7 @@ ApplicationWindow {
         target: typeof alarm !== "undefined" ? alarm : null
         ignoreUnknownSignals: true
         function onRang(name) { toast.show(name ? qsTr("Good morning: playing %1").arg(name) : qsTr("Good morning")) }
+        function onMissed(when) { var d = new Date(when); toast.show(qsTr("Missed alarm at %1: the computer was asleep").arg(Qt.locale().toString(d, Qt.locale().timeFormat(Locale.ShortFormat))), 60000, qsTr("OK"), function () {}) }
         function onFailed() { toast.show(qsTr("The alarm went off, but there was nothing to play: choose a playlist with songs in it (Settings → Playback)")) }
     }
     Connections {
