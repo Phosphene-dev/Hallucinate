@@ -4,11 +4,44 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The packaging builds below (Flatpak, AUR, Nix, the server container) run when packaging changes, once a week so
+  # an outside update that breaks one is caught, and on demand from the Actions tab. Every release builds the
+  # Flatpak itself, too.
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      packaging: ${{ steps.diff.outputs.packaging }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ] \
+             || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo packaging=true >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          changed=$(git diff --name-only "$BASE" "$HEAD")
+          echo "$changed"
+          if echo "$changed" | grep -qE '^(packaging/|pyproject\.toml$|flake\.(nix|lock)$|\.github/workflows/ci\.yml$)'; then
+            echo packaging=true >> "$GITHUB_OUTPUT"
+          else
+            echo packaging=false >> "$GITHUB_OUTPUT"
+          fi
+
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -94,6 +127,8 @@ jobs:
       - run: pytest -vv tests/test_native_audio.py
 
   flatpak:
+    needs: changes
+    if: needs.changes.outputs.packaging == 'true'
     # each processor the Flatpak is built for: x86_64, and aarch64 (Linux phones, ARM laptops: #130)
     strategy:
       fail-fast: false
@@ -180,6 +215,8 @@ jobs:
             2>&1 | grep -iE "multimedia|ffmpeg|cannot|error|not found|failed" | head -40 || true
 
   aur:
+    needs: changes
+    if: needs.changes.outputs.packaging == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container: archlinux:base-devel
@@ -210,6 +247,8 @@ jobs:
             HALLUCINATE_CONTROL_SOCKET=hallucinate-aur-smoke timeout 60 hallucinate --quit-after 3000
 
   nix:
+    needs: changes
+    if: needs.changes.outputs.packaging == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -227,6 +266,8 @@ jobs:
           timeout 120 ./result/bin/hallucinate --decode-check packaging/testclips/*
 
   container:
+    needs: changes
+    if: needs.changes.outputs.packaging == 'true'
     # The headless server image (packaging/server/Dockerfile): builds, starts without a window, answers the command
     # line from outside, and stops cleanly.
     runs-on: ubuntu-latest
