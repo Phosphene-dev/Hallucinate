@@ -490,9 +490,10 @@ ApplicationWindow {
         function onExportPlaylist(kind, name) {
             exportDialog.kind = kind
             exportDialog.selectedFile = StandardPaths.writableLocation(StandardPaths.MusicLocation) + "/"
-                                        + (name || qsTr("Playlist")).replace(/[\\/:*?"<>|#%]/g, "-") + ".m3u8"
+                                        + (name || qsTr("Playlist")).replace(/[\\/:*?"<>|#%]/g, "-")  // (the format picked adds its ending)
             exportDialog.open()
         }
+        function onCopyToFolder(kind, name) { copyDialog.kind = kind; copyDialog.name = name || qsTr("Playlist"); copyDialog.open() }
         function onNotify(message) { toast.show(message) }
         function onOrganizeFiles(albumKeys) { organizeDlg.show(albumKeys) }
         function onMarkLoop() {
@@ -576,6 +577,26 @@ ApplicationWindow {
         onAccepted: {
             var err = userLib.exportPlaylist(kind, selectedFile.toString())
             toast.show(err.length ? err : qsTr("Playlist saved"))
+        }
+    }
+    // Copy songs to a USB drive, SD card or folder (userLib.copyToFolder)
+    FolderDialog {
+        id: copyDialog
+        objectName: "copyDialog"
+        property string kind: "playlist"
+        property string name: ""
+        title: qsTr("Copy “%1” to a drive or folder").arg(name)
+        onAccepted: userLib.copyToFolder(kind, selectedFolder.toString(), name)
+    }
+    Connections {
+        target: userLib
+        function onCopied(r) {
+            if (r.error) { toast.show(r.error); return }
+            var parts = [Theme.counted(qsTr("%n song(s) copied", "", r.copied), r.copied)]
+            if (r.skipped) parts.push(Theme.counted(qsTr("%n already there", "", r.skipped), r.skipped))
+            if (r.failed) parts.push(Theme.counted(qsTr("%n couldn't be copied", "", r.failed), r.failed))
+            if (r.left_out) parts.push(Theme.counted(qsTr("%n left out (on a server, or part of a bigger file)", "", r.left_out), r.left_out))
+            toast.show(parts.join(" · "))
         }
     }
     Connections {

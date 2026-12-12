@@ -7,6 +7,7 @@ import logging
 import os
 import random
 import sqlite3
+import threading
 import time
 
 from PySide6.QtCore import Property, QObject, QSettings, QTimer, QUrl, Signal, Slot
@@ -76,6 +77,10 @@ class UserLibrary(QObject):
     playerImported = Signal("QVariantMap")
     playerImportBusyChanged = Signal()
     _imported = Signal(object)
+    copyingChanged = Signal()
+    copied = Signal("QVariantMap")  # a copy to a drive or folder ended: {copied, skipped, failed, left_out, playlist, error}
+    _copyProgress = Signal(int, int)
+    _copyDone = Signal(object)
     _player_imported = Signal(object)
     _recap_loaded = Signal(object)
     _smart_loaded = Signal(object)
@@ -139,6 +144,8 @@ class UserLibrary(QObject):
         self._recap_loading = False
         self._recap_loaded.connect(self._apply_recap)
         self._imported.connect(self._apply_import)
+        self._copyProgress.connect(self._on_copy_progress)
+        self._copyDone.connect(self._on_copy_done)
         self._player_imported.connect(self._apply_player_import)
         self._player_import_busy = False
         self._refreshed.connect(self._apply_refresh)
@@ -1315,6 +1322,79 @@ class UserLibrary(QObject):
             if t:
                 self._play([t], 0)
 
+    # --- copying songs to a drive or folder ------------------------------------------------------------
+    @Property(bool, notify=copyingChanged)
+    def copying(self):
+        return getattr(self, "_copying", False)
+
+    @Property(int, notify=copyingChanged)
+    def copyDone(self):
+        return getattr(self, "_copy_done", 0)
+
+    @Property(int, notify=copyingChanged)
+    def copyTotal(self):
+        return getattr(self, "_copy_total", 0)
+
+    @Slot(str, str, str)
+    def copyToFolder(self, kind, url, name):
+        """Copy the songs of `kind` (as for exportPlaylist) to a drive or folder, as Artist/Album/NN Title, with
+        `name`.m3u8 beside them; songs already there are left. copied() says how it went."""
+        from .core import devicecopy
+
+        if self.copying:
+            return
+        dest = os.path.abspath(QUrl(url).toLocalFile() if url.startswith("file:") else url)
+        tracks = self.export_tracks(kind)
+        error = ""
+        if not tracks:
+            error = translate("UserLib", "There are no songs to copy")
+        else:
+            roots = [os.path.abspath(r) for r in self._reader.submit(lambda db: db.folders()).result(timeout=10)]
+            if any(dest == r or dest.startswith(r.rstrip(os.sep) + os.sep) for r in roots):
+                # the copies would come back in at the next scan, every song twice
+                error = translate("UserLib", "Choose a place outside your music folders, such as a USB drive")
+        if error:
+            self.copied.emit({"copied": 0, "skipped": 0, "failed": 0, "left_out": 0, "playlist": "", "error": error})
+            return
+        self._copying, self._copy_done, self._copy_total = True, 0, len(tracks)
+        self._copy_stop = threading.Event()
+        self.copyingChanged.emit()
+
+        def run():
+            try:
+                result = devicecopy.copy(tracks, dest, name, progress=self._copyProgress.emit,
+                                         stop=self._copy_stop.is_set)
+                result["error"] = ""
+            except OSError as exc:
+                result = {"copied": 0, "skipped": 0, "failed": 0, "left_out": 0, "playlist": "",
+                          "error": exc.strerror or str(exc)}
+            except Exception as exc:  # noqa: BLE001 - the window hears how it ended whatever happens
+                logger.exception("Copying to %s failed", dest)
+                result = {"copied": 0, "skipped": 0, "failed": 0, "left_out": 0, "playlist": "", "error": str(exc)}
+            self._copyDone.emit(result)
+
+        self._copy_thread = threading.Thread(target=run, name="copy-to-folder", daemon=True)
+        self._copy_thread.start()
+
+    @Slot()
+    def cancelCopy(self):
+        if self.copying:
+            self._copy_stop.set()
+
+    @Slot(int, int)
+    def _on_copy_progress(self, done, total):
+        self._copy_done, self._copy_total = done, total
+        self.copyingChanged.emit()
+
+    @Slot(object)
+    def _on_copy_done(self, result):
+        self._copying = False
+        self.copyingChanged.emit()
+        self.copied.emit(result)
+
     def shutdown(self):
+        if self.copying:
+            self._copy_stop.set()  # (the song being copied is dropped: only whole songs keep their names)
+            self._copy_thread.join(timeout=10)
         self._bulk.close()
         self._reader.close()
