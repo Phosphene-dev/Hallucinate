@@ -10036,6 +10036,10 @@
         <translation>Um einen Ordner aus der Mediathek herauszulassen, klicke ihn unter Ordner mit rechts an, wähle ihn unten aus oder lege eine Datei namens .nomedia hinein.</translation>
     </message>
     <message>
+        <source>To leave a folder out of the library, choose it below or put a file named .nomedia in it.</source>
+        <translation>Um einen Ordner aus der Mediathek herauszulassen, wähle ihn unten aus oder lege eine Datei namens .nomedia hinein.</translation>
+    </message>
+    <message>
         <source>Leave out a folder…</source>
         <translation>Ordner herauslassen…</translation>
     </message>
@@ -14005,8 +14009,8 @@
         <translation>Einen Teil eines Songs in Schleife hören: drücke B an seinem Anfang und noch einmal an seinem Ende (oder nutze das Wiedergabemenü).</translation>
     </message>
     <message>
-        <source>Leave a folder out of the library: right-click it in Folders, or choose it in Settings.</source>
-        <translation>Einen Ordner aus der Mediathek herauslassen: klicke ihn unter Ordner mit rechts an oder wähle ihn in den Einstellungen.</translation>
+        <source>Leave a folder out of the library: choose it in Settings → Library, or put a file named .nomedia in it.</source>
+        <translation>Einen Ordner aus der Mediathek herauslassen: wähle ihn unter Einstellungen → Mediathek oder lege eine Datei namens .nomedia hinein.</translation>
     </message>
     <message>
         <source>Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End.</source>

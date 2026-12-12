@@ -10036,6 +10036,10 @@
         <translation>Para deixar uma pasta fora da biblioteca, clique nela com o botão direito em Pastas, escolha-a abaixo ou coloque nela um arquivo chamado .nomedia.</translation>
     </message>
     <message>
+        <source>To leave a folder out of the library, choose it below or put a file named .nomedia in it.</source>
+        <translation>Para deixar uma pasta fora da biblioteca, escolha-a abaixo ou coloque nela um arquivo chamado .nomedia.</translation>
+    </message>
+    <message>
         <source>Leave out a folder…</source>
         <translation>Deixar uma pasta de fora…</translation>
     </message>
@@ -14005,8 +14009,8 @@
         <translation>Repita um trecho de uma música: aperte B no início e de novo no fim (ou use o menu de reprodução).</translation>
     </message>
     <message>
-        <source>Leave a folder out of the library: right-click it in Folders, or choose it in Settings.</source>
-        <translation>Deixe uma pasta fora da biblioteca: clique nela com o botão direito em Pastas ou escolha-a nas Configurações.</translation>
+        <source>Leave a folder out of the library: choose it in Settings → Library, or put a file named .nomedia in it.</source>
+        <translation>Deixe uma pasta fora da biblioteca: escolha-a em Configurações → Biblioteca ou coloque nela um arquivo chamado .nomedia.</translation>
     </message>
     <message>
         <source>Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End.</source>

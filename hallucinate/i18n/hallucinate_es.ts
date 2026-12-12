@@ -10040,6 +10040,10 @@
         <translation>Para dejar una carpeta fuera de la biblioteca, haz clic derecho en ella en Carpetas, elígela abajo o pon dentro un archivo llamado .nomedia.</translation>
     </message>
     <message>
+        <source>To leave a folder out of the library, choose it below or put a file named .nomedia in it.</source>
+        <translation>Para dejar una carpeta fuera de la biblioteca, elígela abajo o pon dentro un archivo llamado .nomedia.</translation>
+    </message>
+    <message>
         <source>Leave out a folder…</source>
         <translation>Dejar fuera una carpeta…</translation>
     </message>
@@ -14005,8 +14009,8 @@
         <translation>Repite un fragmento de una canción: pulsa B al inicio y otra vez al final (o usa el menú de reproducción).</translation>
     </message>
     <message>
-        <source>Leave a folder out of the library: right-click it in Folders, or choose it in Settings.</source>
-        <translation>Deja una carpeta fuera de la biblioteca: haz clic derecho en ella en Carpetas o elígela en Ajustes.</translation>
+        <source>Leave a folder out of the library: choose it in Settings → Library, or put a file named .nomedia in it.</source>
+        <translation>Deja una carpeta fuera de la biblioteca: elígela en Ajustes → Biblioteca o pon dentro un archivo llamado .nomedia.</translation>
     </message>
     <message>
         <source>Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End.</source>

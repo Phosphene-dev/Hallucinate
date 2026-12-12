@@ -9928,6 +9928,10 @@
         <translation>Pour exclure un dossier de la bibliothèque, faites un clic droit dessus dans Dossiers, choisissez-le ci-dessous, ou placez-y un fichier nommé .nomedia.</translation>
     </message>
     <message>
+        <source>To leave a folder out of the library, choose it below or put a file named .nomedia in it.</source>
+        <translation>Pour exclure un dossier de la bibliothèque, choisissez-le ci-dessous ou placez-y un fichier nommé .nomedia.</translation>
+    </message>
+    <message>
         <source>Leave out a folder…</source>
         <translation>Exclure un dossier…</translation>
     </message>
@@ -14005,8 +14009,8 @@
         <translation>Bouclez un passage d’un morceau&#xa0;: appuyez sur B à son début, puis de nouveau à sa fin (ou utilisez le menu de lecture).</translation>
     </message>
     <message>
-        <source>Leave a folder out of the library: right-click it in Folders, or choose it in Settings.</source>
-        <translation>Excluez un dossier de la bibliothèque&#xa0;: clic droit dessus dans Dossiers, ou choisissez-le dans les Paramètres.</translation>
+        <source>Leave a folder out of the library: choose it in Settings → Library, or put a file named .nomedia in it.</source>
+        <translation>Excluez un dossier de la bibliothèque&#xa0;: choisissez-le dans Paramètres → Bibliothèque, ou placez-y un fichier nommé .nomedia.</translation>
     </message>
     <message>
         <source>Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End.</source>

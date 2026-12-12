@@ -2026,7 +2026,8 @@ Item {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: library.excludedFolders.length > 0 ? qsTr("Left out of the library:")
-                    : qsTr("To leave a folder out of the library, right-click it in Folders, choose it below, or put a file named .nomedia in it.")
+                    : shell.features.folders !== false ? qsTr("To leave a folder out of the library, right-click it in Folders, choose it below, or put a file named .nomedia in it.")
+                    : qsTr("To leave a folder out of the library, choose it below or put a file named .nomedia in it.")
                 color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(13)
             }
             Repeater {
