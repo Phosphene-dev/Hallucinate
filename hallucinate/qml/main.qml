@@ -495,6 +495,13 @@ ApplicationWindow {
         }
         function onNotify(message) { toast.show(message) }
         function onOrganizeFiles(albumKeys) { organizeDlg.show(albumKeys) }
+        function onMarkLoop() {
+            if (!player.canLoop && player.loopA < 0) { if (player.hasTrack) toast.show(qsTr("Only a song with a length, playing on this computer, can loop")); return }
+            player.markLoop()
+            toast.show(player.loopB >= 0 ? qsTr("Looping %1–%2. Press B again to stop.").arg(Theme.fmtTime(player.loopA)).arg(Theme.fmtTime(player.loopB))
+                     : player.loopA >= 0 ? qsTr("Loop starts at %1. Press B where it should end.").arg(Theme.fmtTime(player.loopA))
+                     : qsTr("Loop off"))
+        }
         function onStopAfterPlaying() {
             // a stop at the end of this song, or not any more (#166): the sleep timer's "end of current track"
             if (!player.hasTrack) return
@@ -1294,6 +1301,7 @@ ApplicationWindow {
     Shortcut { sequence: "R"; enabled: !window.typing; onActivated: player.cycleRepeat() }
     Shortcut { sequence: "H"; enabled: !window.typing; onActivated: Nav.likePlaying(true) }  // (a heart)
     Shortcut { sequence: "E"; enabled: !window.typing; onActivated: Nav.stopAfterPlaying() }  // (the end of this song)
+    Shortcut { sequence: "B"; enabled: !window.typing; onActivated: Nav.markLoop() }  // (A-B loop)
     Shortcut { sequence: "Q"; enabled: !window.typing; onActivated: { window.queueOpen = !window.queueOpen; if (window.queueOpen) window.lyricsOpen = false } }
     Shortcut { sequence: "Ctrl+M"; enabled: !welcomeView.open; onActivated: shell.toggleMini() }
     Shortcut {

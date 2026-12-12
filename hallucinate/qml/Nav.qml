@@ -24,6 +24,7 @@ QtObject {
     signal importPlaylist()
     signal exportPlaylist(string kind, string name)
     signal notify(string message)
+    signal markLoop()  // A-B loop: mark its start, then its end, then stop it, and say which
     signal stopAfterPlaying()  // stop at the end of the song playing (or don't any more), and say which
     signal likePlaying(bool say)  // like (or unlike) the song playing; `say`: and show which, as a message
     signal search(string text)  // search the library, as if typed in the search field

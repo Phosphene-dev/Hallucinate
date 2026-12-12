@@ -49,6 +49,8 @@ LONG_FILE_S = 20 * 60  # this long or longer
 LONG_PLACE_FROM_MS = 60_000  # a place this far in or more is kept; nearer the start, it starts over
 LONG_PLACE_TAIL_MS = 60_000  # this near the end it counts as finished, and starts over next time
 LONG_PLACES_KEPT = 200  # the most recent ones
+LOOP_MIN_MS = 500  # an A-B loop is at least this long
+LOOP_END_MARGIN_MS = 1000  # and ends this far before the song does, so it never runs into the next one
 VISUALIZER_BARS = 24
 logger = logging.getLogger(__name__)
 
@@ -378,6 +380,7 @@ class Player(QObject):
     seeked = Signal(int)
     audioSettingsChanged = Signal()
     resumedAt = Signal(int)  # a long file picked up where it was left, this far in (ms)
+    loopChanged = Signal()
     speedChanged = Signal()
     sleepChanged = Signal()
     eqChanged = Signal()
@@ -477,6 +480,9 @@ class Player(QObject):
         self._crossfade_silence = str(self._settings.value("crossfadeSkipSilence", "true")).lower() == "true"
         self._resume_long = str(self._settings.value("resumeLongFiles", "true")).lower() == "true"
         self._long_places = None  # {path: ms}, read from its file when first needed (see _places)
+        self._loop_a = self._loop_b = -1  # an A-B loop in the song playing (ms), -1 when not marked
+        self.trackChanged.connect(self.loopChanged)  # (canLoop follows the song and its length)
+        self.durationChanged.connect(self.loopChanged)
         self._pause_fade = int(self._float_setting("pauseFade", 0, 0, 2000))  # ms to fade out on pause, in on play
         self._pause_gain = 1.0
         self._pause_goal = 1.0
@@ -700,6 +706,64 @@ class Player(QObject):
             self._crossfade_silence = bool(on)
             self._settings.setValue("crossfadeSkipSilence", "true" if on else "false")
             self.audioSettingsChanged.emit()
+
+    # --- A-B loop ------------------------------------------------------------------------------------------
+    @Property(int, notify=loopChanged)
+    def loopA(self):
+        return self._loop_a
+
+    @Property(int, notify=loopChanged)
+    def loopB(self):
+        return self._loop_b
+
+    @Property(bool, notify=loopChanged)
+    def canLoop(self):
+        """A song with a length, played on this computer (a device cast to keeps its own time)."""
+        return self.canSeek and self._cast is None
+
+    @Slot()
+    def markLoop(self):
+        """Mark where a loop starts (A), then where it ends (B), and it plays that stretch over and over; once
+        more stops it. Only in a song with a length (not live radio)."""
+        if self._loop_b >= 0:
+            self.clearLoop()
+            return
+        if not self.canLoop:
+            return
+        pos, dur = self.position, self.duration
+        if self._loop_a < 0:
+            self._loop_a = max(0, min(pos, dur - LOOP_END_MARGIN_MS - LOOP_MIN_MS))
+        elif pos - self._loop_a >= LOOP_MIN_MS:
+            self._loop_b = min(pos, dur - LOOP_END_MARGIN_MS)
+        else:
+            self._loop_a = max(0, pos)  # B before A, or too near it: start again from here
+        self.loopChanged.emit()
+
+    @Slot(int, int)
+    def setLoop(self, a, b):
+        """Loop from `a` to `b` (ms) at once (both marked); clears it if they don't make a loop."""
+        dur = self.duration
+        b = min(int(b), dur - LOOP_END_MARGIN_MS)
+        if not self.canLoop or a < 0 or b - a < LOOP_MIN_MS:
+            self.clearLoop()
+            return
+        self._loop_a, self._loop_b = int(a), b
+        self.loopChanged.emit()
+        if not a <= self.position < b:
+            self.seek(a)
+
+    @Slot()
+    def clearLoop(self):
+        if self._loop_a >= 0 or self._loop_b >= 0:
+            self._loop_a = self._loop_b = -1
+            self.loopChanged.emit()
+
+    def _looped(self, pos):
+        """Back to A once B is reached (see markLoop). True when it went back."""
+        if self._loop_b < 0 or pos < self._loop_b:
+            return False
+        self.seek(self._loop_a)
+        return True
 
     @Property(bool, notify=audioSettingsChanged)
     def resumeLongFiles(self):
@@ -1918,6 +1982,8 @@ class Player(QObject):
         session.ended.connect(self._on_cast_ended)
         session.failed.connect(self._on_cast_failed)
         session.advanced.connect(self._on_cast_advanced)
+        self.clearLoop()
+        self.loopChanged.emit()  # (canLoop)
         if self.hasTrack and not self._parked and not self._ended:
             self._cast_load(self._index, was_playing, pos)
         self._clear_visualizer()
@@ -1940,6 +2006,7 @@ class Player(QObject):
             except (RuntimeError, TypeError):
                 pass
         self._cast = self._cast_media = self._cast_prepare = self._cast_queued = None
+        self.loopChanged.emit()  # (canLoop)
         self._cast_gen += 1  # a song still being got ready for the device isn't wanted any more
         self._cast_next_gen += 1
         if self.hasTrack and not self._ended:
@@ -2754,6 +2821,7 @@ class Player(QObject):
         self._reset_pause_fade()  # another song comes in at full volume (its own fade aside)
         if i != self._index:
             self._keep_long_place()  # where the long file that's leaving got to
+            self.clearLoop()  # a loop is in one song
         if record and self.hasTrack and i != self._index:
             self._history.append(self._index)
             del self._history[:-200]
@@ -3027,6 +3095,9 @@ class Player(QObject):
             self._set_error("")  # (sound is coming: the stream is connected, whatever its status said)
         dur = self._voice.duration()
         self._count_listening(pos, dur)
+        if self._loop_b >= 0:
+            self._looped(pos)
+            return  # looping: never on into the next song
         if self._try_crossfade(pos, dur):
             return
         if (not self._transitioning and self.playing and dur > 0 and

@@ -936,3 +936,37 @@ def test_picking_up_long_files_can_be_switched_off(make_player, tmp_path, monkey
     p.pause()
     assert json.loads((tmp_path / "places.json").read_text()) == {}
     p.setResumeLongFiles(True)
+
+
+def test_an_a_b_loop_plays_a_part_over_and_over(make_player, clips, tmp_path):
+    song = track(encode(tmp_path / "riff.flac", "flac", seconds=6, title="Riff"), 60, 6)
+    p = make_player(session=False)
+    p.markLoop()  # nothing playing: nothing to mark
+    assert p.loopA == -1 and not p.canLoop
+    p.playList([dict(song), clips[0]], 0)
+    assert wait_for(lambda: is_playing(p) and p.canLoop), p.error
+    p.seek(1000)
+    assert wait_for(lambda: p.position >= 1000)
+    p.markLoop()
+    a = p.loopA
+    assert 900 <= a < 1600 and p.loopB == -1
+    p.seek(2500)
+    assert wait_for(lambda: p.position >= 2500)
+    p.markLoop()
+    assert p.loopB >= 2500
+    assert wait_for(lambda: p.position < 2000, 4)  # back to A once B is reached
+    assert wait_for(lambda: p.position >= 2000, 4)
+    assert wait_for(lambda: p.position < 2000, 4)  # and again
+    assert p.currentIndex == 0
+    p.setLoop(4000, 10**9)  # B is kept short of the end, so it never runs into the next song
+    assert p.loopB <= p.duration - 1000
+    assert wait_for(lambda: p.position >= 4600, 4)
+    assert wait_for(lambda: p.position < 4400, 4) and p.currentIndex == 0
+    p.markLoop()  # once more: off
+    assert p.loopA == -1 and p.loopB == -1
+    p.setLoop(3000, 3100)  # too short to be a loop
+    assert p.loopA == -1
+    p.setLoop(500, 2000)
+    p.next()  # a loop is in one song
+    assert wait_for(lambda: p.currentIndex == 1)
+    assert p.loopA == -1 and p.loopB == -1
