@@ -80,6 +80,18 @@ Item {
         function onArt1Changed() { lit.requestPaint() }
     }
 
+    // An A-B loop: its stretch shaded, A and B marked
+    Rectangle {
+        objectName: "loopSpan"
+        visible: seek.interactive && player.loopA >= 0
+        x: player.loopA / seek.duration * seek.width
+        width: player.loopB >= 0 ? Math.max(2, (player.loopB - player.loopA) / seek.duration * seek.width) : 2
+        anchors.verticalCenter: parent.verticalCenter
+        height: parent.height + 6; radius: 2
+        color: player.loopB >= 0 ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18) : Theme.accent
+        border.width: player.loopB >= 0 ? 1 : 0; border.color: Theme.accent
+    }
+
     // Playhead
     Rectangle {
         visible: seek.interactive
@@ -145,4 +157,5 @@ Item {
     Accessible.role: Accessible.Slider
     Accessible.name: qsTr("Seek")
     Accessible.description: Theme.fmtTime(player.position) + " / " + Theme.fmtTime(player.duration)
+                            + (player.loopB >= 0 ? " · " + qsTr("looping %1–%2").arg(Theme.fmtTime(player.loopA)).arg(Theme.fmtTime(player.loopB)) : "")
 }

@@ -885,3 +885,88 @@ def test_pauses_when_the_device_playing_goes_away(make_player, clips):
     p._on_audio_outputs_changed()
     assert is_playing(p)
     p.setPauseOnUnplug(True)
+
+
+def test_long_files_pick_up_where_they_were_left(make_player, clips, tmp_path, monkeypatch):
+    import hallucinate.player as pm
+    monkeypatch.setattr(pm, "LONG_FILE_S", 4)
+    monkeypatch.setattr(pm, "LONG_PLACE_FROM_MS", 1000)
+    monkeypatch.setattr(pm, "LONG_PLACE_TAIL_MS", 1000)
+    book = track(encode(tmp_path / "book.flac", "flac", seconds=6, title="Book"), 50, 6)
+    p = make_player()
+    resumed = []
+    p.resumedAt.connect(resumed.append)
+    p.playList([dict(book), clips[0]], 0)
+    assert wait_for(lambda: is_playing(p) and p.position > 100), p.error
+    p.seek(3000)
+    assert wait_for(lambda: p.position >= 2900)
+    p.pause()
+    assert 2900 <= json.loads((tmp_path / "places.json").read_text())[book["path"]] < 4000
+    p.playList([dict(clips[0])], 0)  # something else, then the book again
+    assert wait_for(lambda: is_playing(p))
+    p.playList([dict(book)], 0)
+    assert wait_for(lambda: resumed and is_playing(p) and p.position >= 2900), (resumed, p.position)
+    assert not resumed[0] < 2900
+
+    p.seek(200)  # started over: forgotten
+    assert wait_for(lambda: 0 < p.position < 1000)
+    p.pause()
+    assert book["path"] not in json.loads((tmp_path / "places.json").read_text())
+    p.playList([dict(clips[0])], 0)  # short songs are never kept
+    assert wait_for(lambda: is_playing(p) and p.position > 300)
+    p.pause()
+    assert clips[0]["path"] not in json.loads((tmp_path / "places.json").read_text())
+
+
+def test_picking_up_long_files_can_be_switched_off(make_player, tmp_path, monkeypatch):
+    import hallucinate.player as pm
+    monkeypatch.setattr(pm, "LONG_FILE_S", 4)
+    monkeypatch.setattr(pm, "LONG_PLACE_FROM_MS", 1000)
+    monkeypatch.setattr(pm, "LONG_PLACE_TAIL_MS", 1000)
+    (tmp_path / "places.json").write_text('{"x": 5000}')
+    book = track(encode(tmp_path / "book.flac", "flac", seconds=6, title="Book"), 50, 6)
+    p = make_player()
+    assert p.resumeLongFiles
+    p.setResumeLongFiles(False)
+    assert json.loads((tmp_path / "places.json").read_text()) == {}  # forgotten too
+    p.playList([dict(book)], 0)
+    assert wait_for(lambda: is_playing(p) and p.position > 100)
+    p.seek(3000)
+    assert wait_for(lambda: p.position >= 2900)
+    p.pause()
+    assert json.loads((tmp_path / "places.json").read_text()) == {}
+    p.setResumeLongFiles(True)
+
+
+def test_an_a_b_loop_plays_a_part_over_and_over(make_player, clips, tmp_path):
+    song = track(encode(tmp_path / "riff.flac", "flac", seconds=6, title="Riff"), 60, 6)
+    p = make_player(session=False)
+    p.markLoop()  # nothing playing: nothing to mark
+    assert p.loopA == -1 and not p.canLoop
+    p.playList([dict(song), clips[0]], 0)
+    assert wait_for(lambda: is_playing(p) and p.canLoop), p.error
+    p.seek(1000)
+    assert wait_for(lambda: p.position >= 1000)
+    p.markLoop()
+    a = p.loopA
+    assert 900 <= a < 1600 and p.loopB == -1
+    p.seek(2500)
+    assert wait_for(lambda: p.position >= 2500)
+    p.markLoop()
+    assert p.loopB >= 2500
+    assert wait_for(lambda: p.position < 2000, 4)  # back to A once B is reached
+    assert wait_for(lambda: p.position >= 2000, 4)
+    assert wait_for(lambda: p.position < 2000, 4)  # and again
+    assert p.currentIndex == 0
+    p.setLoop(4000, 10**9)  # B is kept short of the end, so it never runs into the next song
+    assert p.loopB <= p.duration - 1000
+    assert wait_for(lambda: p.position >= 4600, 4)
+    assert wait_for(lambda: p.position < 4400, 4) and p.currentIndex == 0
+    p.markLoop()  # once more: off
+    assert p.loopA == -1 and p.loopB == -1
+    p.setLoop(3000, 3100)  # too short to be a loop
+    assert p.loopA == -1
+    p.setLoop(500, 2000)
+    p.next()  # a loop is in one song
+    assert wait_for(lambda: p.currentIndex == 1)
+    assert p.loopA == -1 and p.loopB == -1

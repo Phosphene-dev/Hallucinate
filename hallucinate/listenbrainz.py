@@ -1,6 +1,7 @@
 """ListenBrainz scrobbling (token in the system keyring, offline queue) and listen-history import."""
 import json
 import logging
+import re
 import threading
 import time
 from pathlib import Path
@@ -74,9 +75,12 @@ def server_label(base):
     return "ListenBrainz" if not base or base == DEFAULT_URL else (urlsplit(base).hostname or base)
 
 
+_MBID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
 def lb_request(base, path, token=None, payload=None, params=None):
     url = base.rstrip("/") + path + (("?" + urlencode(params)) if params else "")
-    headers = {"User-Agent": "Hallucinate/0.3"}
+    headers = {"User-Agent": "Hallucinate/" + __version__}
     data = None
     if token:
         headers["Authorization"] = f"Token {token}"
@@ -157,11 +161,17 @@ def fetch_listenbrainz_history(base, user, token=None, progress=None, limit=1000
     return items
 
 
+def _mbid(value):
+    """`value` if it's a MusicBrainz id (a UUID), else "": what a server says goes into links and playlists only so."""
+    value = str(value or "").strip().lower()
+    return value if _MBID.fullmatch(value) else ""
+
+
 def lookup_recording(base, artist, title, token=None):
     """The MusicBrainz recording ListenBrainz matches to this artist and title ("" when it knows none): loves
     (feedback) are given to a recording, not to a name."""
     data = lb_request(base, "/1/metadata/lookup/", token, params={"artist_name": artist, "recording_name": title})
-    return str((data or {}).get("recording_mbid") or "") if isinstance(data, dict) else ""
+    return _mbid(data.get("recording_mbid")) if isinstance(data, dict) else ""
 
 
 def create_playlist(base, token, title, tracks, lookup=None, stop=None, pause=time.sleep):
@@ -202,7 +212,7 @@ def create_playlist(base, token, title, tracks, lookup=None, stop=None, pause=ti
         return {"mbid": "", "sent": 0, "skipped": skipped}
     data = lb_request(base, "/1/playlist/create", token, {"playlist": {
         "title": title, "track": items, "extension": {JSPF_PLAYLIST: {"public": False}}}})
-    mbid = str((data or {}).get("playlist_mbid") or "") if isinstance(data, dict) else ""
+    mbid = _mbid(data.get("playlist_mbid")) if isinstance(data, dict) else ""
     if not mbid:
         raise RuntimeError(translate("ListenBrainz", "ListenBrainz didn't say what it made"))
     return {"mbid": mbid, "sent": len(items), "skipped": skipped}

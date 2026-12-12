@@ -81,6 +81,16 @@ Menu {
             }
         }
     }
+    MenuItem {
+        objectName: "loopItem"
+        // A, then B, then off; Shortcut B (main.qml)
+        enabled: player.canLoop || player.loopA >= 0
+        icon.name: "repeat"
+        text: player.loopB >= 0 ? qsTr("Stop looping %1–%2").arg(Theme.fmtTime(player.loopA)).arg(Theme.fmtTime(player.loopB))
+            : player.loopA >= 0 ? qsTr("Loop: mark the end here (B)")
+            : qsTr("Loop a part: mark the start here (A)")
+        onTriggered: Nav.markLoop()
+    }
     Menu {
         icon.name: "history"
         title: player.sleepRemaining >= 0 ? qsTr("Sleep timer (%1 min)").arg(Theme.num(Math.ceil(player.sleepRemaining / 60)))

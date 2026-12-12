@@ -74,6 +74,17 @@
 - [ ] Handoff with a typed address (on a network that blocks broadcasts), a wrong code (says so), Forget in
       Settings → Remote & web (needs pairing again), and with the firewall on (firewalld: the remote's port).
 
+## Release testing for 2.11.0
+
+- [ ] A file over 20 minutes: play it a few minutes in, play something else, come back: it picks up there and
+      says so; Start over goes to the beginning. Quit and reopen: still picked up. Settings → Playback switch off.
+- [ ] B at one place, B a little later: the seek bar shades the loop and it repeats; B again stops it. A loop
+      to the end of a song never runs on into the next one. The playback menu does the same.
+- [ ] Folders → right-click a folder inside a music folder → Leave this folder out: its songs go, and Settings →
+      Library lists it; Let back in brings them back with their likes. A .nomedia file in a folder does the same.
+- [ ] The alarm a minute from now with the computer suspended until well after: on waking, a notice says it was
+      missed.
+
 ## Release testing for 2.10.0
 
 - [ ] A big library (tens of thousands of songs): the window opens at once and stays responsive while the

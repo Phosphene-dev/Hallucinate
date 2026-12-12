@@ -3,6 +3,26 @@
 All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.11.0] - 2026-12-12
+
+### Added
+- Long files (20 minutes or more: audiobooks, DJ mixes, long pieces) pick up where they were left, with a Start
+  over button on the notice; near the end, or back near the start, they start over next time. The 200 most recent
+  places are kept. Settings → Playback can switch it off (which forgets them too).
+- A-B loop: B (or the playback menu, or the command palette) marks where a loop starts, again where it ends, and
+  once more stops it. The seek bar shades the loop. It ends a second before the song does, so it never runs into
+  the next song; another song clears it, and it's off while casting (the device keeps its own time).
+- Folders can be left out of the library: from a folder's menu in Folders, or Settings → Library ("Leave out a
+  folder…"), or by putting a file named .nomedia in it. Their songs go at the next scan (started at once), and
+  their likes, plays and playlist places are kept for if they're let back in.
+
+### Changed
+- The wake-up alarm says so when it couldn't go off because the computer was asleep, once it wakes.
+
+### Security
+- Only MusicBrainz ids (UUIDs) that ListenBrainz sends back are used in playlists sent there and in the link
+  to them; the User-Agent sent to ListenBrainz gives the real version.
+
 ## [2.10.0] - 2026-12-11
 
 ### Changed

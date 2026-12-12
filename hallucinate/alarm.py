@@ -73,6 +73,7 @@ def due(now, hhmm, days, last_rang):
 class Alarm(QObject):
     changed = Signal()
     rang = Signal(str)  # it went off: what it plays
+    missed = Signal(str)  # it couldn't go off at this time (ISO): the computer was asleep or off then
     failed = Signal()  # it went off, but nothing started playing
 
     def __init__(self, player, userlib, parent=None, clock=None):
@@ -209,6 +210,10 @@ class Alarm(QObject):
         shown = self._next_shown
         if self.next != shown:  # (its time went by unrung: say the one after)
             self.changed.emit()
+            if self._went_by(shown):
+                self._last_rang = shown  # (said once)
+                self._settings.setValue("alarm/lastRang", self._last_rang)
+                self.missed.emit(shown)
         ring = due(self._clock(), self._time, self._days, self._last_rang)
         if ring is None:
             return
@@ -219,6 +224,14 @@ class Alarm(QObject):
             logger.info("The alarm went off with music already playing: left as it is")
             return
         self.ring()
+
+    def _went_by(self, when):
+        """Whether the ring at `when` (ISO, as `next` gave it) is too long ago to ring now, and never rang."""
+        try:
+            at = datetime.datetime.fromisoformat(when)
+        except (TypeError, ValueError):
+            return False
+        return (self._clock() - at).total_seconds() >= LATE_S and when != self._last_rang
 
     @Slot()
     def ring(self):

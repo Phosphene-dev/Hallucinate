@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS tracks(
 );
 CREATE INDEX IF NOT EXISTS idx_tracks_album ON tracks(album_key);
 CREATE TABLE IF NOT EXISTS folders(path TEXT PRIMARY KEY);
+-- folders inside the music folders that are left out of the library (and everything below them)
+CREATE TABLE IF NOT EXISTS excluded_folders(path TEXT PRIMARY KEY);
 -- files removed from the library on purpose: rescans leave them out until they're restored
 CREATE TABLE IF NOT EXISTS hidden(path TEXT PRIMARY KEY, hidden_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS likes(path TEXT PRIMARY KEY, liked_at REAL NOT NULL);
@@ -819,6 +821,17 @@ class Database:
 
     def forget_folder(self, path: str):
         self.conn.execute("DELETE FROM folders WHERE path=?", (path,))
+        self.conn.commit()
+
+    def excluded_folders(self) -> list:
+        return [r["path"] for r in self.conn.execute("SELECT path FROM excluded_folders ORDER BY path")]
+
+    def exclude_folder(self, path: str):
+        self.conn.execute("INSERT OR IGNORE INTO excluded_folders(path) VALUES(?)", (path,))
+        self.conn.commit()
+
+    def include_folder(self, path: str):
+        self.conn.execute("DELETE FROM excluded_folders WHERE path=?", (path,))
         self.conn.commit()
 
     def purge_folder(self, path: str):

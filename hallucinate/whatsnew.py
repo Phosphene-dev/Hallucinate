@@ -5,6 +5,11 @@ it's left out while that feature (shell.FEATURES) is switched off."""
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
+    "2.11.0": [
+        QT_TRANSLATE_NOOP("WhatsNew", "Long files, like audiobooks and mixes, pick up where you left off."),
+        QT_TRANSLATE_NOOP("WhatsNew", "Loop a part of a song: press B at its start and again at its end (or use the playback menu)."),
+        QT_TRANSLATE_NOOP("WhatsNew", "Leave a folder out of the library: choose it in Settings → Library, or put a file named .nomedia in it."),
+    ],
     "2.10.0": [
         QT_TRANSLATE_NOOP("WhatsNew", "Big libraries load faster, and the seek bar works from the keyboard: Tab to it, then the arrow keys, Page Up/Down, Home and End."),
         QT_TRANSLATE_NOOP("WhatsNew", "Screen readers hear a name for every control, checked on every page."),

@@ -1578,7 +1578,7 @@ Item {
             id: sec_playback
             objectName: "settings_playback"
             title: qsTr("Playback")
-            keywords: qsTr("unplug unplugged headphones bluetooth disconnect sample rate resample resampling bit perfect signal path pipewire allowed rates 44.1 48 output device audio replaygain loudness preamp measure crossfade gapless album fade pause resume start startup open volume step wheel maximum limit loud speed sleep timer alarm wake up morning clock silence")
+            keywords: qsTr("unplug unplugged headphones bluetooth disconnect sample rate resample resampling bit perfect signal path pipewire allowed rates 44.1 48 output device audio replaygain loudness preamp measure crossfade gapless album fade pause resume start startup open volume step wheel maximum limit loud speed sleep timer alarm wake up morning clock silence audiobook audiobooks mix long files pick up where left off loop repeat section a-b")
             query: page.query
             StyledCheck {
                 objectName: "pauseOnUnplug"
@@ -1731,6 +1731,12 @@ Item {
                 onToggled: player.setCrossfadeAlbums(checked)
             }
             StyledCheck {
+                objectName: "resumeLongFiles"
+                text: qsTr("Pick up long files (20 minutes or more, like audiobooks and mixes) where you left off")
+                checked: player.resumeLongFiles
+                onToggled: player.setResumeLongFiles(checked)
+            }
+            StyledCheck {
                 objectName: "crossfadeSkipSilence"
                 visible: player.crossfade > 0
                 text: qsTr("End the crossfade where a song's sound ends, not after the silence some songs end with")
@@ -1851,7 +1857,7 @@ Item {
                         function when(d) { return Qt.locale().dayName(d.getDay(), Locale.LongFormat) + " " + Qt.locale().toString(d, Qt.locale().timeFormat(Locale.ShortFormat)) }
                         text: (alarm.next ? qsTr("Next: %1.").arg(when(new Date(alarm.next)))
                                           : qsTr("Choose at least one day."))
-                              + " " + qsTr("Hallucinate has to be open and the computer awake for it to go off; if it was asleep at the time, the alarm stays quiet.")
+                              + " " + qsTr("Hallucinate has to be open and the computer awake for it to go off; if it was asleep at the time, it says so when it wakes.")
                         color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12); textFormat: Text.PlainText
                     }
                 }
@@ -1942,7 +1948,7 @@ Item {
             id: sec_library
             objectName: "settings_library"
             title: qsTr("Library")
-            keywords: qsTr("genres genre music folders scan rescan start startup watch watching health tags files ratings stars cover art cover.jpg embed import strawberry clementine rhythmbox musicbee itunes foobar playlists hidden removed restore albums backup export your data move computer duplicates already sort order sidebar select selection selecting drag multiple")
+            keywords: qsTr("genres genre music folders scan rescan exclude leave out skip ignore nomedia start startup watch watching health tags files ratings stars cover art cover.jpg embed import strawberry clementine rhythmbox musicbee itunes foobar playlists hidden removed restore albums backup export your data move computer duplicates already sort order sidebar select selection selecting drag multiple")
             query: page.query
             Text {
                 textFormat: Text.PlainText
@@ -2013,6 +2019,49 @@ Item {
                 PillButton { objectName: "openHealth"; visible: shell.features.health !== false; text: qsTr("Library health"); onClicked: Nav.openHealth() }
             }
             FolderPicker { id: picker }
+            // Folders inside the music folders that are left out (samples, voice memos, a "to sort" folder)
+            Text {
+                objectName: "excludedHeading"
+                textFormat: Text.PlainText
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: library.excludedFolders.length > 0 ? qsTr("Left out of the library:")
+                    : shell.features.folders !== false ? qsTr("To leave a folder out of the library, right-click it in Folders, choose it below, or put a file named .nomedia in it.")
+                    : qsTr("To leave a folder out of the library, choose it below or put a file named .nomedia in it.")
+                color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(13)
+            }
+            Repeater {
+                model: library.excludedFolders
+                Rectangle {
+                    required property var modelData
+                    objectName: "excludedFolder"
+                    width: parent.width; height: 44; radius: Theme.radius
+                    color: Theme.surface
+                    Text {
+                        textFormat: Text.PlainText
+                        anchors { left: parent.left; leftMargin: 16; right: back.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        text: modelData
+                        color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14); elide: Text.ElideMiddle
+                    }
+                    PillButton {
+                        id: back
+                        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        text: qsTr("Let back in")
+                        onClicked: library.includeFolder(modelData)
+                    }
+                }
+            }
+            PillButton {
+                objectName: "excludeFolderButton"
+                visible: library.hasFolders
+                text: qsTr("Leave out a folder…")
+                onClicked: excludePicker.open()
+            }
+            FolderDialog {
+                id: excludePicker
+                title: qsTr("Choose a folder to leave out")
+                onAccepted: if (!library.excludeFolder(selectedFolder.toString())) Nav.notify(qsTr("Choose a folder inside one of your music folders."))
+            }
             ScanBar { width: parent.width }
             Text {
                 textFormat: Text.PlainText

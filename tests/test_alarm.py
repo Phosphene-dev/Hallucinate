@@ -135,8 +135,9 @@ def test_a_missed_alarm_moves_next_on_and_odd_settings_are_survived(qapp, clean_
     QSettings("hallucinate", "hallucinate").setValue("alarm/playlist", "not a number")
     player = FakePlayer()
     a = Alarm(player, FakeUserLib(player), clock=lambda: now[0])
-    changed = []
+    changed, missed = [], []
     a.changed.connect(lambda: changed.append(True))
+    a.missed.connect(missed.append)
     try:
         assert a.playlist == -1
         a.setOn(True)
@@ -145,5 +146,11 @@ def test_a_missed_alarm_moves_next_on_and_odd_settings_are_survived(qapp, clean_
         now[0] = MON.replace(hour=9)  # slept through it
         a.check()
         assert changed and a.next == "2026-12-08T07:00"
+        assert missed == ["2026-12-07T07:00"]  # and it says so, once
+        a.check()
+        assert missed == ["2026-12-07T07:00"]
+        now[0] = MON.replace(day=8, hour=7, minute=2)  # the next one, a little late (just woken up): it rings
+        a.check()
+        assert missed == ["2026-12-07T07:00"] and player.playing
     finally:
         a.shutdown()

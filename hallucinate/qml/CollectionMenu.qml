@@ -128,6 +128,14 @@ Menu {
         onTriggered: library.showInFolder(collectionMenu.path)
     }
     MenuItem {
+        objectName: "collectionExclude"
+        // a folder inside a music folder (a music folder itself is removed in Settings)
+        visible: collectionMenu.kind === "folder" && library.folders.indexOf(collectionMenu.path) < 0
+        height: visible ? implicitHeight : 0
+        text: qsTr("Leave this folder out of the library"); icon.name: "remove"
+        onTriggered: if (library.excludeFolder(collectionMenu.path)) Nav.notify(qsTr("“%1” is left out of the library. Settings can let it back in.").arg(Theme.plain(collectionMenu.name)))
+    }
+    MenuItem {
         objectName: "collectionKeep"
         visible: collectionMenu.copies.servers > 0 && collectionMenu.copies.kept + collectionMenu.copies.waiting < collectionMenu.copies.servers
         height: visible ? implicitHeight : 0

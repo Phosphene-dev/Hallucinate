@@ -234,3 +234,29 @@ def test_a_cover_cut_short_makes_way_for_the_folders(db, scan, tmp_path):
     scan(tmp_path / "N")
     fine = next(a for a in db.albums() if a["album"] == "Fine")
     assert fine["art"] and fine["art"] != str(other / "cover.jpg")
+
+
+def test_folders_left_out_of_the_library(db, scan, music):
+    scan(music)
+    album = music / "Aurora Vale" / "Northern Lights"
+    song = str(album / "01.mp3")
+    db.set_liked(song, True)
+    db.commit()
+    db.exclude_folder(str(album))
+    stats = scan(music)
+    assert stats["removed"] == 2 and not db.search("midnight")["tracks"]
+    assert str(album) not in stats["dirs"]  # not watched either
+    assert scan(music)["added"] == 0  # and it stays out
+
+    db.include_folder(str(album))
+    assert scan(music)["added"] == 2
+    assert song in db.liked_paths()  # its likes were kept while it was out
+
+
+def test_a_nomedia_file_leaves_its_folder_out(db, scan, music):
+    scan(music)
+    (music / "Aurora Vale" / ".NoMedia").write_bytes(b"")
+    assert scan(music)["removed"] == 2
+    assert db.counts()["tracks"] == 2
+    (music / "Aurora Vale" / ".NoMedia").unlink()
+    assert scan(music)["added"] == 2

@@ -83,3 +83,31 @@ def test_songs_show_up_while_a_first_scan_is_still_running(qapp, tmp_path, monke
     finally:
         assert wait_for(lambda: not library.scanning, timeout=20)
         library.shutdown()
+
+
+def test_leaving_a_folder_out_of_the_library(qapp, tmp_path):
+    from hallucinate.library import Library
+
+    root = tmp_path / "music"
+    keep, out = root / "Albums", root / "Voice memos"
+    keep.mkdir(parents=True)
+    out.mkdir()
+    make_mp3(keep / "a.mp3", "Kept Song", "Artist", "Album")
+    make_mp3(out / "memo.mp3", "Memo", "Me", "Memos")
+    (tmp_path / "art").mkdir()
+    library = Library(tmp_path / "library.db", tmp_path / "art")
+    try:
+        library.addFolder(str(root))
+        assert wait_for(lambda: not library.scanning and library.trackCount == 2, timeout=10)
+        assert not library.excludeFolder(str(root))  # a music folder itself is removed, not left out
+        assert not library.excludeFolder(str(tmp_path))  # nor anything outside the music folders
+        assert library.excludeFolder("file://" + str(out))
+        assert library.excludedFolders == [str(out)]
+        assert wait_for(lambda: not library.scanning and library.trackCount == 1, timeout=10)
+        assert str(out) not in library._watcher.directories()
+        library.includeFolder(str(out))
+        assert library.excludedFolders == []
+        assert wait_for(lambda: not library.scanning and library.trackCount == 2, timeout=10)
+    finally:
+        assert wait_for(lambda: not library.scanning, timeout=10)
+        library.shutdown()
