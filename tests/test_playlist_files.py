@@ -68,3 +68,48 @@ def test_import_and_export_through_the_library(qapp, tmp_path, db, scan, music):
         assert wait_for(lambda: len(results) == 2) and results[1]["error"]
     finally:
         ul.shutdown()
+
+
+def test_xspf_round_trip_relative_and_absolute(tmp_path):
+    from hallucinate.core import playlist_files as pf
+
+    music = tmp_path / "Music"
+    (music / "A & B").mkdir(parents=True)
+    song = music / "A & B" / "01 Ünïcode #1.flac"
+    song.write_bytes(b"")
+    elsewhere = tmp_path / "other" / "x.mp3"
+    dest = music / "list.xspf"
+    text = pf.write_xspf([
+        {"path": str(song), "artist": "A & B", "title": "Ünïcode <1>\x01", "album": "LP", "duration": 201.4},
+        {"path": str(elsewhere), "artist": "", "title": "", "duration": 0},
+        {"path": "https://radio.example/stream", "title": "a stream"},
+    ], str(dest), "Mine")
+    assert "radio.example" not in text and "\x01" not in text
+    assert "<location>A%20%26%20B/01%20%C3%9Cn%C3%AFcode%20%231.flac</location>" in text  # relative, escaped
+    assert "<location>file://" in text  # outside the playlist's folder: a file URI
+    dest.write_text(text, encoding="utf-8")
+    entries = pf.read(str(dest))
+    assert entries[0] == {"path": str(song), "artist": "A & B", "title": "Ünïcode <1>", "duration": 201.4}
+    assert entries[1]["path"] == str(elsewhere) and len(entries) == 2
+
+
+def test_xspf_from_other_players_and_bad_files(tmp_path):
+    import pytest
+
+    from hallucinate.core import playlist_files as pf
+
+    other = tmp_path / "vlc.xspf"
+    other.write_text('<?xml version="1.0"?><playlist xmlns="http://xspf.org/ns/0/" version="1"><trackList>'
+                     '<track><location>file:///music/a%20b.ogg</location><title>T</title><creator>C</creator>'
+                     '<duration>3000</duration></track><track><location>http://x/y.mp3</location></track>'
+                     '<track><title>no location</title></track></trackList></playlist>', encoding="utf-8")
+    assert pf.read(str(other)) == [{"path": os.path.normpath("/music/a b.ogg"), "artist": "C", "title": "T",
+                                    "duration": 3.0}]
+    bomb = tmp_path / "bomb.xspf"
+    bomb.write_text('<?xml version="1.0"?><!DOCTYPE p [<!ENTITY a "aaaa">]><playlist>&a;</playlist>')
+    with pytest.raises(ValueError):
+        pf.read(str(bomb))
+    broken = tmp_path / "broken.xspf"
+    broken.write_text("<playlist><trackList>")
+    with pytest.raises(ValueError):
+        pf.read(str(broken))

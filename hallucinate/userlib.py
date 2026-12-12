@@ -548,7 +548,7 @@ class UserLibrary(QObject):
 
     @Slot(str)
     def importPlaylist(self, url):
-        """Make a playlist from an M3U/M3U8/PLS file; playlistImported({id, name, added, missing}) reports back."""
+        """Make a playlist from an M3U/M3U8/PLS/XSPF file; playlistImported({id, name, added, missing}) reports back."""
         path = QUrl(url).toLocalFile() if url.startswith("file:") else url
         name = os.path.splitext(os.path.basename(path))[0] or translate("UserLib", "Imported playlist")
 
@@ -635,7 +635,7 @@ class UserLibrary(QObject):
 
     @Slot(str, str, result=str)
     def exportPlaylist(self, kind, url):
-        """Write songs as an M3U8 file: kind is "playlist" (the open one), "smart", "liked" or "queue".
+        """Write songs as an M3U8 file (or XSPF, when the name ends so): kind is "playlist" (the open one), "smart", "liked" or "queue".
         Returns an error message, or "" on success."""
         path = QUrl(url).toLocalFile() if url.startswith("file:") else url
         if not path:
@@ -643,11 +643,14 @@ class UserLibrary(QObject):
         if not os.path.splitext(path)[1]:
             path += ".m3u8"
         tracks = self.export_tracks(kind)
+        xspf = path.lower().endswith(".xspf")
         if not tracks:
             return translate("UserLib", "There are no songs to export")
         from .core.atomic import write_atomic
 
-        text = playlist_files.write_m3u(tracks, path).encode("utf-8")  # built first: a failure leaves no empty file
+        title = os.path.splitext(os.path.basename(path))[0]
+        text = (playlist_files.write_xspf(tracks, path, title) if xspf  # built first: a failure leaves no empty file
+                else playlist_files.write_m3u(tracks, path)).encode("utf-8")
         try:
             write_atomic(path, lambda fh: fh.write(text))
         except OSError as exc:

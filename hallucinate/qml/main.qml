@@ -563,7 +563,7 @@ ApplicationWindow {
     FileDialog {
         id: importDialog
         title: qsTr("Import a playlist")
-        nameFilters: [qsTr("Playlists (*.m3u *.m3u8 *.pls)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Playlists (*.m3u *.m3u8 *.pls *.xspf)"), qsTr("All files (*)")]
         onAccepted: userLib.importPlaylist(selectedFile.toString())
     }
     FileDialog {
@@ -571,8 +571,8 @@ ApplicationWindow {
         property string kind: "playlist"
         title: qsTr("Export as a playlist file")
         fileMode: FileDialog.SaveFile
-        defaultSuffix: "m3u8"
-        nameFilters: [qsTr("M3U8 playlist (*.m3u8)"), qsTr("M3U playlist (*.m3u)")]
+        defaultSuffix: ["m3u8", "m3u", "xspf"][Math.max(0, selectedNameFilter.index)] || "m3u8"  // (the format picked)
+        nameFilters: [qsTr("M3U8 playlist (*.m3u8)"), qsTr("M3U playlist (*.m3u)"), qsTr("XSPF playlist (*.xspf)")]
         onAccepted: {
             var err = userLib.exportPlaylist(kind, selectedFile.toString())
             toast.show(err.length ? err : qsTr("Playlist saved"))
