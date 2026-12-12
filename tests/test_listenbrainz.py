@@ -1,4 +1,5 @@
 import json
+import uuid
 
 import pytest
 from conftest import wait_for
@@ -29,6 +30,11 @@ class FakePlayer(QObject):
         self.playing = False
         self.position = 0
         self.duration = 0
+
+
+def uid(name):
+    """A MusicBrainz-style id (a UUID) made from a name."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, name))
 
 
 def test_track_metadata_and_listen_parsers():
@@ -389,7 +395,7 @@ def test_likes_love_songs_on_listenbrainz_in_order(tmp_path, monkeypatch, qapp):
     def request(base, path, token=None, payload=None, params=None):
         if path == "/1/metadata/lookup/":
             title = params["recording_name"]
-            return {} if title == "Unknown" else {"recording_mbid": f"mbid-{title}", "recording_name": title}
+            return {} if title == "Unknown" else {"recording_mbid": uid(title), "recording_name": title}
         sent.append((path, token, payload))
         return {"status": "ok"}
 
@@ -400,8 +406,8 @@ def test_likes_love_songs_on_listenbrainz_in_order(tmp_path, monkeypatch, qapp):
         lib.likeChanged.emit([("A", "One"), ("A", "Unknown"), ("", "no artist")], True)
         lib.likeChanged.emit([("A", "One")], False)
         assert wait_for(lambda: len(sent) == 2 and not scrobbler._love_sending)
-        assert sent == [("/1/feedback/recording-feedback", "token", {"recording_mbid": "mbid-One", "score": 1}),
-                        ("/1/feedback/recording-feedback", "token", {"recording_mbid": "mbid-One", "score": 0})]
+        assert sent == [("/1/feedback/recording-feedback", "token", {"recording_mbid": uid("One"), "score": 1}),
+                        ("/1/feedback/recording-feedback", "token", {"recording_mbid": uid("One"), "score": 0})]
         scrobbler.setSyncLoves(False)
         lib.likeChanged.emit([("A", "Two")], True)
         assert not scrobbler._love_sending and len(sent) == 2
@@ -420,7 +426,7 @@ def test_a_turned_down_love_stops_the_rest(tmp_path, monkeypatch, qapp):
     def request(base, path, token=None, payload=None, params=None):
         asked.append(path)
         if path == "/1/metadata/lookup/":
-            return {"recording_mbid": "m"}
+            return {"recording_mbid": uid("m")}
         raise listenbrainz.Rejected(401, "no")
 
     scrobbler = _loves_scrobbler(tmp_path, monkeypatch, request)
@@ -489,13 +495,13 @@ def test_a_playlist_goes_up_as_recordings_in_order():
 
     def lookup(artist, title):
         looked.append((artist, title))
-        return "" if title == "Unknown" else f"mbid-{title}"
+        return "" if title == "Unknown" else uid(title)
 
     made = []
 
     def request(base, path, token=None, payload=None, params=None):
         made.append((path, token, payload))
-        return {"playlist_mbid": "new-id"}
+        return {"playlist_mbid": uid("new")}
 
     tracks = [{"artist": "A", "title": "One", "album": "First", "path": "/1"}, {"artist": "A", "title": "Unknown", "path": "/2"},
               {"artist": "", "title": "no artist", "path": "/3"}, {"artist": "a", "title": "ONE", "path": "/4"}]
@@ -505,13 +511,13 @@ def test_a_playlist_goes_up_as_recordings_in_order():
         result = listenbrainz.create_playlist("https://api.listenbrainz.org", "token", "Mine", tracks, lookup=lookup)
     finally:
         listenbrainz.lb_request = old
-    assert result == {"mbid": "new-id", "sent": 2, "skipped": 2}
+    assert result == {"mbid": uid("new"), "sent": 2, "skipped": 2}
     assert looked == [("A", "One"), ("A", "Unknown")]  # each song once, whatever its case
     path, token, payload = made[0]
     assert path == "/1/playlist/create" and token == "token"
     playlist = payload["playlist"]
     assert playlist["title"] == "Mine" and playlist["extension"][listenbrainz.JSPF_PLAYLIST] == {"public": False}
-    assert [t["identifier"] for t in playlist["track"]] == [["https://musicbrainz.org/recording/mbid-One"]] * 2
+    assert [t["identifier"] for t in playlist["track"]] == [["https://musicbrainz.org/recording/" + uid("One")]] * 2
     assert playlist["track"][0]["album"] == "First" and "album" not in playlist["track"][1]
 
 
@@ -534,6 +540,14 @@ def test_a_playlist_with_no_known_songs_makes_nothing_and_a_busy_lookup_is_tried
                                      pause=lambda s: None)
 
 
+def test_only_musicbrainz_ids_are_taken_from_the_server(monkeypatch):
+    monkeypatch.setattr(listenbrainz, "lb_request", lambda *a, **k: {"recording_mbid": "../../evil?x=1"})
+    assert listenbrainz.lookup_recording("b", "A", "T") == ""
+    monkeypatch.setattr(listenbrainz, "lb_request", lambda *a, **k: {"playlist_mbid": "javascript:alert(1)"})
+    with pytest.raises(RuntimeError):  # nothing to link to
+        listenbrainz.create_playlist("b", "t", "x", [{"artist": "A", "title": "S", "path": "/1"}], lookup=lambda a, t: uid(t))
+
+
 class PlaylistUserLib(FakeUserLib):
     def __init__(self, tracks):
         super().__init__()
@@ -546,9 +560,9 @@ class PlaylistUserLib(FakeUserLib):
 def test_sending_a_playlist_says_where_it_went(tmp_path, monkeypatch, qapp):
     def request(base, path, token=None, payload=None, params=None):
         if path == "/1/metadata/lookup/":
-            return {"recording_mbid": "m-" + params["recording_name"]} if params["recording_name"] != "Gone" else {}
+            return {"recording_mbid": uid(params["recording_name"])} if params["recording_name"] != "Gone" else {}
         assert path == "/1/playlist/create"
-        return {"playlist_mbid": "abc"}
+        return {"playlist_mbid": uid("abc").upper()}
 
     lib = PlaylistUserLib([{"artist": "A", "title": "One", "path": "/1"}, {"artist": "A", "title": "Gone", "path": "/2"}])
     scrobbler = _loves_scrobbler(tmp_path, monkeypatch, request, lib)
@@ -558,7 +572,7 @@ def test_sending_a_playlist_says_where_it_went(tmp_path, monkeypatch, qapp):
         scrobbler.sendPlaylist("playlist", "Road trip")
         assert scrobbler.playlistSending
         assert wait_for(lambda: said)
-        assert said == [("https://listenbrainz.org/playlist/abc/", 1, 1, "")] and not scrobbler.playlistSending
+        assert said == [("https://listenbrainz.org/playlist/" + uid("abc") + "/", 1, 1, "")] and not scrobbler.playlistSending
         scrobbler.sendPlaylist("liked", "Liked Songs")  # (nothing in it here)
         assert said[-1][3] and not scrobbler.playlistSending
         scrobbler._server = "https://maloja.example/apis/listenbrainz"  # a server of your own: not sent
