@@ -540,6 +540,11 @@ class Library(QObject):
     def unreadableFiles(self):
         return self._scan_errors
 
+    @Property("QVariantList", notify=foldersChanged)
+    def excludedFolders(self):
+        """Folders inside the music folders that are left out of the library, with everything below them."""
+        return self._db.excluded_folders()
+
     @Property(bool, notify=foldersChanged)
     def hasFolders(self):
         return bool(self._db.folders())
@@ -1002,6 +1007,30 @@ class Library(QObject):
             self.foldersChanged.emit()
             self._grow = True  # its songs come in during the scan, not only at its end
             self.rescan()
+
+    @Slot(str, result=bool)
+    def excludeFolder(self, path):
+        """Leave a folder (inside a music folder, not one itself) out of the library: its songs go at the next scan,
+        started now, and stay out of later ones. Their likes, plays and playlist places are kept for if it's let
+        back in. False if it isn't inside a music folder."""
+        if path.startswith("file:"):
+            path = QUrl(path).toLocalFile()
+        path = os.path.normpath(os.path.abspath(os.path.expanduser(path.strip())))
+        roots = [os.path.normpath(r) for r in self._db.folders()]
+        if not path or path in roots or not any(path.startswith(r.rstrip(os.sep) + os.sep) for r in roots):
+            return False
+        self._db.exclude_folder(path)
+        self.foldersChanged.emit()
+        self.rescan()
+        return True
+
+    @Slot(str)
+    def includeFolder(self, path):
+        """Let a left-out folder back into the library (scanned now)."""
+        self._db.include_folder(path)
+        self.foldersChanged.emit()
+        self._grow = True
+        self.rescan()
 
     @Slot()
     def stopScan(self):

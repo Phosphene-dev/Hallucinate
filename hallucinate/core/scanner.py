@@ -8,6 +8,7 @@ from . import cue, tags
 from .db import Database
 
 _CUE_SONG = re.compile(r"^(.*\.[A-Za-z0-9]+)#\d+$")
+NOMEDIA = ".nomedia"  # a folder holding a file of this name is left out, with everything below it (as on Android)
 COMMIT_EVERY_S = 0.2  # changes waiting longer than this are saved before the next file is read
 UPGRADE_PAUSE_S = 0.002  # between files read again after an update (see _migrate): the window comes first
 
@@ -24,10 +25,12 @@ class Scanner:
         self._hidden = set()
         self._gone = []  # songs no longer found, removed once every folder is scanned (see _settle_moves)
         self._added = []  # songs new in this scan: a gone one may have just moved here
+        self._excluded = set()  # folders left out of the library (see Database.excluded_folders)
 
     def scan(self, folders) -> dict:
         stats = {"added": 0, "updated": 0, "removed": 0, "unchanged": 0, "errors": 0, "moved": 0, "dirs": []}
         self._hidden = self.db.hidden_paths()  # removed from the library on purpose
+        self._excluded = {os.path.normcase(os.path.normpath(p)) for p in self.db.excluded_folders()}
         self._gone, self._added = [], []
         for folder in folders:
             if self.should_stop():
@@ -78,6 +81,9 @@ class Scanner:
                 dirs[:] = []
                 continue
             visited.add(real)
+            if self._left_out(root, files):
+                dirs[:] = []  # its songs aren't seen, so the ones already in the library go (likes and plays stay)
+                continue
             dirs[:] = sorted(d for d in dirs if not d.startswith("."))
             stats["dirs"].append(root)
             sheets = self._cue_sheets(root, files)
@@ -147,6 +153,12 @@ class Scanner:
         dirs_failed = tuple(d.rstrip(os.sep) + os.sep for d in failed_dirs if d)
         self._gone += [p for p in existing if p not in seen and not self._failed(p, failed, dirs_failed)]
         self.db.commit()
+
+    def _left_out(self, root, files) -> bool:
+        """Whether the folder `root` is left out of the library: picked in Settings, or holding a .nomedia file."""
+        if self._excluded and os.path.normcase(os.path.normpath(root)) in self._excluded:
+            return True
+        return any(f.lower() == NOMEDIA for f in files)
 
     def _count(self, path, existing, stats):
         if path in existing:

@@ -2013,6 +2013,48 @@ Item {
                 PillButton { objectName: "openHealth"; visible: shell.features.health !== false; text: qsTr("Library health"); onClicked: Nav.openHealth() }
             }
             FolderPicker { id: picker }
+            // Folders inside the music folders that are left out (samples, voice memos, a "to sort" folder)
+            Text {
+                objectName: "excludedHeading"
+                textFormat: Text.PlainText
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: library.excludedFolders.length > 0 ? qsTr("Left out of the library:")
+                    : qsTr("To leave a folder out of the library, right-click it in Folders, choose it below, or put a file named .nomedia in it.")
+                color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(13)
+            }
+            Repeater {
+                model: library.excludedFolders
+                Rectangle {
+                    required property var modelData
+                    objectName: "excludedFolder"
+                    width: parent.width; height: 44; radius: Theme.radius
+                    color: Theme.surface
+                    Text {
+                        textFormat: Text.PlainText
+                        anchors { left: parent.left; leftMargin: 16; right: back.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        text: modelData
+                        color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14); elide: Text.ElideMiddle
+                    }
+                    PillButton {
+                        id: back
+                        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        text: qsTr("Let back in")
+                        onClicked: library.includeFolder(modelData)
+                    }
+                }
+            }
+            PillButton {
+                objectName: "excludeFolderButton"
+                visible: library.hasFolders
+                text: qsTr("Leave out a folder…")
+                onClicked: excludePicker.open()
+            }
+            FolderDialog {
+                id: excludePicker
+                title: qsTr("Choose a folder to leave out")
+                onAccepted: if (!library.excludeFolder(selectedFolder.toString())) Nav.notify(qsTr("Choose a folder inside one of your music folders."))
+            }
             ScanBar { width: parent.width }
             Text {
                 textFormat: Text.PlainText
