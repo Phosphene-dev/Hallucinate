@@ -1130,6 +1130,13 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>ReplayGain tags are added to %n song(s) that were measured here and have none. Nothing else in the files changes, and the sound itself isn't touched.</source>
+        <translation>
+            <numerusform>ReplayGain tags are added to %n song that were measured here and have none. Nothing else in the files changes, and the sound itself isn't touched.</numerusform>
+            <numerusform>ReplayGain tags are added to %n songs that were measured here and have none. Nothing else in the files changes, and the sound itself isn't touched.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>%n song(s) kept on this computer (%1): they play without the server, in offline mode too.</source>
         <translation>
             <numerusform>%n song kept on this computer (%1): they play without the server, in offline mode too.</numerusform>
@@ -1427,6 +1434,34 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>%n song(s) copied</source>
+        <translation>
+            <numerusform>%n song copied</numerusform>
+            <numerusform>%n songs copied</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n already there</source>
+        <translation>
+            <numerusform>%n already there</numerusform>
+            <numerusform>%n already there</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n couldn't be copied</source>
+        <translation>
+            <numerusform>%n couldn't be copied</numerusform>
+            <numerusform>%n couldn't be copied</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n left out (on a server, or part of a bigger file)</source>
+        <translation>
+            <numerusform>%n left out (on a server, or part of a bigger file)</numerusform>
+            <numerusform>%n left out (on a server, or part of a bigger file)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Imported “%1”: %n song(s)</source>
         <translation>
             <numerusform>Imported “%1”: %n song</numerusform>
@@ -1501,6 +1536,20 @@
         <translation>
             <numerusform>%1 moved to the trash (%n file couldn't be moved)</numerusform>
             <numerusform>%1 moved to the trash (%n files couldn't be moved)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Loudness saved into %n file(s)</source>
+        <translation>
+            <numerusform>Loudness saved into %n file</numerusform>
+            <numerusform>Loudness saved into %n files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n couldn't be changed (read-only, or a kind of file that can't hold it)</source>
+        <translation>
+            <numerusform>%n couldn't be changed (read-only, or a kind of file that can't hold it)</numerusform>
+            <numerusform>%n couldn't be changed (read-only, or a kind of file that can't hold it)</numerusform>
         </translation>
     </message>
     <message numerus="yes">

@@ -490,9 +490,10 @@ ApplicationWindow {
         function onExportPlaylist(kind, name) {
             exportDialog.kind = kind
             exportDialog.selectedFile = StandardPaths.writableLocation(StandardPaths.MusicLocation) + "/"
-                                        + (name || qsTr("Playlist")).replace(/[\\/:*?"<>|#%]/g, "-") + ".m3u8"
+                                        + (name || qsTr("Playlist")).replace(/[\\/:*?"<>|#%]/g, "-")  // (the format picked adds its ending)
             exportDialog.open()
         }
+        function onCopyToFolder(kind, name) { copyDialog.kind = kind; copyDialog.name = name || qsTr("Playlist"); copyDialog.open() }
         function onNotify(message) { toast.show(message) }
         function onOrganizeFiles(albumKeys) { organizeDlg.show(albumKeys) }
         function onMarkLoop() {
@@ -563,7 +564,7 @@ ApplicationWindow {
     FileDialog {
         id: importDialog
         title: qsTr("Import a playlist")
-        nameFilters: [qsTr("Playlists (*.m3u *.m3u8 *.pls)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Playlists (*.m3u *.m3u8 *.pls *.xspf)"), qsTr("All files (*)")]
         onAccepted: userLib.importPlaylist(selectedFile.toString())
     }
     FileDialog {
@@ -571,11 +572,31 @@ ApplicationWindow {
         property string kind: "playlist"
         title: qsTr("Export as a playlist file")
         fileMode: FileDialog.SaveFile
-        defaultSuffix: "m3u8"
-        nameFilters: [qsTr("M3U8 playlist (*.m3u8)"), qsTr("M3U playlist (*.m3u)")]
+        defaultSuffix: ["m3u8", "m3u", "xspf"][Math.max(0, selectedNameFilter.index)] || "m3u8"  // (the format picked)
+        nameFilters: [qsTr("M3U8 playlist (*.m3u8)"), qsTr("M3U playlist (*.m3u)"), qsTr("XSPF playlist (*.xspf)")]
         onAccepted: {
             var err = userLib.exportPlaylist(kind, selectedFile.toString())
             toast.show(err.length ? err : qsTr("Playlist saved"))
+        }
+    }
+    // Copy songs to a USB drive, SD card or folder (userLib.copyToFolder)
+    FolderDialog {
+        id: copyDialog
+        objectName: "copyDialog"
+        property string kind: "playlist"
+        property string name: ""
+        title: qsTr("Copy “%1” to a drive or folder").arg(name)
+        onAccepted: userLib.copyToFolder(kind, selectedFolder.toString(), name)
+    }
+    Connections {
+        target: userLib
+        function onCopied(r) {
+            if (r.error) { toast.show(r.error); return }
+            var parts = [Theme.counted(qsTr("%n song(s) copied", "", r.copied), r.copied)]
+            if (r.skipped) parts.push(Theme.counted(qsTr("%n already there", "", r.skipped), r.skipped))
+            if (r.failed) parts.push(Theme.counted(qsTr("%n couldn't be copied", "", r.failed), r.failed))
+            if (r.left_out) parts.push(Theme.counted(qsTr("%n left out (on a server, or part of a bigger file)", "", r.left_out), r.left_out))
+            toast.show(parts.join(" · "))
         }
     }
     Connections {
@@ -812,6 +833,14 @@ ApplicationWindow {
             if (metaEditor.fixKind !== "identify") return
             toast.show(text)
             if (metaEditor.fixProposals.length) globalFixReview.open()
+        }
+    }
+    Connections {
+        target: replayGain
+        function onWritten(n, failed) {
+            if (!n && !failed) return
+            toast.show(Theme.counted(qsTr("Loudness saved into %n file(s)", "", n), n)
+                       + (failed ? " · " + Theme.counted(qsTr("%n couldn't be changed (read-only, or a kind of file that can't hold it)", "", failed), failed) : ""))
         }
     }
     Connections {

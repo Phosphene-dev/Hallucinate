@@ -32,6 +32,14 @@ Item {
             out.push({ key: "loudness", label: Theme.counted(qsTr("Measuring loudness: %1 of %n song(s)", "", replayGain.total), replayGain.total).arg(Theme.num(replayGain.done)),
                        fraction: replayGain.total > 0 ? replayGain.done / replayGain.total : -1,
                        stop: function () { replayGain.cancel() } })
+        if (userLib.copying)
+            out.push({ key: "copy", label: qsTr("Copying songs: %1 of %2").arg(Theme.num(userLib.copyDone)).arg(Theme.num(userLib.copyTotal)),
+                       fraction: userLib.copyTotal > 0 ? userLib.copyDone / userLib.copyTotal : -1,
+                       stop: function () { userLib.cancelCopy() } })
+        if (replayGain.writing)
+            out.push({ key: "loudnessWrite", label: qsTr("Saving loudness into files: %1 of %2").arg(Theme.num(replayGain.writeDone)).arg(Theme.num(replayGain.writeTotal)),
+                       fraction: replayGain.writeTotal > 0 ? replayGain.writeDone / replayGain.writeTotal : -1,
+                       stop: function () { replayGain.cancelWriting() } })
         if (typeof soundsLike !== "undefined" && soundsLike.running)
             out.push({ key: "soundsLike", label: Theme.counted(qsTr("Measuring how songs sound, for Sounds like this: %1 of %n song(s)", "", soundsLike.total), soundsLike.total).arg(Theme.num(soundsLike.measured)),
                        fraction: soundsLike.total > 0 ? soundsLike.measured / soundsLike.total : -1,

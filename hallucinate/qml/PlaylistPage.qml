@@ -58,6 +58,7 @@ Item {
         // its songs from a music server, kept on this computer or not (read as it opens)
         property var copies: ({ servers: 0, kept: 0, waiting: 0 })
         onAboutToShow: copies = page.tracksModel ? serverCopies.status(page.tracksModel.paths()) : copies
+        MenuItem { objectName: "copyPlaylist"; text: qsTr("Copy to a drive or folder…"); icon.name: "folder"; enabled: list.count > 0 && !userLib.copying; onTriggered: Nav.copyToFolder(page.liked ? "liked" : "playlist", page.liked ? qsTr("Liked Songs") : page.playlistName) }
         MenuItem { objectName: "exportPlaylist"; text: qsTr("Export…"); icon.name: "download"; enabled: list.count > 0; onTriggered: Nav.exportPlaylist(page.liked ? "liked" : "playlist", page.liked ? qsTr("Liked Songs") : page.playlistName) }
         MenuItem {
             // a private copy on ListenBrainz (connected to listenbrainz.org), songs matched to recordings there

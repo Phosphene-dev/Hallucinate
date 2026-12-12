@@ -1,8 +1,12 @@
 """Measure ReplayGain for songs whose files carry no gain tags, an album at a time, in the background.
 
 Like waveforms, decoding and measuring happen in a helper process (analysis.py), so a file FFmpeg gets stuck
-on can't freeze the window: the helper is ended and the song counted as failed. Files are never modified: results go to the database and are used when a file has no tags of its own."""
+on can't freeze the window: the helper is ended and the song counted as failed. Files aren't modified: results go to the database and are used when a file has no tags of its own. Only when
+asked (Settings → Sound, after a confirmation) are the measured values written into the files' own tags, so other
+players and devices play them at an even volume too (see writeToFiles)."""
 import logging
+import os
+import threading
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
@@ -33,6 +37,10 @@ class ReplayGainAnalyzer(QObject):
 
     changed = Signal()
     finished = Signal()  # a run (everything queued) completed or was cancelled
+    writingChanged = Signal()
+    written = Signal(int, int)  # measured values saved into files: how many, and how many couldn't be
+    _writeProgress = Signal(int, int)  # (from the writing thread) done, failed
+    _writeDone = Signal(int, int)
 
     def __init__(self, db_path, parent=None):
         super().__init__(parent)
@@ -51,6 +59,12 @@ class ReplayGainAnalyzer(QObject):
 
         self._settings = QSettings("hallucinate", "hallucinate")
         self._auto = self._settings.value("replaygain/auto", False, bool)
+        self._writing = False
+        self._write_stop = threading.Event()
+        self._write_thread = None
+        self._write_done = self._write_failed = self._write_total = 0
+        self._writeProgress.connect(self._on_write_progress)
+        self._writeDone.connect(self._on_write_done)
 
     def _conn(self):
         if self._db is None:
@@ -101,6 +115,97 @@ class ReplayGainAnalyzer(QObject):
         """Songs that have no ReplayGain yet (from tags or analysis)."""
         return self._conn().tracks_without_gain()
 
+    # --- writing measured values into the files ---------------------------------------------------------
+    @Property(bool, notify=writingChanged)
+    def writing(self):
+        return self._writing
+
+    @Property(int, notify=writingChanged)
+    def writeDone(self):
+        return self._write_done
+
+    @Property(int, notify=writingChanged)
+    def writeTotal(self):
+        return self._write_total
+
+    @Slot(result=int)
+    def measuredCount(self):
+        """Songs with measured ReplayGain (none in their tags) whose files could have it written into them."""
+        return self._conn().conn.execute(
+            f"SELECT COUNT(*) FROM tracks WHERE rg_measured=1 AND rg_track IS NOT NULL AND file IS NULL AND {SQL_LOCAL}"
+        ).fetchone()[0]
+
+    @Slot()
+    def writeToFiles(self):
+        """Save the measured values into the songs' own tags (ReplayGain 2.0; R128 for Opus), in the background.
+        Only gain tags are written, and only to songs measured here, which had none. The library then treats them
+        as the files' own."""
+        if self._writing:
+            return
+        rows = self._conn().conn.execute(
+            f"SELECT path, album_key, rg_track, rg_album, rg_peak FROM tracks WHERE rg_measured=1 "
+            f"AND rg_track IS NOT NULL AND file IS NULL AND {SQL_LOCAL}").fetchall()
+        rows = [tuple(r) for r in rows]
+        if not rows:
+            self.written.emit(0, 0)
+            return
+        self._writing = True
+        self._write_stop.clear()
+        self._write_done = self._write_failed = 0
+        self._write_total = len(rows)
+        self.writingChanged.emit()
+        self._write_thread = threading.Thread(target=self._write_worker, args=(rows,), name="replaygain-write", daemon=True)
+        self._write_thread.start()
+
+    @Slot()
+    def cancelWriting(self):
+        self._write_stop.set()
+
+    def _write_worker(self, rows):
+        from .core import tagedit
+
+        album_peak = {}
+        for _path, key, _t, album, peak in rows:
+            if album is not None and peak is not None:
+                album_peak[key] = max(album_peak.get(key, 0.0), peak)
+        done = failed = 0
+        db = None
+        try:
+            db = Database(self._db_path)
+            for path, key, track, album, peak in rows:
+                if self._write_stop.is_set():
+                    break
+                try:
+                    tagedit.write_replaygain(path, track, peak or 0.0, album, album_peak.get(key))
+                    st = os.stat(path)
+                    # the tags hold them now: the file's own, as a rescan would read them (and its new date and
+                    # size, so the scan doesn't read it again for nothing)
+                    db.conn.execute("UPDATE tracks SET rg_measured=0, mtime=?, size=? WHERE path=?",
+                                    (st.st_mtime, st.st_size, path))
+                    db.commit()
+                    done += 1
+                except (tagedit.TagWriteError, OSError) as exc:
+                    logger.info("Couldn't write ReplayGain into %s: %s", path, exc)
+                    failed += 1
+                self._writeProgress.emit(done, failed)
+        except Exception:  # noqa: BLE001 - the window hears how it ended whatever happens
+            logger.exception("Writing ReplayGain into files failed")
+        finally:
+            if db is not None:
+                db.close()
+            self._writeDone.emit(done, failed)
+
+    @Slot(int, int)
+    def _on_write_progress(self, done, failed):
+        self._write_done, self._write_failed = done + failed, failed
+        self.writingChanged.emit()
+
+    @Slot(int, int)
+    def _on_write_done(self, done, failed):
+        self._writing = False
+        self.writingChanged.emit()
+        self.written.emit(done, failed)
+
     # --- control -------------------------------------------------------------------------------
     @Slot()
     def analyseMissing(self):
@@ -139,6 +244,9 @@ class ReplayGainAnalyzer(QObject):
         self.finished.emit()
 
     def shutdown(self):
+        self._write_stop.set()  # between files: the one being saved is finished first
+        if self._write_thread is not None:
+            self._write_thread.join(timeout=30)
         self._albums.clear()
         self._analyser.shutdown()
         self._album = None

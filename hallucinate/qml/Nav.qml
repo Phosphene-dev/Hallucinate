@@ -23,6 +23,7 @@ QtObject {
     signal newSmartPlaylist()
     signal importPlaylist()
     signal exportPlaylist(string kind, string name)
+    signal copyToFolder(string kind, string name)  // its songs to a USB drive, SD card or folder
     signal notify(string message)
     signal markLoop()  // A-B loop: mark its start, then its end, then stop it, and say which
     signal stopAfterPlaying()  // stop at the end of the song playing (or don't any more), and say which

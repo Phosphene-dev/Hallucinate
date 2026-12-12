@@ -3,6 +3,24 @@
 All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.12.0] - 2026-12-12
+
+### Added
+- Copy a playlist (or Liked Songs, or a smart playlist) to a USB drive, an SD card or any folder: laid out as
+  Artist/Album/NN Title with names every drive takes, an M3U8 beside them with paths relative to it, and songs
+  already there at the same size left as they are, so copying again only adds what's new. It checks for room
+  first, copies each song under a temporary name until it's whole, can be stopped from the sidebar, and won't copy
+  into the music folders themselves (the copies would be scanned back in).
+- Measured loudness can be saved into the files' own tags (Settings → Sound, after a confirmation): ReplayGain 2.0
+  tags, or R128 gains for Opus, for songs measured here that had none. Only gain tags are written, through the
+  same safe save as tag edits, and the library then treats them as the files' own.
+- XSPF playlists: import them, and export as XSPF (choose it in the save dialog). Locations relative to the
+  playlist where the songs are below it, file URIs otherwise. A file declaring a DOCTYPE or entities is refused.
+
+### Fixed
+- A WAV or AIFF whose names are only in its own info chunk keeps them: a star rating saved into the file no longer
+  adds an ID3 tag, which was read first and hid its title and artist.
+
 ## [2.11.0] - 2026-12-12
 
 ### Added

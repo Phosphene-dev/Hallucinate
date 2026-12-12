@@ -68,6 +68,7 @@ Item {
                     PillButton { text: qsTr("Shuffle"); enabled: list.count > 0; onClicked: userLib.playSmartPlaylist(0, true) }
                     PillButton { text: qsTr("Edit rules"); onClicked: Nav.editSmartPlaylist(page.smartId, page.playlistName) }
                     PillButton { text: qsTr("Export"); enabled: list.count > 0; onClicked: Nav.exportPlaylist("smart", page.playlistName) }
+                    PillButton { objectName: "smartCopy"; text: qsTr("Copy to a drive…"); enabled: list.count > 0 && !userLib.copying; onClicked: Nav.copyToFolder("smart", page.playlistName) }
                     PillButton {
                         objectName: "smartSendToListenBrainz"
                         visible: typeof listenbrainz !== "undefined" && listenbrainz.lovesAvailable
