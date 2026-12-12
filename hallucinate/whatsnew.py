@@ -5,6 +5,11 @@ it's left out while that feature (shell.FEATURES) is switched off."""
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
+    "2.12.0": [
+        QT_TRANSLATE_NOOP("WhatsNew", "Copy a playlist to a USB drive or SD card, for the car or a portable player: its ⋯ menu → Copy to a drive or folder."),
+        QT_TRANSLATE_NOOP("WhatsNew", "Measured loudness can be saved into the files themselves, so other players play them evenly too (Settings → Sound)."),
+        QT_TRANSLATE_NOOP("WhatsNew", "Playlists can be imported and exported as XSPF, the format VLC uses."),
+    ],
     "2.11.0": [
         QT_TRANSLATE_NOOP("WhatsNew", "Long files, like audiobooks and mixes, pick up where you left off."),
         QT_TRANSLATE_NOOP("WhatsNew", "Loop a part of a song: press B at its start and again at its end (or use the playback menu)."),

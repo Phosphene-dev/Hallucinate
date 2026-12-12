@@ -1,7 +1,8 @@
 """Bring the translation catalogues up to date and compile them.
 
     python scripts/build_translations.py            # extract new strings into every .ts, then compile all .qm
-    python scripts/build_translations.py --check    # exit 1 if a .ts is missing strings or a .qm is stale
+    python scripts/build_translations.py --check    # exit 1 if a .ts is missing strings, a .qm is stale, or a
+                                                    # string isn't translated (an "unfinished" guess included)
 
 Strings come from the interface (qsTr in hallucinate/qml), the Python side (QCoreApplication.translate) and the
 web remote (qsTr in hallucinate/web/app.js), all into one hallucinate_<lang>.ts per language. English has a
@@ -261,6 +262,30 @@ def messages(ts):
     return out
 
 
+def untranslated(ts):
+    """Messages still to translate in a language's catalogue: not finished (lrelease leaves those out, so the
+    English shows), apart from What's New lines of versions before the newest, which are shown once and passed."""
+    sys.path.insert(0, str(ROOT))
+    from hallucinate.whatsnew import HIGHLIGHTS
+
+    newest = set()
+    for item in next(iter(HIGHLIGHTS.values()), []):
+        newest.add(item[1] if isinstance(item, tuple) else item)
+    out = []
+    for ctx in ET.parse(ts).getroot().iter("context"):
+        name = ctx.findtext("name")
+        for msg in ctx.iter("message"):
+            tr = msg.find("translation")
+            kind = tr.get("type") if tr is not None else "unfinished"
+            if kind in ("vanished", "obsolete") or kind != "unfinished":
+                continue
+            src = msg.findtext("source") or ""
+            if name == "WhatsNew" and src not in newest:
+                continue
+            out.append(f"{name}: {src[:70]}")
+    return out
+
+
 def qm_says(qm, catalogue):
     """What a compiled catalogue answers for every message of `catalogue` (counts 1 and 2 for plurals): the .qm a
     different lrelease writes differs byte for byte but must answer the same."""
@@ -316,6 +341,15 @@ def build(check=False):
     if stale:
         print("Out of date (run scripts/build_translations.py): " + ", ".join(stale))
         return 1
+    if check:
+        missing = {lang: untranslated(OUT / f"hallucinate_{lang}.ts") for lang in LANGS if lang != "en"}
+        missing = {lang: m for lang, m in missing.items() if m}
+        if missing:
+            for lang, m in missing.items():
+                print(f"Not translated in {lang} ({len(m)}), the English shows instead:")
+                for line in m[:20]:
+                    print("    " + line)
+            return 1
     return 0
 
 

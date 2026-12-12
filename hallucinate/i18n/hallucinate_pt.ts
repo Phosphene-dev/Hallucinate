@@ -35,6 +35,14 @@
             <numerusform>Medindo o volume: %1 de %n músicas</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Copying songs: %1 of %2</source>
+        <translation>Copiando músicas: %1 de %2</translation>
+    </message>
+    <message>
+        <source>Saving loudness into files: %1 of %2</source>
+        <translation>Salvando o volume nos arquivos: %1 de %2</translation>
+    </message>
     <message numerus="yes">
         <source>Measuring how songs sound, for Sounds like this: %1 of %n song(s)</source>
         <translation>
@@ -1949,6 +1957,25 @@
     <message>
         <source>VOLUME</source>
         <translation>VOLUME</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceCopy</name>
+    <message>
+        <source>Unknown artist</source>
+        <translation>Artista desconhecido</translation>
+    </message>
+    <message>
+        <source>Unknown album</source>
+        <translation>Álbum desconhecido</translation>
+    </message>
+    <message>
+        <source>That folder can&apos;t be written to</source>
+        <translation>Não é possível gravar nessa pasta</translation>
+    </message>
+    <message>
+        <source>There isn&apos;t room there: %1 MB more is needed</source>
+        <translation>Não há espaço suficiente: faltam %1 MB</translation>
     </message>
 </context>
 <context>
@@ -6485,6 +6512,10 @@
         <translation>Músicas curtidas</translation>
     </message>
     <message>
+        <source>Copy to a drive or folder…</source>
+        <translation>Copiar para um drive ou pasta…</translation>
+    </message>
+    <message>
         <source>Send to ListenBrainz</source>
         <translation>Enviar ao ListenBrainz</translation>
     </message>
@@ -6572,6 +6603,13 @@
     <message>
         <source>Use “…” on a song, or select a few and choose Add to playlist.</source>
         <translation>Use “…” numa música, ou selecione algumas e escolha Adicionar à playlist.</translation>
+    </message>
+</context>
+<context>
+    <name>Playlists</name>
+    <message>
+        <source>That isn&apos;t a playlist that can be read</source>
+        <translation>Essa não é uma playlist que possa ser lida</translation>
     </message>
 </context>
 <context>
@@ -9804,6 +9842,41 @@
         <translation>Mede o volume (EBU R128) de músicas cujos arquivos não têm tags de ReplayGain. Os arquivos não são alterados.</translation>
     </message>
     <message>
+        <source>Stop saving</source>
+        <translation>Parar de salvar</translation>
+    </message>
+    <message>
+        <source>Save measured loudness into the files…</source>
+        <translation>Salvar o volume medido nos arquivos…</translation>
+    </message>
+    <message>
+        <source>No measured songs to save: measure some first</source>
+        <translation>Nenhuma música medida para salvar: meça algumas primeiro</translation>
+    </message>
+    <message>
+        <source>Saved %1 of %2…</source>
+        <translation>%1 de %2 salvas…</translation>
+    </message>
+    <message>
+        <source>So other players, phones and car stereos play them at an even volume too.</source>
+        <translation>Para que outros players, celulares e rádios de carro também as toquem com volume uniforme.</translation>
+    </message>
+    <message>
+        <source>Save loudness into the files?</source>
+        <translation>Salvar o volume nos arquivos?</translation>
+    </message>
+    <message>
+        <source>Save into the files</source>
+        <translation>Salvar nos arquivos</translation>
+    </message>
+    <message numerus="yes">
+        <source>ReplayGain tags are added to %n song(s) that were measured here and have none. Nothing else in the files changes, and the sound itself isn&apos;t touched.</source>
+        <translation>
+            <numerusform>Tags ReplayGain são adicionadas a %n música medida aqui que não tinha nenhuma. Nada mais muda nos arquivos, e o som em si não é alterado.</numerusform>
+            <numerusform>Tags ReplayGain são adicionadas a %n músicas medidas aqui que não tinham nenhuma. Nada mais muda nos arquivos, e o som em si não é alterado.</numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Crossfade %1 s</source>
         <translation>Crossfade %1 s</translation>
     </message>
@@ -11742,6 +11815,10 @@
         <translation>Exportar</translation>
     </message>
     <message>
+        <source>Copy to a drive…</source>
+        <translation>Copiar para um drive…</translation>
+    </message>
+    <message>
         <source>Send to ListenBrainz</source>
         <translation>Enviar ao ListenBrainz</translation>
     </message>
@@ -12827,6 +12904,18 @@
         <source>Could not save the rating: %1</source>
         <translation>Não foi possível salvar a avaliação: %1</translation>
     </message>
+    <message>
+        <source>Loudness can&apos;t be saved in %1 files</source>
+        <translation>Não é possível salvar o volume em arquivos %1</translation>
+    </message>
+    <message>
+        <source>This file has no tags that can hold loudness</source>
+        <translation>Este arquivo não tem tags que possam guardar o volume</translation>
+    </message>
+    <message>
+        <source>Could not save the loudness: %1</source>
+        <translation>Não foi possível salvar o volume: %1</translation>
+    </message>
 </context>
 <context>
     <name>TagEditor</name>
@@ -13663,6 +13752,14 @@
         <source>Could not save imported listening history.</source>
         <translation>Não foi possível salvar o histórico de escuta importado.</translation>
     </message>
+    <message>
+        <source>There are no songs to copy</source>
+        <translation>Não há músicas para copiar</translation>
+    </message>
+    <message>
+        <source>Choose a place outside your music folders, such as a USB drive</source>
+        <translation>Escolha um local fora das suas pastas de música, como um pendrive</translation>
+    </message>
 </context>
 <context>
     <name>VisualizerPage</name>
@@ -13939,7 +14036,7 @@
     </message>
     <message>
         <source>ListenBrainz user token</source>
-        <translation type="unfinished">Token de usuário do ListenBrainz</translation>
+        <translation>Token de usuário do ListenBrainz</translation>
     </message>
     <message>
         <source>Checking…</source>
@@ -14000,6 +14097,18 @@
 </context>
 <context>
     <name>WhatsNew</name>
+    <message>
+        <source>Copy a playlist to a USB drive or SD card, for the car or a portable player: its ⋯ menu → Copy to a drive or folder.</source>
+        <translation>Copie uma playlist para um pendrive ou cartão SD, para o carro ou um player portátil: o menu ⋯ dela → Copiar para um drive ou pasta.</translation>
+    </message>
+    <message>
+        <source>Measured loudness can be saved into the files themselves, so other players play them evenly too (Settings → Sound).</source>
+        <translation>O volume medido pode ser salvo nos próprios arquivos, para que outros players também os toquem por igual (Configurações → Som).</translation>
+    </message>
+    <message>
+        <source>Playlists can be imported and exported as XSPF, the format VLC uses.</source>
+        <translation>Playlists podem ser importadas e exportadas como XSPF, o formato que o VLC usa.</translation>
+    </message>
     <message>
         <source>Long files, like audiobooks and mixes, pick up where you left off.</source>
         <translation>Arquivos longos, como audiolivros e mixes, continuam de onde você parou.</translation>
@@ -14619,12 +14728,12 @@
         <translation>Importar uma playlist</translation>
     </message>
     <message>
-        <source>Playlists (*.m3u *.m3u8 *.pls)</source>
-        <translation>Playlists (*.m3u *.m3u8 *.pls)</translation>
-    </message>
-    <message>
         <source>All files (*)</source>
         <translation>Todos os arquivos (*)</translation>
+    </message>
+    <message>
+        <source>Playlists (*.m3u *.m3u8 *.pls *.xspf)</source>
+        <translation>Playlists (*.m3u *.m3u8 *.pls *.xspf)</translation>
     </message>
     <message>
         <source>Export as a playlist file</source>
@@ -14639,8 +14748,44 @@
         <translation>Playlist M3U (*.m3u)</translation>
     </message>
     <message>
+        <source>XSPF playlist (*.xspf)</source>
+        <translation>Playlist XSPF (*.xspf)</translation>
+    </message>
+    <message>
         <source>Playlist saved</source>
         <translation>Playlist salva</translation>
+    </message>
+    <message>
+        <source>Copy “%1” to a drive or folder</source>
+        <translation>Copiar “%1” para um drive ou pasta</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n song(s) copied</source>
+        <translation>
+            <numerusform>%n música copiada</numerusform>
+            <numerusform>%n músicas copiadas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n already there</source>
+        <translation>
+            <numerusform>%n já estava lá</numerusform>
+            <numerusform>%n já estavam lá</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n couldn&apos;t be copied</source>
+        <translation>
+            <numerusform>%n não pôde ser copiada</numerusform>
+            <numerusform>%n não puderam ser copiadas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n left out (on a server, or part of a bigger file)</source>
+        <translation>
+            <numerusform>%n deixada de fora (em um servidor ou parte de um arquivo maior)</numerusform>
+            <numerusform>%n deixadas de fora (em um servidor ou parte de um arquivo maior)</numerusform>
+        </translation>
     </message>
     <message>
         <source>%1: matched %2 of %3 songs · %4 plays, %5 ratings, %6 playlists</source>
@@ -14823,6 +14968,20 @@
         <source>%1 moved to the trash</source>
         <translation>%1 movido para a lixeira</translation>
     </message>
+    <message numerus="yes">
+        <source>Loudness saved into %n file(s)</source>
+        <translation>
+            <numerusform>Volume salvo em %n arquivo</numerusform>
+            <numerusform>Volume salvo em %n arquivos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n couldn&apos;t be changed (read-only, or a kind of file that can&apos;t hold it)</source>
+        <translation>
+            <numerusform>%n não pôde ser alterado (somente leitura, ou um tipo de arquivo que não pode guardá-lo)</numerusform>
+            <numerusform>%n não puderam ser alterados (somente leitura, ou um tipo de arquivo que não pode guardá-lo)</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Picking up where you left off, at %1</source>
         <translation>Continuando de onde você parou, em %1</translation>
@@ -14845,7 +15004,7 @@
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>The alarm went off, but there was nothing to play: choose a playlist with songs in it (Settings → Playback)</source>

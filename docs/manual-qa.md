@@ -74,6 +74,15 @@
 - [ ] Handoff with a typed address (on a network that blocks broadcasts), a wrong code (says so), Forget in
       Settings → Remote & web (needs pairing again), and with the firewall on (firewalld: the remote's port).
 
+## Release testing for 2.12.0
+
+- [ ] A playlist's ⋯ → Copy to a drive or folder → a USB stick: Artist/Album folders and an .m3u8 appear, and the
+      stick plays in a car or another player. Again: only new songs are copied. Stop part-way from the sidebar.
+      A folder inside your music folders is refused.
+- [ ] Settings → Sound → Save measured loudness into the files… after measuring an album: the confirmation says
+      how many; another player (foobar2000, Strawberry) shows the gain. The files still play and keep their tags.
+- [ ] Export a playlist as XSPF, open it in VLC; import a VLC .xspf.
+
 ## Release testing for 2.11.0
 
 - [ ] A file over 20 minutes: play it a few minutes in, play something else, come back: it picks up there and
