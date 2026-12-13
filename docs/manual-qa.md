@@ -74,6 +74,12 @@
 - [ ] Handoff with a typed address (on a network that blocks broadcasts), a wrong code (says so), Forget in
       Settings → Remote & web (needs pairing again), and with the firewall on (firewalld: the remote's port).
 
+## Release testing for 2.13.1
+
+- [ ] The AppImage on a Linux without libva (a minimal install, or `ldconfig -p | grep libva` shows nothing):
+      it starts and plays. The Windows build and the Flatpak play as before; Copy debug info (Settings) says
+      Qt 6.12.1.
+
 ## Release testing for 2.13.0
 
 - [ ] Settings → Sound → Balance to the left on headphones: the right side goes quieter, Even brings it back.

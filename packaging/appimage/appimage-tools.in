@@ -1,2 +1,4 @@
 # The AppImage build tool (packaging/appimage/build.sh); appimage-tools.txt pins it with checksums.
 python-appimage==1.4.6
+# rewrites which libraries Qt Multimedia loads (packaging/appimage/unlink_libva.py)
+patchelf==0.19.3.0

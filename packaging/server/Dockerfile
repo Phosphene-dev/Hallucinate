@@ -9,9 +9,10 @@
 FROM python:3.12-slim-bookworm
 
 # What PySide6's Qt needs at run time (no display server: nothing is drawn), and ALSA/PulseAudio for sound.
+# libva: Qt Multimedia links it from 6.12.1 on, and won't load (so nothing plays) without it.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 \
-      libglib2.0-0 libpulse0 libasound2 alsa-utils \
+      libglib2.0-0 libpulse0 libasound2 alsa-utils libva2 libva-drm2 \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src

@@ -14291,6 +14291,10 @@
 <context>
     <name>WhatsNew</name>
     <message>
+        <source>Hallucinate now runs on Qt 6.12.1. Nothing should look or sound different: if something does, please report it.</source>
+        <translation>O Hallucinate agora roda no Qt 6.12.1. Nada deve parecer ou soar diferente: se algo mudar, por favor, avise.</translation>
+    </message>
+    <message>
         <source>Balance and mono in Settings → Sound, for hearing that&apos;s better on one side, a single earbud, or speakers far apart.</source>
         <translation>Balanço e mono em Configurações → Som, para quem ouve melhor de um lado, um só fone de ouvido ou caixas de som muito afastadas.</translation>
     </message>

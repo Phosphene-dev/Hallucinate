@@ -95,6 +95,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.13.1" date="2026-12-13">
+      <description>
+        <p>Built on Qt 6.12.1.</p>
+      </description>
+    </release>
     <release version="2.13.0" date="2026-12-13">
       <description>
         <p>Balance and mono, tags filled in from file names, a smooth order for playlists and the queue, and a change of speed that works with the equalizer on.</p>

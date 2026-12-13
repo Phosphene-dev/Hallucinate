@@ -74,48 +74,50 @@ modules:
       - bz=$(ls /usr/lib/*/libbz2.so.1 /usr/lib*/libbz2.so.1 2>/dev/null | head -n1); if [ -n "$bz" ] && ! ls /usr/lib/*/libbz2.so.1.0
         /usr/lib*/libbz2.so.1.0 >/dev/null 2>&1; then qtlib=$(echo ${FLATPAK_DEST}/lib/python3*/site-packages/PySide6/Qt/lib); ln -sf
         "$bz" "$qtlib/libbz2.so.1.0"; fi
-      # Without every library the FFmpeg backend needs, Qt quietly has no way to play anything: fail the build instead
+      # Without every library the FFmpeg backend and Qt Multimedia (libva, from 6.12.1 on) need, Qt quietly has no
+      # way to play anything: fail the build instead
       # (no LD_LIBRARY_PATH: find them the way the app will)
       - "! ldd ${FLATPAK_DEST}/lib/python3*/site-packages/PySide6/Qt/plugins/multimedia/libffmpegmediaplugin.so
-        ${FLATPAK_DEST}/lib/python3*/site-packages/PySide6/Qt/lib/libav*.so.* | grep 'not found'"
+        ${FLATPAK_DEST}/lib/python3*/site-packages/PySide6/Qt/lib/libav*.so.*
+        ${FLATPAK_DEST}/lib/python3*/site-packages/PySide6/Qt/lib/libQt6Multimedia.so.6 | grep 'not found'"
     sources:
       # The same versions and checksums as the other release builds (packaging/build-requirements.txt), for
       # each processor the Flatpak is built for
       - type: file
-        url: https://files.pythonhosted.org/packages/49/c2/a04fa003b4360e99d8e3fc2829abacf37396ace63ea1cd616402209ec7c6/shiboken6-6.12.0-cp310-abi3-manylinux_2_34_x86_64.whl
-        sha256: 3bde565bb0890044b5c7f63808adddede5abc241e9395a2bfed61919884d6240
+        url: https://files.pythonhosted.org/packages/09/5d/9312919bf4b9697d55eab81345e7e549e0d45f0414452ef7624782f5721e/shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl
+        sha256: d03e14ac31e1c14929ac3962120000165a14d87ffef518c6b06457786c1b6f03
         only-arches: [x86_64]
       - type: file
-        url: https://files.pythonhosted.org/packages/2f/53/db0cabed1e70d0bc4666b8cbc2611b72bff2f9d2c4813820182621a8c6ee/pyside6-6.12.0-cp310-abi3-manylinux_2_34_x86_64.whl
-        sha256: d13ed4d0053cc20f3e4e0fdbf12790a9b7f958d7e22c0843411ecfa8c799e2a9
+        url: https://files.pythonhosted.org/packages/e8/1e/a4b27457219f540bf251de2ff51d5e13b613d0a66b278172700f60045101/pyside6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl
+        sha256: f118b4e8867da9213c8a802e32db86ffd4a282059d853f04729c43c78620add9
         only-arches: [x86_64]
       - type: file
-        url: https://files.pythonhosted.org/packages/7b/3c/7597d8dcb36aa8315427635ec6ec9d850ffbad4ce78b9118ac854889f2d3/pyside6_essentials-6.12.0-cp310-abi3-manylinux_2_34_x86_64.whl
-        sha256: 16f4b5e41daf49235ae048458243da9efe5f3d8040f9cc5aa454ce69893d3bd9
+        url: https://files.pythonhosted.org/packages/84/58/7ecca315073e1ef37bacc1d5afcf005cb91a9ca1c98224d17cfd7bb252f4/pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl
+        sha256: a00502f8690532b30eb5a40fc2b9268cb43448c668030812f29b542c09f5cec2
         only-arches: [x86_64]
       - type: file
-        url: https://files.pythonhosted.org/packages/ff/3e/0d6c5934de575286ac0699a701d4155048185035b8da0ee78d57a38bc7ef/pyside6_addons-6.12.0-cp310-abi3-manylinux_2_34_x86_64.whl
-        sha256: 4ab38c0017f0453671a9313d3a53ca1c0e378924f54b07e596bcea94a9642391
+        url: https://files.pythonhosted.org/packages/dc/de/e479c2f6debdb365029c5e7270636732900d12fcecbe0d6ffb9b1cb0e511/pyside6_addons-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl
+        sha256: c6a0f5f9a0b20ee3e90f0213ad91502d42d7537e462aa4f60b5ea4cd0c71acd3
         only-arches: [x86_64]
       - type: file
         url: https://files.pythonhosted.org/packages/da/24/3bd070f3269dc609d8f26b2643f62ef91bb415841c0b294805aaf7fe06da/numpy-2.5.4-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
         sha256: 6ffa07666f8da0eef81d149934a626d0d95fbd6838432a33e66245423a9062c0
         only-arches: [x86_64]
       - type: file
-        url: https://files.pythonhosted.org/packages/97/ca/a4415e6218e0dff764fe2b2d30db2fc8f499a08ace07634232ade3f73adc/shiboken6-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl
-        sha256: ff72a72b3277b418902d562b987b33a6f6818bed9fe40a49d634d09bc67f620e
+        url: https://files.pythonhosted.org/packages/bf/0f/bc297bc07a0bd424ea5e098c348536b8c9b40dba7afc3edca3780840894a/shiboken6-6.12.1-cp310-abi3-manylinux_2_39_aarch64.whl
+        sha256: dfaa78c84515c0ca6c960092e0482e92792073020afaa986e6ac5d4e35fb4cab
         only-arches: [aarch64]
       - type: file
-        url: https://files.pythonhosted.org/packages/4d/8c/dfd4f339285d2e6c31067789b9b7dd2cee26c098ecc78ac7200fb04aa344/pyside6-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl
-        sha256: 8920e163f60493e18822d20f1e01c7c4bcf9c1c5cfbc68284788896f692594f8
+        url: https://files.pythonhosted.org/packages/bd/6f/a01e4ffb460fd9e2255b755612ceed80b3f8eae2a6cc5fe6019fa73238de/pyside6-6.12.1-cp310-abi3-manylinux_2_39_aarch64.whl
+        sha256: 104cc9277345d1006763d4402b689864c7713083ab1832e6a2073d86f676a252
         only-arches: [aarch64]
       - type: file
-        url: https://files.pythonhosted.org/packages/5e/4e/f4fd4c016719be832ec49d3c87940459e87fd666179a0a199a3998d07916/pyside6_essentials-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl
-        sha256: 08c5841063fc1df69b7fa1ee405f539e66576a83fc48004be3e2c5e35ccbfa69
+        url: https://files.pythonhosted.org/packages/39/0d/1c7559f3bd46a3b2edbf721e55a0bf573a0b6d2e1a111ff6f82594f8ac31/pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_39_aarch64.whl
+        sha256: 4974e608791e40f5280a5f6f001151705be0a3f5624c789b953a54ca56939b55
         only-arches: [aarch64]
       - type: file
-        url: https://files.pythonhosted.org/packages/94/14/b6c5683614601448c3ea8f19613ca378db75158ba594b662a8a8041e3e5f/pyside6_addons-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl
-        sha256: 48cd0b639c06c9f79685f340ccae4319614b66d6efcdf06c2ce3836790d8c46e
+        url: https://files.pythonhosted.org/packages/19/fc/17d4c2c1e839ba4178ff2dcf110c6347a97d9467caaba1691109f2ffce70/pyside6_addons-6.12.1-cp310-abi3-manylinux_2_39_aarch64.whl
+        sha256: ef4a007254f95fb880a08f68cfe954a9aeb189e0c3483f0f5f0cd6fbea509369
         only-arches: [aarch64]
       - type: file
         url: https://files.pythonhosted.org/packages/db/b6/135bb0953b61dc21c6cafa14b424ae666944e4899cf140e00c2b322a1a45/numpy-2.5.4-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl

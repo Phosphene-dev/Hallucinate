@@ -51,6 +51,8 @@ made=("$work"/*-"$(uname -m)")
 [ "${#made[@]}" -eq 1 ] && [ -d "${made[0]}" ] || { echo "python-appimage made no AppDir: ${made[*]}" >&2; exit 1; }
 mv "${made[0]}" "$work/AppDir"
 python3 "$repo/packaging/qt_prune.py" "$work/AppDir"  # drop the parts of Qt the app never uses
+# Qt Multimedia without libva where a system has none (it links it from PySide6 6.12.1 on): see the script
+python3 "$repo/packaging/appimage/unlink_libva.py" "$work/AppDir" "$work/venv/bin/patchelf"
 # KEEP_APPDIR=dir: keep a copy of the finished AppDir (the .deb and .rpm are made from it: packaging/linux)
 if [ -n "${KEEP_APPDIR:-}" ]; then rm -rf "$KEEP_APPDIR" && cp -a "$work/AppDir" "$KEEP_APPDIR"; fi
 ARCH="$(uname -m)" "$work/appimagetool" --appimage-extract-and-run --no-appstream "$work/AppDir" "$out"
