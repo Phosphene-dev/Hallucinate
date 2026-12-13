@@ -4753,6 +4753,10 @@
         <translation>Ein Ordnerteil des Musters ist leer</translation>
     </message>
     <message>
+        <source>The pattern has too many parts</source>
+        <translation>Das Muster hat zu viele Teile</translation>
+    </message>
+    <message>
         <source>Identifying songs by their sound is switched off: Settings → Online &amp; privacy</source>
         <translation>Das Erkennen von Titeln am Klang ist ausgeschaltet: Einstellungen → Online &amp; Datenschutz</translation>
     </message>

@@ -36,11 +36,24 @@ def test_patterns_read_names():
 
 @pytest.mark.parametrize("pattern, kind", [("{name} - {title}", "unknown"), ("just text", "empty"),
                                            ("{ignore} - {ignore}", "empty"), ("{title} - {title}", "twice"),
-                                           ("{artist}//{title}", "dots")])
+                                           ("{artist}//{title}", "dots"), ("{ignore} " * 17 + "{title}", "long")])
 def test_bad_patterns_say_why(pattern, kind):
     with pytest.raises(namepattern.PatternError) as err:
         namepattern.compile_pattern(pattern)
     assert err.value.kind == kind
+
+
+def test_no_name_takes_long_to_turn_down():
+    """Patterns whose parts can split a name many ways (as a regular expression would try) answer at once."""
+    import time
+
+    name = "/m/" + " ".join(["ab"] * 120) + ".mp3"
+    for pattern in ("{artist} {album} {title}Q", "{ignore} {ignore} {ignore} {ignore} {artist} {album} {albumartist} {title}Q",
+                    "{artist}{album}{albumartist}{title}{ignore}{ignore}Q"):
+        started = time.perf_counter()
+        assert read(name, pattern) is None
+        assert time.perf_counter() - started < 1.0, pattern
+    assert read("/m/" + "a" * 500 + ".mp3", "{title}") is None  # (a name too long to read is left alone)
 
 
 def test_the_plan_shows_only_what_changes():

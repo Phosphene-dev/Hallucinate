@@ -875,7 +875,8 @@ class MetadataEditor(QObject):
                 why = {"unknown": fill(translate("MetaEdit", "There's no part called %1"), "{%s}" % exc.part),
                        "empty": translate("MetaEdit", "The pattern needs at least one part to read, such as {title}"),
                        "twice": fill(translate("MetaEdit", "%1 is in the pattern twice"), "{%s}" % exc.part),
-                       "dots": translate("MetaEdit", "A folder part of the pattern is empty")}.get(exc.kind, str(exc))
+                       "dots": translate("MetaEdit", "A folder part of the pattern is empty"),
+                       "long": translate("MetaEdit", "The pattern has too many parts")}.get(exc.kind, str(exc))
                 self._name_tags_progress.emit({"plan": {"songs": [], "count": 0, "same": 0, "unmatched": 0,
                                                         "skipped": 0, "error": why}, "songs": []})
             except Exception:  # noqa: BLE001

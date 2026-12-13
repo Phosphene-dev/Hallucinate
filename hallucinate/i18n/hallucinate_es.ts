@@ -4753,6 +4753,10 @@
         <translation>Una parte de carpeta del patrón está vacía</translation>
     </message>
     <message>
+        <source>The pattern has too many parts</source>
+        <translation>El patrón tiene demasiadas partes</translation>
+    </message>
+    <message>
         <source>Identifying songs by their sound is switched off: Settings → Online &amp; privacy</source>
         <translation>Identificar canciones por su sonido está desactivado: Ajustes → En línea y privacidad</translation>
     </message>

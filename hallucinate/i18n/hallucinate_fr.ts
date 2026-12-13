@@ -4753,6 +4753,10 @@
         <translation>Une partie dossier du modèle est vide</translation>
     </message>
     <message>
+        <source>The pattern has too many parts</source>
+        <translation>Le modèle a trop de parties</translation>
+    </message>
+    <message>
         <source>Identifying songs by their sound is switched off: Settings → Online &amp; privacy</source>
         <translation>L’identification des morceaux par leur son est désactivée&#xa0;: Paramètres → En ligne et confidentialité</translation>
     </message>

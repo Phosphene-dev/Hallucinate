@@ -444,3 +444,10 @@ def test_putting_the_queue_and_a_playlist_in_a_smooth_order(qapp, db, tmp_path, 
         assert wait_for(lambda: said, 10) and "enough" in said[-1]
     finally:
         s.shutdown()
+
+
+def test_keys_that_mix_all_at_once_agree_with_one_at_a_time():
+    keys = np.arange(-1, 25)
+    for here in range(-1, 25):
+        expect = [sl.keys_mix(here, int(k)) for k in keys]
+        assert list(sl.keys_mix_many(here, keys)) == expect, here

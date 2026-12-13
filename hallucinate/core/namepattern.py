@@ -13,22 +13,27 @@ from . import cue, remote
 TOKENS = ("albumartist", "artist", "album", "year", "disc", "track", "title", "ignore")
 FIELD = {"albumartist": "album_artist", "artist": "artist", "album": "album", "year": "year", "disc": "disc_no",
          "track": "track_no", "title": "title"}
-NUMERIC = {"year": r"((?:1[89]|20)\d\d)", "disc": r"(\d{1,2})", "track": r"(\d{1,3})"}
+NUMERIC = {"year": re.compile(r"(?:1[89]|20)\d\d"), "disc": re.compile(r"\d{1,2}"), "track": re.compile(r"\d{1,3}")}
+MOST_PARTS = 16
+LONGEST_NAME = 400  # characters of path a pattern is matched against (longer ones are left as they are)
 PRESETS = ("{track} - {artist} - {title}", "{artist} - {title}", "{track} {title}", "{artist}/{album}/{track} {title}",
            "{artist} - {album}/{track} - {title}")
 
 
 class PatternError(ValueError):
-    """What's wrong with a pattern. `kind`: "unknown" (with `part`), "empty", "twice" (with `part`) or "dots"."""
+    """What's wrong with a pattern. `kind`: "unknown" (with `part`), "empty", "twice" (with `part`), "dots"
+    or "long" (more than MOST_PARTS parts)."""
     def __init__(self, message, kind, part=""):
         super().__init__(message)
         self.kind, self.part = kind, part
 
 
 def compile_pattern(pattern):
-    """(regex, [token per group], how many path parts it covers), or PatternError."""
+    """(the pattern's pieces, the parts' names in order, how many path parts it covers), or PatternError."""
     pattern = (pattern or "").strip().strip("/")
     names = re.findall(r"\{([^{}]*)\}", pattern)
+    if len(names) > MOST_PARTS:
+        raise PatternError("Too many parts", "long")
     unknown = [n for n in names if n not in TOKENS]
     if unknown:
         raise PatternError("Unknown part: {%s}" % unknown[0], "unknown", unknown[0])
@@ -40,22 +45,54 @@ def compile_pattern(pattern):
         raise PatternError("{%s} is in the pattern twice" % twice[0], "twice", twice[0])
     if any(part.strip() in ("", ".", "..") for part in pattern.split("/")):
         raise PatternError("A folder part can't be empty", "dots")
-    out, groups = [], []
+    parts = []
     for piece in re.split(r"(\{[^{}]*\})", pattern):
         if piece.startswith("{") and piece.endswith("}"):
-            name = piece[1:-1]
-            out.append(NUMERIC.get(name, r"([^/]+?)"))
-            groups.append(name)
+            parts.append(("part", piece[1:-1]))
         elif piece:
-            # spaces around a separator may be missing or doubled in real names
-            literal = re.escape(piece.strip(" ")) if piece.strip(" ") else ""
-            lead = r"\s*" if piece[:1] == " " else ""
-            trail = r"\s*" if piece[-1:] == " " else ""
-            if not literal:
-                out.append(r"\s+")
+            # text between parts: spaces around it may be missing or doubled in real names
+            words = piece.split()
+            if not words:
+                parts.append(("text", re.compile(r"\s+")))
             else:
-                out.append(lead + literal.replace(r"\ ", r"\s+").replace(" ", r"\s+") + trail)
-    return re.compile("^" + "".join(out) + "$", re.IGNORECASE), groups, pattern.count("/") + 1
+                lead = r"\s*" if piece[:1].isspace() else ""
+                trail = r"\s*" if piece[-1:].isspace() else ""
+                parts.append(("text", re.compile(lead + r"\s+".join(re.escape(w) for w in words) + trail,
+                                                 re.IGNORECASE)))
+    return parts, [name for kind, name in parts if kind == "part"], pattern.count("/") + 1
+
+
+def _match(parts, text):
+    """The values of the parts, in order, when `text` fits `parts` (each part as short as it can be), or None.
+    Remembering where a part failed keeps this quick whatever the pattern: no name takes long to turn down."""
+    n, failed, found = len(text), set(), {}
+
+    def fits(i, pos):
+        if i == len(parts):
+            return pos == n
+        if (i, pos) in failed:
+            return False
+        kind, what = parts[i]
+        if kind == "text":
+            for end in range(pos, min(n, pos + 64 + len(what.pattern)) + 1):
+                if what.fullmatch(text, pos, end) and fits(i + 1, end):
+                    return True
+        else:
+            stop = text.find("/", pos)
+            stop = n if stop < 0 else stop
+            digits = NUMERIC.get(what)
+            for end in range(pos + 1, (min(stop, pos + 4) if digits else stop) + 1):
+                if digits is not None and not digits.fullmatch(text, pos, end):
+                    continue
+                if fits(i + 1, end):
+                    found[i] = text[pos:end]
+                    return True
+        failed.add((i, pos))
+        return False
+
+    if not fits(0, 0):
+        return None
+    return [found[i] for i, (kind, _) in enumerate(parts) if kind == "part"]
 
 
 def _subject(path, parts, underscores):
@@ -72,15 +109,15 @@ def _subject(path, parts, underscores):
 
 def read_name(path, compiled, underscores=False):
     """{field: value} the pattern reads from `path`, or None when it doesn't fit."""
-    regex, groups, parts = compiled
-    text = _subject(path, parts, underscores)
-    if text is None:
+    pieces, names, count = compiled
+    text = _subject(path, count, underscores)
+    if text is None or len(text) > LONGEST_NAME:
         return None
-    m = regex.match(text)
-    if not m:
+    values = _match(pieces, text)
+    if values is None:
         return None
     fields = {}
-    for name, value in zip(groups, m.groups()):
+    for name, value in zip(names, values):
         if name == "ignore":
             continue
         value = re.sub(r"\s+", " ", value).strip()

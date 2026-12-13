@@ -4753,6 +4753,10 @@
         <translation>Uma parte de pasta do padrão está vazia</translation>
     </message>
     <message>
+        <source>The pattern has too many parts</source>
+        <translation>O padrão tem partes demais</translation>
+    </message>
+    <message>
         <source>Identifying songs by their sound is switched off: Settings → Online &amp; privacy</source>
         <translation>Identificar músicas pelo som está desligado: Configurações → On-line e privacidade</translation>
     </message>
