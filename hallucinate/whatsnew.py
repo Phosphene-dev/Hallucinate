@@ -5,6 +5,9 @@ it's left out while that feature (shell.FEATURES) is switched off."""
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
+    "2.13.1": [
+        QT_TRANSLATE_NOOP("WhatsNew", "Hallucinate now runs on Qt 6.12.1. Nothing should look or sound different: if something does, please report it."),
+    ],
     "2.13.0": [
         QT_TRANSLATE_NOOP("WhatsNew", "Balance and mono in Settings → Sound, for hearing that's better on one side, a single earbud, or speakers far apart."),
         QT_TRANSLATE_NOOP("WhatsNew", "The tag editor can fill in tags from file names, such as “01 - Artist - Title”, with a preview first and undo."),
