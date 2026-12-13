@@ -9,6 +9,7 @@ All notable changes to this project are documented here. Format based on
 - Built on PySide6 and Qt 6.12.1 (from 6.12.0). Qt Multimedia 6.12.1 links the VA-API library (libva), which
   some Linux systems don't have: the AppImage points Qt at the stand-in that ships with Qt's own FFmpeg, so it
   still plays where libva is missing, and the Flatpak build fails if Qt Multimedia can't find a library it needs.
+  The server image (packaging/server) installs Debian's libva, which it now needs to start.
 
 ## [2.13.0] - 2026-12-13
 
