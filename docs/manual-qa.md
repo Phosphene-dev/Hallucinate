@@ -74,6 +74,17 @@
 - [ ] Handoff with a typed address (on a network that blocks broadcasts), a wrong code (says so), Forget in
       Settings → Remote & web (needs pairing again), and with the firewall on (firewalld: the remote's port).
 
+## Release testing for 2.13.0
+
+- [ ] Settings → Sound → Balance to the left on headphones: the right side goes quieter, Even brings it back.
+      Mono with a hard-panned old stereo record: both ears hear everything. Bit-perfect on: both step aside.
+- [ ] Equalizer (or balance) on, speed 1.5×: it plays faster at the same pitch, and the seek bar keeps up with
+      the sound over a whole song. A podcast at 2× sounds clear.
+- [ ] Badly tagged files named "01 - Artist - Title": select them → Edit tags → Fill in from the file names…:
+      the preview shows each change; Save, then check another player sees the tags; Undo the last one.
+- [ ] A queue mixing quiet and loud songs → Smooth order: similar songs come together; Undo puts it back. A
+      playlist's ⋯ → Put in a smooth order, then Undo on the notice.
+
 ## Release testing for 2.12.0
 
 - [ ] A playlist's ⋯ → Copy to a drive or folder → a USB stick: Artist/Album folders and an .m3u8 appear, and the

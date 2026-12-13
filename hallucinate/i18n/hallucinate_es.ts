@@ -4741,6 +4741,18 @@
         <translation>no movidas: %1 (%2)</translation>
     </message>
     <message>
+        <source>The pattern needs at least one part to read, such as {title}</source>
+        <translation>El patrón necesita al menos una parte que leer, como {title}</translation>
+    </message>
+    <message>
+        <source>%1 is in the pattern twice</source>
+        <translation>%1 aparece dos veces en el patrón</translation>
+    </message>
+    <message>
+        <source>A folder part of the pattern is empty</source>
+        <translation>Una parte de carpeta del patrón está vacía</translation>
+    </message>
+    <message>
         <source>Identifying songs by their sound is switched off: Settings → Online &amp; privacy</source>
         <translation>Identificar canciones por su sonido está desactivado: Ajustes → En línea y privacidad</translation>
     </message>
@@ -4902,6 +4914,107 @@
     <message>
         <source>Play %1</source>
         <translation>Reproducir %1</translation>
+    </message>
+</context>
+<context>
+    <name>NameTagsDialog</name>
+    <message numerus="yes">
+        <source>Tags from the file names of %n song(s)</source>
+        <translation>
+            <numerusform>Etiquetas del nombre de archivo de %n canción</numerusform>
+            <numerusform>Etiquetas de los nombres de archivo de %n canciones</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Título</translation>
+    </message>
+    <message>
+        <source>Artist</source>
+        <translation>Artista</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>Álbum</translation>
+    </message>
+    <message>
+        <source>Album artist</source>
+        <translation>Artista del álbum</translation>
+    </message>
+    <message>
+        <source>Track #</source>
+        <translation>Pista n.º</translation>
+    </message>
+    <message>
+        <source>Disc #</source>
+        <translation>Disco n.º</translation>
+    </message>
+    <message>
+        <source>Year</source>
+        <translation>Año</translation>
+    </message>
+    <message numerus="yes">
+        <source>Save %n song(s)</source>
+        <translation>
+            <numerusform>Guardar %n canción</numerusform>
+            <numerusform>Guardar %n canciones</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Undo the last one</source>
+        <translation>Deshacer la última vez</translation>
+    </message>
+    <message>
+        <source>For songs with good file names and poor tags. Each “/” in the pattern steps up one folder; underscores count as spaces. Nothing is written until you save, and the last save can be undone.</source>
+        <translation>Para canciones con buenos nombres de archivo y etiquetas pobres. Cada «/» del patrón sube una carpeta; los guiones bajos cuentan como espacios. No se escribe nada hasta que guardas, y lo último que guardes se puede deshacer.</translation>
+    </message>
+    <message>
+        <source>File name pattern</source>
+        <translation>Patrón del nombre de archivo</translation>
+    </message>
+    <message>
+        <source>Parts: {title} {artist} {album} {albumartist} {track} {disc} {year}, and {ignore} for a part to skip.</source>
+        <translation>Partes: {title} {artist} {album} {albumartist} {track} {disc} {year}, y {ignore} para una parte que se omite.</translation>
+    </message>
+    <message>
+        <source>Reading the names…</source>
+        <translation>Leyendo los nombres…</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n song(s) to change</source>
+        <translation>
+            <numerusform>%n canción que cambiar</numerusform>
+            <numerusform>%n canciones que cambiar</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n already match</source>
+        <translation>
+            <numerusform>%n ya coincide</numerusform>
+            <numerusform>%n ya coinciden</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n don&apos;t fit the pattern</source>
+        <translation>
+            <numerusform>%n no encaja en el patrón</numerusform>
+            <numerusform>%n no encajan en el patrón</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n left as they are (CUE sheets, music servers)</source>
+        <translation>
+            <numerusform>%n se queda como está (hojas CUE, servidores de música)</numerusform>
+            <numerusform>%n se quedan como están (hojas CUE, servidores de música)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>…and %1 more</source>
+        <translation>…y %1 más</translation>
     </message>
 </context>
 <context>
@@ -6406,6 +6519,10 @@
         <translation>Próximas canciones mezcladas</translation>
     </message>
     <message>
+        <source>Upcoming songs put in a smooth order</source>
+        <translation>Próximas canciones en un orden suave</translation>
+    </message>
+    <message>
         <source>Offline mode is on, so streams can&apos;t play</source>
         <translation>El modo sin conexión está activado, así que los flujos no pueden sonar</translation>
     </message>
@@ -6510,6 +6627,10 @@
     <message>
         <source>Liked Songs</source>
         <translation>Canciones que me gustan</translation>
+    </message>
+    <message>
+        <source>Put in a smooth order</source>
+        <translation>Poner en un orden suave</translation>
     </message>
     <message>
         <source>Copy to a drive or folder…</source>
@@ -7252,6 +7373,14 @@
     <message>
         <source>Upcoming songs shuffled</source>
         <translation>Canciones siguientes mezcladas</translation>
+    </message>
+    <message>
+        <source>Smooth order</source>
+        <translation>Orden suave</translation>
+    </message>
+    <message>
+        <source>Order the songs still to come so each leads into the one most like it in sound</source>
+        <translation>Ordenar las próximas canciones para que cada una lleve a la que más se le parece en sonido</translation>
     </message>
     <message>
         <source>Clear upcoming</source>
@@ -9989,10 +10118,6 @@
         <translation>La reproducción sin pausas siempre está activada; con el fundido desactivado, las pistas seguidas suenan una tras otra. La velocidad de reproducción y el temporizador de apagado están en el menú ⋯ de la barra del reproductor.</translation>
     </message>
     <message>
-        <source>equalizer eq bass treble headphones autoeq crossfeed bit-perfect bitperfect exclusive untouched resample sample rate pipewire audiophile dsd dsf dff sacd wasapi exclusive mode core audio</source>
-        <translation>ecualizador graves agudos auriculares cruce de canales exclusivo intacto remuestrear frecuencia de muestreo audiófilo modo exclusivo equalizer eq bass treble headphones autoeq crossfeed bit-perfect bitperfect exclusive untouched resample sample rate pipewire audiophile dsd dsf dff sacd wasapi exclusive mode core audio</translation>
-    </message>
-    <message>
         <source>Bit-perfect playback</source>
         <translation>Reproducción bit perfect</translation>
     </message>
@@ -10063,6 +10188,38 @@
     <message>
         <source>Lets each ear hear a little of the other channel, as from speakers. Old stereo recordings with instruments hard left or right get much easier on the ears over headphones.</source>
         <translation>Deja que cada oído oiga un poco del otro canal, como con altavoces. Las grabaciones estéreo antiguas con instrumentos totalmente a la izquierda o a la derecha se hacen mucho más llevaderas con auriculares.</translation>
+    </message>
+    <message>
+        <source>Balance: even</source>
+        <translation>Balance: centrado</translation>
+    </message>
+    <message>
+        <source>Balance: %1% left</source>
+        <translation>Balance: %1% a la izquierda</translation>
+    </message>
+    <message>
+        <source>Balance: %1% right</source>
+        <translation>Balance: %1% a la derecha</translation>
+    </message>
+    <message>
+        <source>Balance between left and right</source>
+        <translation>Balance entre izquierda y derecha</translation>
+    </message>
+    <message>
+        <source>Even</source>
+        <translation>Centrar</translation>
+    </message>
+    <message>
+        <source>Mono: left and right mixed together, the same on both sides</source>
+        <translation>Mono: izquierda y derecha mezcladas, lo mismo en ambos lados</translation>
+    </message>
+    <message>
+        <source>For hearing that&apos;s better on one side, a single earbud, or speakers far apart. They step aside while bit-perfect playback is on.</source>
+        <translation>Para un oído que oye mejor de un lado, un solo auricular o altavoces muy separados. Se apartan mientras la reproducción bit-perfect está activada.</translation>
+    </message>
+    <message>
+        <source>For hearing that&apos;s better on one side, a single earbud, or speakers far apart.</source>
+        <translation>Para un oído que oye mejor de un lado, un solo auricular o altavoces muy separados.</translation>
     </message>
     <message>
         <source>Folders are scanned in the background at every start and watched for changes.</source>
@@ -10904,6 +11061,10 @@
         <translation>Conecta con tu token de usuario de ListenBrainz para enviar lo que suena y tus escuchas. El token se queda en el llavero del sistema; las escuchas que no se pueden enviar esperan y se reintentan.</translation>
     </message>
     <message>
+        <source>equalizer eq bass treble headphones autoeq crossfeed balance mono left right one ear earbud hearing bit-perfect bitperfect exclusive untouched resample sample rate pipewire audiophile dsd dsf dff sacd wasapi exclusive mode core audio</source>
+        <translation>balance mono izquierda derecha un oído auricular audición ecualizador graves agudos auriculares cruce de canales exclusivo intacto remuestrear frecuencia de muestreo audiófilo modo exclusivo equalizer eq bass treble headphones autoeq crossfeed bit-perfect bitperfect exclusive untouched resample sample rate pipewire audiophile dsd dsf dff sacd wasapi exclusive mode core audio</translation>
+    </message>
+    <message>
         <source>offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz listenbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</source>
         <translation>modo sin conexión internet red privacidad conexión letras lrclib géneros biografías wikipedia discogs token musicbrainz listenbrainz last.fm etiquetas artistas parecidos descubrir acoustid huella identificar reconocer sonido offline mode internet network privacy connection lyrics lrclib genres bios biography wikipedia discogs token musicbrainz listenbrainz last.fm tags similar artists discover acoustid fingerprint identify recognise sound</translation>
     </message>
@@ -11635,6 +11796,22 @@
         <translation>%1 (auriculares)</translation>
     </message>
     <message>
+        <source>Mono</source>
+        <translation>Mono</translation>
+    </message>
+    <message>
+        <source>Balance %1% left</source>
+        <translation>Balance %1% a la izquierda</translation>
+    </message>
+    <message>
+        <source>Balance %1% right</source>
+        <translation>Balance %1% a la derecha</translation>
+    </message>
+    <message>
+        <source>Left and right</source>
+        <translation>Izquierda y derecha</translation>
+    </message>
+    <message>
         <source>Speed</source>
         <translation>Velocidad</translation>
     </message>
@@ -12307,6 +12484,14 @@
     <message>
         <source>Picked from the %1 songs listened to so far: they&apos;ll get closer as Hallucinate listens to more of your music.</source>
         <translation>Elegidas entre las %1 canciones escuchadas hasta ahora: se irán afinando a medida que Hallucinate escuche más de tu música.</translation>
+    </message>
+    <message>
+        <source>Hallucinate hasn&apos;t listened to enough of these songs yet to put them in order.</source>
+        <translation>Hallucinate aún no ha escuchado suficientes de estas canciones para ordenarlas.</translation>
+    </message>
+    <message>
+        <source>The queue changed meanwhile: try again.</source>
+        <translation>La cola cambió mientras tanto: inténtalo de nuevo.</translation>
     </message>
     <message numerus="yes">
         <source>%n song(s)</source>
@@ -13029,6 +13214,10 @@
         <source>mixed</source>
         <comment>an empty field whose value differs between the songs being edited</comment>
         <translation>varios</translation>
+    </message>
+    <message>
+        <source>Fill in from the file names…</source>
+        <translation>Rellenar a partir de los nombres de archivo…</translation>
     </message>
     <message>
         <source>Am, F#, 8A…</source>
@@ -14098,6 +14287,22 @@
 <context>
     <name>WhatsNew</name>
     <message>
+        <source>Balance and mono in Settings → Sound, for hearing that&apos;s better on one side, a single earbud, or speakers far apart.</source>
+        <translation>Balance y mono en Ajustes → Sonido, para un oído que oye mejor de un lado, un solo auricular o altavoces muy separados.</translation>
+    </message>
+    <message>
+        <source>The tag editor can fill in tags from file names, such as “01 - Artist - Title”, with a preview first and undo.</source>
+        <translation>El editor de etiquetas puede rellenarlas a partir de nombres de archivo como «01 - Artista - Título», con vista previa antes y opción de deshacer.</translation>
+    </message>
+    <message>
+        <source>Put a playlist or the songs to come in a smooth order, each leading into the one that sounds most like it.</source>
+        <translation>Pon una lista o las próximas canciones en un orden suave, cada una llevando a la que más se le parece.</translation>
+    </message>
+    <message>
+        <source>With the equalizer or crossfeed on, a change of speed now plays at that speed, at the same pitch.</source>
+        <translation>Con el ecualizador o el cruce de canales activado, un cambio de velocidad ahora suena a esa velocidad, con el mismo tono.</translation>
+    </message>
+    <message>
         <source>Copy a playlist to a USB drive or SD card, for the car or a portable player: its ⋯ menu → Copy to a drive or folder.</source>
         <translation>Copia una lista a una memoria USB o una tarjeta SD, para el coche o un reproductor portátil: su menú ⋯ → Copiar a una unidad o carpeta.</translation>
     </message>
@@ -14638,6 +14843,21 @@
     <message>
         <source>Undo</source>
         <translation>Deshacer</translation>
+    </message>
+    <message>
+        <source>Upcoming songs put in a smooth order</source>
+        <translation>Próximas canciones en un orden suave</translation>
+    </message>
+    <message>
+        <source>Playlist put in a smooth order</source>
+        <translation>Lista en un orden suave</translation>
+    </message>
+    <message numerus="yes">
+        <source>(%n song(s) not listened to yet went to the end)</source>
+        <translation>
+            <numerusform>(%n canción aún no escuchada pasó al final)</numerusform>
+            <numerusform>(%n canciones aún no escuchadas pasaron al final)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Removed from Liked Songs</source>

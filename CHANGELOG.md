@@ -3,6 +3,25 @@
 All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.13.0] - 2026-12-13
+
+### Added
+- Balance and mono (Settings → Sound): turn one side down, or play left and right mixed together on both, for
+  hearing that's better on one side, a single earbud or speakers far apart. They run with the equalizer and
+  crossfeed (on their own too), show in the signal path, go along when Hallucinate's sound is cast, and step aside
+  with bit-perfect playback.
+- Tags from file names: the tag editor's Fill in from the file names… reads titles, artists, albums, album
+  artists, track and disc numbers and years from a pattern such as `{track} - {artist} - {title}`, where each `/`
+  steps up a folder and underscores count as spaces. A preview lists what each song would get; nothing is written
+  until Save, and the last one can be undone. A WAV or AIFF named only in its own info chunk keeps those names.
+- Smooth order (with Sounds like this on): the queue's songs to come, or a playlist (its ⋯ menu), put in an order
+  where each leads into the one that sounds most like it, by sound, tempo and key; songs not listened to yet go
+  to the end. Undone from the notice, or for the queue with its Undo.
+
+### Fixed
+- With the equalizer, crossfeed, balance or mono on, a change of speed played at normal speed while the seek bar
+  ran at the new one, falling further behind. That sound is now brought to time with its pitch kept.
+
 ## [2.12.0] - 2026-12-12
 
 ### Added

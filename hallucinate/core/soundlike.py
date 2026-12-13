@@ -436,6 +436,32 @@ class Index:
             d = d + KEY_W * (~mix)
         return d
 
+    def flow_order(self, paths, start=None, tempo=True, keys=True):
+        """Positions in `paths` (a playlist, the songs still to come) put in an order where each song leads into
+        the one most like it, from `start` (the song playing; not itself in `paths`) or else the first song
+        measured. Songs not measured keep their order, after the others. Returns (order, how many weren't
+        measured)."""
+        with self._lock:
+            measured = [n for n, p in enumerate(paths) if p in self.where]
+            rest = [n for n, p in enumerate(paths) if p not in self.where]
+            if len(measured) < 2:
+                return list(range(len(paths))), len(rest)
+            left = list(measured)
+            at = self.where.get(start) if start is not None else None
+            out = []
+            if at is None:
+                first = left.pop(0)
+                out.append(first)
+                at = self.where[paths[first]]
+            while left:
+                arr = np.array([self.where[paths[n]] for n in left])
+                d = self._distance(self.z[at], at, tempo, keys, among=arr)
+                j = int(np.argmin(d))
+                nxt = left.pop(j)
+                out.append(nxt)
+                at = self.where[paths[nxt]]
+            return out + rest, len(rest)
+
     def _flow(self, start, chosen, target, tempo, keys):
         """`chosen` reordered so each song leads into the one most like it, staying near the seed."""
         left = list(chosen)

@@ -58,6 +58,15 @@ Item {
         // its songs from a music server, kept on this computer or not (read as it opens)
         property var copies: ({ servers: 0, kept: 0, waiting: 0 })
         onAboutToShow: copies = page.tracksModel ? serverCopies.status(page.tracksModel.paths()) : copies
+        MenuItem {
+            // each song leading into the one most like it in sound (Sounds like this; undone from the toast)
+            objectName: "flowPlaylist"
+            visible: !page.liked && shell.features.soundsLike !== false && typeof soundsLike !== "undefined"
+            height: visible ? implicitHeight : 0
+            enabled: list.count > 2
+            text: qsTr("Put in a smooth order"); icon.name: "wave"
+            onTriggered: soundsLike.flowPlaylist(page.playlistId)
+        }
         MenuItem { objectName: "copyPlaylist"; text: qsTr("Copy to a drive or folder…"); icon.name: "folder"; enabled: list.count > 0 && !userLib.copying; onTriggered: Nav.copyToFolder(page.liked ? "liked" : "playlist", page.liked ? qsTr("Liked Songs") : page.playlistName) }
         MenuItem { objectName: "exportPlaylist"; text: qsTr("Export…"); icon.name: "download"; enabled: list.count > 0; onTriggered: Nav.exportPlaylist(page.liked ? "liked" : "playlist", page.liked ? qsTr("Liked Songs") : page.playlistName) }
         MenuItem {

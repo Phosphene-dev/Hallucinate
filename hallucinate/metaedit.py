@@ -1,5 +1,6 @@
 """Tag editing and cover art management for QML. All file and network work happens on worker threads."""
 import hashlib
+import json
 import logging
 import os
 import threading
@@ -122,6 +123,8 @@ class MetadataEditor(QObject):
     organizeChanged = Signal()
     organizeFinished = Signal(str)  # what Organize files did, for a message
     _organize_progress = Signal(object)
+    nameTagsChanged = Signal()
+    _name_tags_progress = Signal(object)
     fixesFinished = Signal(str)  # a "find all" for years, track numbers or missing tags is done: the summary
     _fixes_progress = Signal(object)
     _fingerprint_ask = Signal(str, object)  # (path, queue): fingerprint a song in the decoding helper (this thread)
@@ -165,6 +168,10 @@ class MetadataEditor(QObject):
         self._fingerprint_ask.connect(self._fingerprint)
         self._fingerprinter = None  # (a decoding helper, started the first time songs are identified)
         self._organize_progress.connect(self._apply_organize_progress)
+        # Tags from file names: the last preview (shown, and all of it)
+        self._name_tags = {"plan": {}, "previewing": False}
+        self._name_tags_songs = []
+        self._name_tags_progress.connect(self._apply_name_tags_progress)
         settings = QSettings("hallucinate", "hallucinate")
         # Settings → Library: a cover you set is also saved as cover.jpg in the album's folder (on unless switched
         # off) and embedded in the songs if you ask (remembered from the last time)
@@ -219,6 +226,7 @@ class MetadataEditor(QObject):
         self.busyChanged.emit()
         kind = result.get("kind")
         if kind == "tags":
+            self.nameTagsChanged.emit()  # (whether there's a "tags from file names" to undo)
             if result.get("errors"):
                 self.failed.emit("; ".join(result["errors"][:3]))
             if result.get("saved"):
@@ -823,6 +831,126 @@ class MetadataEditor(QObject):
             self.organizeFinished.emit(text)
             return
         self.organizeChanged.emit()
+
+    # --- tags from file names -----------------------------------------------------------------------------
+    def _name_tags_journal(self):
+        return os.path.join(os.path.dirname(os.path.abspath(self._db_path)), "name-tags-journal.json")
+
+    @Property("QStringList", constant=True)
+    def nameTagPresets(self):
+        from .core import namepattern
+        return list(namepattern.PRESETS)
+
+    @Property(bool, notify=nameTagsChanged)
+    def nameTagsPreviewing(self):
+        return self._name_tags["previewing"]
+
+    @Property("QVariantMap", notify=nameTagsChanged)
+    def nameTagsPlan(self):
+        """The last preview: {"songs": [{"path", "name", "changes": {field: [now, new]}}] (the first 500), "count",
+        "same", "unmatched", "skipped", "error" (a bad pattern)}."""
+        return dict(self._name_tags["plan"])
+
+    @Property(bool, notify=nameTagsChanged)
+    def nameTagsCanUndo(self):
+        return os.path.isfile(self._name_tags_journal())
+
+    @Slot(str, "QVariantList")
+    def previewNameTags(self, pattern, paths):
+        """What `pattern` reads from these songs' file names (see nameTagsPlan); nothing is written."""
+        from .core import namepattern
+
+        paths = [str(p) for p in paths or [] if p]
+        self._name_tags["previewing"] = True
+        self.nameTagsChanged.emit()
+
+        def work(db):
+            try:
+                tracks = [t for t in (db.track_by_path(p) for p in paths) if t]
+                p = namepattern.plan(tracks, pattern)
+                plan = {"songs": p["songs"][:500], "count": len(p["songs"]), "same": p["same"],
+                        "unmatched": p["unmatched"], "skipped": p["skipped"], "error": ""}
+                self._name_tags_progress.emit({"plan": plan, "songs": p["songs"]})
+            except namepattern.PatternError as exc:
+                why = {"unknown": fill(translate("MetaEdit", "There's no part called %1"), "{%s}" % exc.part),
+                       "empty": translate("MetaEdit", "The pattern needs at least one part to read, such as {title}"),
+                       "twice": fill(translate("MetaEdit", "%1 is in the pattern twice"), "{%s}" % exc.part),
+                       "dots": translate("MetaEdit", "A folder part of the pattern is empty")}.get(exc.kind, str(exc))
+                self._name_tags_progress.emit({"plan": {"songs": [], "count": 0, "same": 0, "unmatched": 0,
+                                                        "skipped": 0, "error": why}, "songs": []})
+            except Exception:  # noqa: BLE001
+                logger.exception("Tags from file names: preview failed")
+                self._name_tags_progress.emit({"plan": {}, "songs": []})
+
+        self._lookup.submit(work)
+
+    @Slot(object)
+    def _apply_name_tags_progress(self, update):
+        self._name_tags_songs = update.get("songs", [])
+        self._name_tags.update(plan=update.get("plan", {}), previewing=False)
+        self.nameTagsChanged.emit()
+
+    @Slot()
+    def saveNameTags(self):
+        """Write what the last preview showed. What the files had before is kept, so undoNameTags() can put it
+        back."""
+        from .core.tags import _get, _open, _plain_tags
+
+        songs = list(self._name_tags_songs)
+        if not songs or self._name_tags["previewing"]:
+            return
+        journal = self._name_tags_journal()
+        read_as = {"title": "title", "artist": "artist", "album": "album", "album_artist": "album_artist",
+                   "track_no": "track", "disc_no": "disc", "year": "year"}
+
+        def work(db):
+            before, pairs = [], []
+            for song in songs:
+                fields = {k: str(v[1]) for k, v in song["changes"].items()}
+                f = _open(song["path"])
+                tags = getattr(f, "tags", None)
+                had = {k: _get(tags, read_as[k]) for k in fields}
+                ext = os.path.splitext(song["path"])[1].lower()
+                if tags is None and ext in (".wav", ".wave", ".aif", ".aiff", ".aifc"):
+                    # (a WAV or AIFF named only in its own text chunks: the tag written now would hide those, so
+                    # it carries them; undo leaves them in the tag, which says the same)
+                    plain = _plain_tags(song["path"], ext)
+                    for k, plain_key in (("title", "title"), ("artist", "artist"), ("album", "album"),
+                                         ("track_no", "track"), ("year", "year"), ("genre", "genre")):
+                        if k not in fields and plain.get(plain_key):
+                            fields[k] = plain[plain_key]
+                before.append({"path": song["path"], "fields": had})
+                pairs.append((song["path"], fields))
+            data = json.dumps(before).encode()
+            write_atomic(journal, lambda fh: fh.write(data))
+            return self._save_each(db, pairs)
+
+        self._name_tags_songs = []
+        self._name_tags["plan"] = {}
+        self._run(work)
+        self.nameTagsChanged.emit()
+
+    @Slot()
+    def undoNameTags(self):
+        """Put back the tags the last "tags from file names" replaced."""
+        journal = self._name_tags_journal()
+        try:
+            with open(journal, encoding="utf-8") as fh:
+                before = json.load(fh)
+        except (OSError, ValueError):
+            return
+        pairs = [(b["path"], {k: str(v) for k, v in (b.get("fields") or {}).items()})
+                 for b in before if isinstance(b, dict) and isinstance(b.get("path"), str)]
+
+        def work(db):
+            result = self._save_each(db, [(p, f) for p, f in pairs if os.path.isfile(p)])
+            try:
+                os.remove(journal)
+            except OSError:
+                pass
+            return result
+
+        self._run(work)
 
     # --- years, track numbers and missing artist/album, for Library health -----------------------------
     FIX_KINDS = ("year", "numbers", "untagged", "identify")

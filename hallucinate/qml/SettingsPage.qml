@@ -1904,7 +1904,7 @@ Item {
             id: sec_sound
             objectName: "settings_sound"
             title: qsTr("Sound")
-            keywords: qsTr("equalizer eq bass treble headphones autoeq crossfeed bit-perfect bitperfect exclusive untouched resample sample rate pipewire audiophile dsd dsf dff sacd wasapi exclusive mode core audio")
+            keywords: qsTr("equalizer eq bass treble headphones autoeq crossfeed balance mono left right one ear earbud hearing bit-perfect bitperfect exclusive untouched resample sample rate pipewire audiophile dsd dsf dff sacd wasapi exclusive mode core audio")
             query: page.query
             StyledCheck {
                 objectName: "bitPerfect"
@@ -1976,6 +1976,49 @@ Item {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: qsTr("Lets each ear hear a little of the other channel, as from speakers. Old stereo recordings with instruments hard left or right get much easier on the ears over headphones.")
+                color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12)
+            }
+            Flow {
+                width: parent.width
+                spacing: 12
+                opacity: player.bitPerfect ? 0.5 : 1
+                Text {
+                    height: 38; verticalAlignment: Text.AlignVCenter; textFormat: Text.PlainText
+                    text: player.balance === 0 ? qsTr("Balance: even")
+                          : player.balance < 0 ? qsTr("Balance: %1% left").arg(-player.balance)
+                                               : qsTr("Balance: %1% right").arg(player.balance)
+                    color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(14)
+                }
+                StyledSlider {
+                    objectName: "balance"
+                    width: 200
+                    enabled: player.eqAvailable
+                    from: -100; to: 100; stepSize: 5
+                    value: player.balance
+                    onMoved: player.setBalance(Math.round(value))
+                    Accessible.name: qsTr("Balance between left and right")
+                }
+                PillButton {
+                    objectName: "balanceEven"
+                    visible: player.balance !== 0
+                    text: qsTr("Even")
+                    onClicked: player.setBalance(0)
+                }
+            }
+            StyledCheck {
+                objectName: "monoSound"
+                enabled: player.eqAvailable
+                opacity: player.bitPerfect ? 0.5 : 1
+                text: qsTr("Mono: left and right mixed together, the same on both sides")
+                checked: player.monoSound
+                onToggled: player.setMonoSound(checked)
+            }
+            Text {
+                textFormat: Text.PlainText
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: player.bitPerfect ? qsTr("For hearing that's better on one side, a single earbud, or speakers far apart. They step aside while bit-perfect playback is on.")
+                                        : qsTr("For hearing that's better on one side, a single earbud, or speakers far apart.")
                 color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontSize(12)
             }
 

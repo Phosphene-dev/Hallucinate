@@ -362,3 +362,85 @@ def test_a_helper_that_cant_decode_anything_doesnt_write_the_library_off(qapp, d
         assert sl.counts(db)[0] == 0  # (nothing written off)
     finally:
         s.shutdown()
+
+
+def test_a_smooth_order_for_songs_already_chosen():
+    import numpy as np
+
+    from hallucinate.core import soundlike as core
+
+    idx = core.Index()
+    # four songs along a line, measured; "x" isn't
+    idx.paths = ["a", "b", "c", "d"]
+    idx.where = {p: i for i, p in enumerate(idx.paths)}
+    idx.z = np.zeros((4, core.DIMS), dtype=np.float32)
+    for i in range(4):
+        idx.z[i, :] = i
+    idx.bpm = np.zeros(4, dtype=np.float32)
+    idx.key = np.full(4, core.NO_KEY, dtype=np.int16)
+    idx.artist, idx.title = ["p", "q", "r", "s"], ["1", "2", "3", "4"]
+    order, unmeasured = idx.flow_order(["d", "x", "b", "a", "c"], start=None)
+    assert [["d", "x", "b", "a", "c"][n] for n in order] == ["d", "c", "b", "a", "x"] and unmeasured == 1
+    order, _ = idx.flow_order(["d", "b", "c"], start="a")  # from the song playing
+    assert [["d", "b", "c"][n] for n in order] == ["b", "c", "d"]
+    assert idx.flow_order(["a", "x"], start=None) == ([0, 1], 1)  # (fewer than two measured: as it was)
+
+
+def test_putting_the_queue_and_a_playlist_in_a_smooth_order(qapp, db, tmp_path, settings):
+    from conftest import wait_for
+
+    from hallucinate.core.db import Database
+    from hallucinate.likethis import SoundsLike
+
+    calm, loud = [f"/m/Calm/Calm {i}.flac" for i in range(3)], [f"/m/Loud/Loud {i}.flac" for i in range(3)]
+    mixed = [loud[0], calm[1], loud[1], calm[2], "/m/New/Unheard.flac", loud[2]]
+
+    class Player(FakePlayer):
+        def __init__(self):
+            super().__init__()
+            self.tail, self.ordered = list(mixed), None
+
+        def current_path(self):
+            return calm[0]
+
+        def upcoming_paths(self):
+            return list(self.tail)
+
+        def order_upcoming(self, order, expected):
+            if expected != self.tail:
+                return False
+            self.ordered = [self.tail[n] for n in order]
+            return True
+
+    class Lib(FakeLib):
+        def _write(self, fn, *args, reload_playlist=False):
+            d = Database(tmp_path / "lib.db")
+            try:
+                fn(d, *args)
+            finally:
+                d.close()
+
+    pid = db.create_playlist("Mixed")
+    db.playlist_add(pid, mixed)
+    player, done, said = Player(), [], []
+    s = SoundsLike(tmp_path / "lib.db", player, Lib(), FakeShell(), FakeAnalyser(), FakeAnalyser(), battery=lambda: False,
+                   autostart=False)
+    s.flowDone.connect(lambda *a: done.append(a))
+    s.message.connect(said.append)
+    try:
+        s.flowQueue()
+        assert wait_for(lambda: done, 10) and done[-1] == ("queue", 5, 1)
+        # from the calm song playing: the calm ones first, then the loud ones; the one not measured last
+        assert player.ordered[:2] == [calm[1], calm[2]] or player.ordered[:2] == [calm[2], calm[1]]
+        assert set(player.ordered[2:5]) == set(loud) and player.ordered[-1] == "/m/New/Unheard.flac"
+        s.flowPlaylist(pid)
+        assert wait_for(lambda: len(done) == 2, 10) and done[-1] == ("playlist", 5, 1)
+        after = [p for _, p in db.playlist_item_order(pid)]
+        assert after[0] == loud[0] and set(after[1:3]) == {loud[1], loud[2]} and after[-1] == "/m/New/Unheard.flac"
+        s.undoFlowPlaylist()
+        assert [p for _, p in db.playlist_item_order(pid)] == mixed
+        player.tail = ["/m/New/Unheard.flac", calm[1]]  # not enough measured to tell
+        s.flowQueue()
+        assert wait_for(lambda: said, 10) and "enough" in said[-1]
+    finally:
+        s.shutdown()

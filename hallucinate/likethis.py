@@ -72,6 +72,8 @@ class SoundsLike(QObject):
     _batch = Signal(object)
     _picked = Signal(object)
     _seed = Signal(object)
+    flowDone = Signal(str, int, int)  # "queue" or "playlist" put in a smooth order: songs moved, songs not measured
+    _flowed = Signal(object)
 
     def __init__(self, db_path, player=None, userlib=None, shell=None, analyser=None, quick=None, battery=None,
                  autostart=True, parent=None):
@@ -98,6 +100,8 @@ class SoundsLike(QObject):
         self._batch.connect(self._on_batch)
         self._picked.connect(self._on_picked)
         self._seed.connect(self._on_seed)
+        self._flowed.connect(self._on_flowed)
+        self._flow_undo = None  # (playlist id, its items' order before) for undoFlowPlaylist()
         self._soon = QTimer(self, singleShot=True, interval=RESUME_MS, timeout=self._consider)
         self._tick = QTimer(self, interval=60_000, timeout=self._consider)  # (the battery, a quiet library)
         if autostart:
@@ -478,6 +482,76 @@ class SoundsLike(QObject):
         if len(self.index) < ENOUGH and self._measured < self._total:
             self.message.emit(fill(translate("SoundsLike", "Picked from the %1 songs listened to so far: they'll get closer as Hallucinate listens to more of your music."),
                                    str(len(self.index))))
+
+    # --- a smooth order for songs already chosen ---------------------------------------------------------
+    @Slot()
+    def flowQueue(self):
+        """Put the songs still to come in an order where each leads into the one most like it, from the song
+        playing (undone as any queue change is)."""
+        player = self._player
+        if not self.enabled or player is None:
+            return
+        expected = player.upcoming_paths()
+        if len(expected) < 2:
+            return
+        start = player.current_path()
+        opts = self.options()
+
+        def work(db):
+            try:
+                self.index.load(db)
+                order, unmeasured = self.index.flow_order(expected, start, opts["tempo"], True)
+                self._flowed.emit(("queue", order, expected, unmeasured))
+            except Exception:  # noqa: BLE001
+                logger.exception("Couldn't put the queue in order")
+
+        self._reader.submit(work)
+
+    @Slot(int)
+    def flowPlaylist(self, pid):
+        """Put a playlist in an order where each song leads into the one most like it (undoFlowPlaylist() puts
+        it back)."""
+        if not self.enabled or self._userlib is None or pid < 0:
+            return
+        opts = self.options()
+
+        def work(db):
+            try:
+                self.index.load(db)
+                items = db.playlist_item_order(pid)
+                order, unmeasured = self.index.flow_order([p for _, p in items], None, opts["tempo"], True)
+                self._flowed.emit(("playlist", pid, [i for i, _ in items], [items[n][0] for n in order], unmeasured))
+            except Exception:  # noqa: BLE001
+                logger.exception("Couldn't put the playlist in order")
+
+        self._reader.submit(work)
+
+    @Slot()
+    def undoFlowPlaylist(self):
+        if self._flow_undo is None or self._userlib is None:
+            return
+        pid, before = self._flow_undo
+        self._flow_undo = None
+        self._userlib._write(lambda db, p, ids: db.playlist_set_order(p, ids), pid, before, reload_playlist=True)
+
+    @Slot(object)
+    def _on_flowed(self, payload):
+        kind = payload[0]
+        total = len(payload[2])  # (the songs still to come, or the playlist's items)
+        unmeasured = payload[-1]
+        if total - unmeasured < 2:
+            self.message.emit(translate("SoundsLike", "Hallucinate hasn't listened to enough of these songs yet to put them in order."))
+            return
+        if kind == "queue":
+            _, order, expected, _ = payload
+            if self._player is None or not self._player.order_upcoming(order, expected):
+                self.message.emit(translate("SoundsLike", "The queue changed meanwhile: try again."))
+                return
+        else:
+            _, pid, before, after, _ = payload
+            self._flow_undo = (pid, before)
+            self._userlib._write(lambda db, p, ids: db.playlist_set_order(p, ids), pid, after, reload_playlist=True)
+        self.flowDone.emit(kind, total - unmeasured, unmeasured)
 
     @staticmethod
     def _songs(n):

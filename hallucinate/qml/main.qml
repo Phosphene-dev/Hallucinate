@@ -75,6 +75,13 @@ ApplicationWindow {
     Connections {  // Sounds like this: what it's doing, and when it couldn't
         target: typeof soundsLike !== "undefined" ? soundsLike : null
         function onMessage(text) { toast.show(text) }
+        function onFlowDone(kind, moved, unmeasured) {
+            var text = kind === "queue" ? qsTr("Upcoming songs put in a smooth order") : qsTr("Playlist put in a smooth order")
+            if (unmeasured > 0)
+                text += " " + Theme.counted(qsTr("(%n song(s) not listened to yet went to the end)", "", unmeasured), unmeasured)
+            Nav.notifyAction(text, qsTr("Undo"), kind === "queue" ? function () { player.undoQueue() }
+                                                                  : function () { soundsLike.undoFlowPlaylist() })
+        }
     }
     Connections {  // handoff: paired, handed over, carrying on from another computer
         target: handoff
@@ -432,6 +439,7 @@ ApplicationWindow {
         function onSearch(text) { searchField.text = text; searchField.forceActiveFocus() }
         function onFindAlbumGenre(key) { tagEditor.editAlbum(key); if (tagEditor.albumKey === key) tagEditor.findGenre() }
         function onEditTagsMany(paths) { tagEditor.editTracks(paths) }
+        function onTagsFromNames(paths) { nameTagsDlg.show(paths) }
         function onArtistMenu(name) { if (name) collectionMenu.showArtist(name) }
         function onFolderMenu(path, name) { if (path) collectionMenu.showFolder(path, name) }
         function onOpenSpectrum(path) { spectrumWindow.analyse(path) }
@@ -1041,6 +1049,7 @@ ApplicationWindow {
     }
     TagEditor { id: tagEditor; objectName: "tagEditor" }
     OrganizeDialog { id: organizeDlg }
+    NameTagsDialog { id: nameTagsDlg }
     Connections {
         target: metaEditor
         function onOrganizeFinished(text) {

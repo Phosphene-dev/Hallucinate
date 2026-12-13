@@ -514,6 +514,22 @@ class Database:
         self.conn.executemany("UPDATE playlist_items SET pos=? WHERE id=?", [(n, i) for n, i in enumerate(ids)])
         self.conn.commit()
 
+    def playlist_item_order(self, pid: int) -> list:
+        """[(item id, path)] of a playlist, in its order."""
+        return [(r["id"], r["path"]) for r in self.conn.execute(
+            "SELECT i.id, i.path FROM playlist_items i JOIN tracks t ON t.path=i.path WHERE i.playlist_id=? "
+            "ORDER BY i.pos, i.id", (pid,))]
+
+    def playlist_set_order(self, pid: int, item_ids: list):
+        """Put a playlist's items in this order (ids it doesn't hold are left out; any it holds that aren't listed
+        go after, as they were)."""
+        have = [i for i, _ in self.playlist_item_order(pid)]
+        known = set(have)
+        ids = [i for i in dict.fromkeys(item_ids) if i in known]
+        ids += [i for i in have if i not in set(ids)]
+        self.conn.executemany("UPDATE playlist_items SET pos=? WHERE id=?", [(n, i) for n, i in enumerate(ids)])
+        self.conn.commit()
+
     def record_skip(self, path: str, when: Optional[float] = None):
         self.conn.execute(
             "INSERT INTO skips(path, count, last) VALUES(?,1,?) "

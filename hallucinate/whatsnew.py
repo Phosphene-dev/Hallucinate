@@ -5,6 +5,12 @@ it's left out while that feature (shell.FEATURES) is switched off."""
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 HIGHLIGHTS = {
+    "2.13.0": [
+        QT_TRANSLATE_NOOP("WhatsNew", "Balance and mono in Settings → Sound, for hearing that's better on one side, a single earbud, or speakers far apart."),
+        QT_TRANSLATE_NOOP("WhatsNew", "The tag editor can fill in tags from file names, such as “01 - Artist - Title”, with a preview first and undo."),
+        ("soundsLike", QT_TRANSLATE_NOOP("WhatsNew", "Put a playlist or the songs to come in a smooth order, each leading into the one that sounds most like it.")),
+        QT_TRANSLATE_NOOP("WhatsNew", "With the equalizer or crossfeed on, a change of speed now plays at that speed, at the same pitch."),
+    ],
     "2.12.0": [
         QT_TRANSLATE_NOOP("WhatsNew", "Copy a playlist to a USB drive or SD card, for the car or a portable player: its ⋯ menu → Copy to a drive or folder."),
         QT_TRANSLATE_NOOP("WhatsNew", "Measured loudness can be saved into the files themselves, so other players play them evenly too (Settings → Sound)."),

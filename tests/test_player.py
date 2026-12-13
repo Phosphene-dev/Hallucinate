@@ -846,6 +846,19 @@ def test_the_songs_to_come_are_shuffled_once_and_can_be_put_back(make_player, cl
     assert [t["path"] for t in p.queue] == before
 
 
+def test_the_songs_to_come_are_put_in_a_given_order(make_player, clips):
+    p = make_player(session=False)
+    p.playList(clips[:5], 1)
+    before = [t["path"] for t in p.queue]
+    assert p.current_path() == before[1] and p.upcoming_paths() == before[2:]
+    assert not p.order_upcoming([2, 0, 1], before[1:4])  # (the queue isn't what it was when the order was made)
+    assert p.order_upcoming([2, 0, 1], before[2:])
+    assert [t["path"] for t in p.queue] == before[:2] + [before[4], before[2], before[3]]
+    assert p.currentIndex == 1 and p.canUndoQueue
+    p.undoQueue()
+    assert [t["path"] for t in p.queue] == before
+
+
 def test_volume_step_and_maximum(make_player):
     p = make_player(session=False)
     p.setVolume(0.5)

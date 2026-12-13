@@ -178,3 +178,110 @@ def test_failed_tap_falls_back_to_the_direct_output_and_tries_again(qapp):
     finally:
         player.setCrossfeed("off")
         player.shutdown()
+
+
+def test_mono_and_balance():
+    p = eq.EqProcessor()
+    p.eq_on = False
+    p.configure(RATE, 2)
+    assert p.flat
+    x = np.stack([np.full(64, 0.4, np.float32), np.full(64, -0.2, np.float32)], axis=1)
+    p.set_channels(True, 0.0)
+    assert not p.flat
+    assert np.allclose(p.process(x), 0.1)  # both sides: (0.4 - 0.2) / 2
+    p.set_channels(False, 0.25)  # a quarter to the right: the left is turned down by a quarter
+    out = p.process(x)
+    assert np.allclose(out[:, 0], 0.3) and np.allclose(out[:, 1], -0.2)
+    p.set_channels(False, -1.0)  # left only
+    out = p.process(x)
+    assert np.allclose(out[:, 0], 0.4) and np.allclose(out[:, 1], 0.0)
+    assert np.allclose(x[:, 1], -0.2)  # (the samples it was given are left as they were)
+    p.set_channels(True, 5)  # clamped
+    assert p.balance == 1.0
+    one = np.full((16, 1), 0.5, np.float32)  # a one-channel song is left as it is
+    assert np.allclose(p.process(one), 0.5)
+    p.set_channels(False, 0.0)
+    assert p.flat
+
+
+def test_player_mono_and_balance_settings(qapp):
+    from hallucinate.player import Player
+
+    player = Player()
+    try:
+        player.setEqEnabled(False)
+        player.setCrossfeed("off")
+        assert all(v.tap is None for v in player._voices)
+        player.setBalance(-40)
+        assert player.balance == -40
+        assert all(v.tap is not None for v in player._voices)  # processing runs for the balance alone
+        processor = player._voices[0].tap.processor
+        assert processor.balance == pytest.approx(-0.4) and not processor.mono
+        player.setMonoSound(True)
+        assert player.monoSound and processor.mono
+        stages = {st["key"]: st for st in player.signalPath["stages"]} if player.hasTrack else None
+        assert stages is None or "channels" in stages
+        assert player.cast_sound({})["mono"] and player.cast_sound({})["balance"] == pytest.approx(-0.4)
+        player.setBalance(2)  # near the middle is the middle
+        assert player.balance == 0
+        player.setBalance(500)
+        assert player.balance == 100
+        player.setBalance(0)
+        player.setMonoSound(False)
+        assert all(v.tap is None for v in player._voices)
+    finally:
+        player.setBalance(0)
+        player.setMonoSound(False)
+        player.shutdown()
+
+
+def test_the_signal_path_names_mono_and_balance():
+    from hallucinate import signalpath
+
+    track = {"codec": "FLAC", "sample_rate": 44100}
+    keys = [st["key"] for st in signalpath.describe(track)["stages"]]
+    assert "channels" not in keys
+    path = signalpath.describe(track, mono=True, balance=-30)
+    stage = next(st for st in path["stages"] if st["key"] == "channels")
+    assert stage["active"] and "Mono" in stage["detail"] and "30% left" in stage["detail"]
+    assert not path["untouched"]
+    cast = signalpath.describe(track, balance=20, cast={"device": "Kitchen", "sent": "processed"})
+    assert any(st["key"] == "channels" for st in cast["stages"])
+
+
+@pytest.mark.parametrize("speed", [0.5, 1.5, 2.0, 3.0])
+def test_a_change_of_speed_keeps_the_pitch(speed):
+    """Sound through our own processing comes in at the speed it's played; it goes out in time, at its pitch."""
+    seconds = 4
+    t = np.arange(RATE * seconds) / RATE
+    x = np.stack([0.3 * np.sin(2 * np.pi * 440 * t)] * 2, axis=1).astype(np.float32)
+    ts = eq.TimeStretch(RATE, speed)
+    y = np.concatenate([ts.process(x[i:i + 1000]) for i in range(0, len(x), 1000)])
+    assert len(y) == pytest.approx(len(x) / speed, rel=0.04)
+    seg = y[RATE // 2: RATE // 2 + 16384, 0]
+    spec = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))
+    assert np.argmax(spec) * RATE / len(seg) == pytest.approx(440, abs=4)  # the same note, not higher or lower
+    assert float(np.sqrt(np.mean(seg ** 2))) == pytest.approx(0.3 / np.sqrt(2), rel=0.03)  # and as loud
+    assert float(np.max(np.abs(np.diff(seg)))) <= 0.3 * 2 * np.pi * 440 / RATE * 1.05  # no clicks
+    ts.reset()
+    assert ts.process(np.zeros((0, 2), np.float32)).shape == (0, 2)
+
+
+def test_the_tap_follows_the_speed(qapp):
+    from hallucinate.player import Player
+
+    player = Player()
+    try:
+        player.setEqEnabled(False)
+        player.setBalance(-20)  # (our own processing on)
+        player.setSpeed(1.5)
+        assert all(v.tap is not None and v.tap.speed == 1.5 for v in player._voices)
+        tap = player._voices[0].tap
+        data = np.zeros((44100, 2), np.float32)
+        assert len(tap._in_time(data, 44100)) < 44100 * 0.75  # (a second at 1.5× is two thirds of one)
+        player.setSpeed(1.0)
+        assert tap.speed == 1.0 and tap._in_time(data, 44100) is data
+    finally:
+        player.setSpeed(1.0)
+        player.setBalance(0)
+        player.shutdown()

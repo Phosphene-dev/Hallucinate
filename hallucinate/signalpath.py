@@ -103,16 +103,16 @@ def _rate(hz):
 CAST_RATE = 48000  # what Hallucinate's sound and converted songs are sent at, at most (see cast.py)
 
 
-def _describe_cast(track, cast, rg_factor, rg_mode, eq_enabled, eq_preset, crossfeed):
+def _describe_cast(track, cast, rg_factor, rg_mode, eq_enabled, eq_preset, crossfeed, mono, balance):
     """The path when the song plays on a cast device: what's done here, then what's sent and where."""
     full = describe(track, rg_factor=rg_factor, rg_mode=rg_mode, eq_enabled=eq_enabled, eq_preset=eq_preset,
-                    crossfeed=crossfeed)
+                    crossfeed=crossfeed, mono=mono, balance=balance)
     stages = [full["stages"][0]]  # the source
     sent = cast.get("sent") or "original"
     rate = int(track.get("sample_rate") or 0)
     depth = int(track.get("bit_depth") or 0)
     if sent == "processed":
-        stages += [st for st in full["stages"] if st["key"] in ("replaygain", "eq", "crossfeed")]
+        stages += [st for st in full["stages"] if st["key"] in ("replaygain", "eq", "crossfeed", "channels")]
     if sent in ("processed", "converted"):
         out_rate = min(rate, CAST_RATE) if rate else CAST_RATE
         lossy = depth > 16 or rate > CAST_RATE  # 16-bit and 48 kHz at most: a hi-res song loses some on the way
@@ -142,17 +142,18 @@ def _describe_cast(track, cast, rg_factor, rg_mode, eq_enabled, eq_preset, cross
 
 def describe(track, *, rg_factor=1.0, rg_mode="off", volume=1.0, speed=1.0, eq_enabled=False, eq_preset="", crossfeed="",
              crossfade=0, device_name="", device_rate=0, rate_follows=False, rate_source="", cast=None,
-             bit_perfect=False, dsd_rate=0, bit_perfect_issue=""):
+             bit_perfect=False, dsd_rate=0, bit_perfect_issue="", mono=False, balance=0):
     """Stages from the file to the output, each {"name", "detail", "active"} where active means it changes the
     sound, and whether the path is untouched: nothing between file and device alters the samples (the system
     mixer may still resample when the device runs at another rate, which is reported too). rate_follows: the
     output switches to the song's rate (see output_follows); rate_source says who switches it ("PipeWire").
     cast: while playing on another device, {"device": its name, "sent": "original" | "processed" | "converted"}
-    (see cast.py): the path then ends there instead. dsd_rate: a DSD song converted to PCM at this rate (dsd.py)."""
+    (see cast.py): the path then ends there instead. dsd_rate: a DSD song converted to PCM at this rate (dsd.py).
+    mono, balance: left and right mixed together; the balance from -100 (left only) to 100 (right only)."""
     if not track:
         return {"stages": [], "untouched": False, "summary": ""}
     if cast:
-        return _describe_cast(track, cast, rg_factor, rg_mode, eq_enabled, eq_preset, crossfeed)
+        return _describe_cast(track, cast, rg_factor, rg_mode, eq_enabled, eq_preset, crossfeed, mono, balance)
     codec = (track.get("codec") or track.get("fmt") or "").upper()
     rate = int(track.get("sample_rate") or 0)
     lossless = codec in LOSSLESS
@@ -199,6 +200,14 @@ def describe(track, *, rg_factor=1.0, rg_mode="off", volume=1.0, speed=1.0, eq_e
                     "strong": translate("SignalPath", "Strong")}.get(crossfeed, crossfeed.capitalize())
         stages.append({"key": "crossfeed", "name": translate("SignalPath", "Crossfeed"),
                        "detail": fill(translate("SignalPath", "%1 (headphones)"), strength), "active": True})
+
+    if mono or balance:
+        parts = [translate("SignalPath", "Mono")] if mono else []
+        if balance:
+            parts.append(fill(translate("SignalPath", "Balance %1% left") if balance < 0
+                              else translate("SignalPath", "Balance %1% right"), abs(int(balance))))
+        stages.append({"key": "channels", "name": translate("SignalPath", "Left and right"),
+                       "detail": ", ".join(parts), "active": True})
 
     speed_on = abs(speed - 1.0) > 1e-3
     stages.append({"key": "speed", "name": translate("SignalPath", "Speed"),
