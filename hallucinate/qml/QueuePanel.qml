@@ -85,6 +85,15 @@ Rectangle {
             onClicked: { player.shuffleUpcoming(); Nav.notifyAction(qsTr("Upcoming songs shuffled"), qsTr("Undo"), function () { player.undoQueue() }) }
         }
         PillButton {
+            objectName: "flowUpcoming"
+            height: 30
+            visible: player.upcomingCount > 1 && !player.shuffle && shell.features.soundsLike !== false
+                     && typeof soundsLike !== "undefined"
+            text: qsTr("Smooth order")
+            Accessible.description: qsTr("Order the songs still to come so each leads into the one most like it in sound")
+            onClicked: soundsLike.flowQueue()
+        }
+        PillButton {
             objectName: "clearUpcoming"
             height: 30
             visible: player.upcomingCount > 0

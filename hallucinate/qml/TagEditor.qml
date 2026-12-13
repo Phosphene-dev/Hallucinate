@@ -187,6 +187,12 @@ Dialog {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSize(12)
         }
+        PillButton {
+            objectName: "tagsFromNames"
+            text: qsTr("Fill in from the file names…")
+            // (the editor closes first: what it holds would otherwise be saved over what the names give)
+            onClicked: { var list = dlg.paths.slice(); dlg.reject(); Nav.tagsFromNames(list) }
+        }
         Repeater {
             id: rep
             model: dlg.keys

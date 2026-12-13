@@ -195,13 +195,82 @@ class Crossfeed:
         return out
 
 
+class TimeStretch:
+    """Streaming change of speed that keeps the pitch (WSOLA): overlapping windows of the input are laid down at a
+    steady pace, each one taken from where it best continues the one before, so a song played faster isn't
+    higher. Qt does this itself for sound it plays; sound that goes through our own processing comes in at the
+    speed it's played (more samples a second at 1.5×), so it's brought back to time here."""
+
+    WINDOW_S = 0.046  # long enough for music's low notes, short enough that speech stays crisp
+
+    def __init__(self, rate=44100, speed=1.0):
+        self.speed = float(speed)
+        self.rate = 0
+        self.configure(rate)
+
+    def configure(self, rate):
+        if rate == self.rate:
+            return
+        self.rate = int(rate)
+        n = max(256, int(round(self.WINDOW_S * self.rate)) // 2 * 2)
+        self.n, self.hop, self.delta = n, n // 2, n // 4
+        self.window = (0.5 - 0.5 * np.cos(2 * np.pi * np.arange(n) / n)).astype(np.float32)  # (sums to 1 at n/2)
+        self.reset()
+
+    def reset(self):
+        self._in = None  # input not used yet, (frames, channels)
+        self._pos = 0.0  # where the next window would start without searching, in _in
+        self._ola = None  # output being overlapped, n frames
+        self._template = None  # how the last window carries on in the input: what the next should look like
+
+    def process(self, samples):
+        """samples: float32 (frames, channels) as they come -> what to play in their time (any number of frames)."""
+        if samples.ndim != 2 or samples.shape[0] == 0:
+            return samples
+        ch = samples.shape[1]
+        if self._in is None or self._in.shape[1] != ch:
+            self._in = np.zeros((0, ch), dtype=np.float32)
+            self._ola = np.zeros((self.n, ch), dtype=np.float32)
+            self._pos, self._template = float(self.delta), None
+            self._in = np.zeros((self.delta, ch), dtype=np.float32)  # (room to search back from the very start)
+        self._in = np.concatenate([self._in, samples.astype(np.float32, copy=False)], axis=0)
+        n, hop, delta = self.n, self.hop, self.delta
+        out = []
+        while True:
+            base = int(self._pos)
+            if base + delta + n + hop > len(self._in):
+                break
+            start = base
+            if self._template is not None:
+                region = self._in[base - delta: base + delta + n].mean(axis=1)
+                tmpl = self._template
+                corr = np.correlate(region, tmpl, mode="valid")
+                energy = np.sqrt(np.convolve(region * region, np.ones(n, dtype=np.float32), mode="valid")) + 1e-9
+                start = base - delta + int(np.argmax(corr / energy))
+            frame = self._in[start: start + n] * self.window[:, None]
+            self._ola += frame
+            out.append(self._ola[:hop].copy())
+            self._ola = np.concatenate([self._ola[hop:], np.zeros((hop, ch), dtype=np.float32)], axis=0)
+            self._template = self._in[start + hop: start + hop + n].mean(axis=1)
+            self._pos += hop * self.speed
+            drop = int(self._pos) - delta
+            if drop > 0:
+                self._in = self._in[drop:]
+                self._pos -= drop
+        if not out:
+            return np.zeros((0, ch), dtype=np.float32)
+        return np.concatenate(out, axis=0)
+
+
 class EqProcessor:
-    """Streaming overlap-save FIR filter for interleaved PCM, then optional crossfeed."""
+    """Streaming overlap-save FIR filter for interleaved PCM, then optional crossfeed, then mono and balance."""
 
     def __init__(self):
         self.gains = [0.0] * 10
         self.eq_on = True
         self.crossfeed = None  # a Crossfeed, or None
+        self.mono = False  # both sides the same: (left + right) / 2 (for one ear, one earbud, speakers far apart)
+        self.balance = 0.0  # -1 (left only) … 0 (even) … 1 (right only): the other side is turned down
         self.curve = None
         self.filters = None
         self.rate = 44100
@@ -216,8 +285,17 @@ class EqProcessor:
                                    and not any(abs(g) > 0.01 for g in self.gains))
 
     @property
+    def channels_flat(self):
+        return not self.mono and abs(self.balance) < 1e-3
+
+    @property
     def flat(self):
-        return self.eq_flat and self.crossfeed is None
+        return self.eq_flat and self.crossfeed is None and self.channels_flat
+
+    def set_channels(self, mono, balance):
+        """Mono on or off, and the balance (-1 … 1; see __init__)."""
+        self.mono = bool(mono)
+        self.balance = min(max(float(balance), -1.0), 1.0)
 
     def set_crossfeed(self, preset):
         """"" or "off" turns it off; otherwise one of CROSSFEED."""
@@ -268,7 +346,22 @@ class EqProcessor:
     def process(self, samples):
         """samples: float32 array (frames, channels) in [-1, 1] -> filtered array of the same shape."""
         out = samples if self.eq_flat else self._equalize(samples)
-        return self.crossfeed.process(out) if self.crossfeed is not None else out
+        if self.crossfeed is not None:
+            out = self.crossfeed.process(out)
+        return out if self.channels_flat else self._channels(out)
+
+    def _channels(self, samples):
+        """Mono, then balance, for stereo sound (a song with one channel, or more than two, is left as it is)."""
+        if samples.ndim != 2 or samples.shape[1] != 2 or samples.shape[0] == 0:
+            return samples
+        out = samples.copy()
+        if self.mono:
+            out[:, 0] = out[:, 1] = samples.mean(axis=1)
+        if self.balance > 0:
+            out[:, 0] *= 1.0 - self.balance
+        elif self.balance < 0:
+            out[:, 1] *= 1.0 + self.balance
+        return out
 
     def _equalize(self, samples):
         frames = samples.shape[0]
@@ -330,6 +423,10 @@ class EqTap(QObject):
         self.exclusive_open = False
         self.exclusive_error = ""
         self.volume = 1.0
+        # the playback speed: what comes in is the song at that speed (1.5× the samples a second), brought back to
+        # time keeping its pitch (TimeStretch); 1 leaves it as it is
+        self.speed = 1.0
+        self._stretch = None
         self.failed = False
         self.device = None  # QAudioDevice; None plays on the system default
         self._sink = None
@@ -436,7 +533,7 @@ class EqTap(QObject):
             if self._fmt != (fmt.sampleRate(), fmt.channelCount(), QAudioFormat.SampleFormat.Int16) or self._sink is None:
                 self._open(fmt.sampleRate(), fmt.channelCount())
             raw = np.frombuffer(buf.constData(), dtype=spec[0], count=buf.sampleCount())
-            data = spec[1](raw).reshape(-1, fmt.channelCount())
+            data = self._in_time(spec[1](raw).reshape(-1, fmt.channelCount()), fmt.sampleRate())
             if not self.processor.flat:
                 data = self.processor.process(data)
             out = (np.clip(data, -1.0, 1.0) * 32767).astype("<i2")
@@ -480,6 +577,8 @@ class EqTap(QObject):
         try:
             raw = np.frombuffer(buf.constData(), dtype=spec[0], count=buf.sampleCount())
             data = conv.process(spec[1](raw).reshape(-1, channels))
+            if not self.passthrough:
+                data = self._in_time(data, out_rate)
             float_fmt = (out_rate, channels, QAudioFormat.SampleFormat.Float)
             int16_fmt = (out_rate, channels, QAudioFormat.SampleFormat.Int16)
             if self._sink is None or (self._fmt != float_fmt and not (self._fmt == int16_fmt and self._no_float)):
@@ -500,6 +599,23 @@ class EqTap(QObject):
             return
         self._pending += out.tobytes()
         self._drain()
+
+    def _in_time(self, data, rate):
+        """`data` played at self.speed, kept at its pitch (see TimeStretch); as it is at normal speed."""
+        if abs(self.speed - 1.0) < 1e-3:
+            return data
+        if self._stretch is None:
+            self._stretch = TimeStretch(rate, self.speed)
+        self._stretch.speed = self.speed
+        self._stretch.configure(rate)
+        return self._stretch.process(data)
+
+    def setSpeed(self, speed):
+        speed = float(speed)
+        if speed != self.speed:
+            self.speed = speed
+            if self._stretch is not None:
+                self._stretch.speed = speed
 
     def setDsd(self, on, rate):
         """The song this tap plays is DSD (or not), converted to `rate` (dsd.RATES)."""
@@ -553,6 +669,8 @@ class EqTap(QObject):
         self.processor.reset()
         if self._dsd is not None:
             self._dsd.reset()
+        if self._stretch is not None:
+            self._stretch.reset()
         if self._sink is not None:
             self._sink.reset()
             self._io = self._sink.start()

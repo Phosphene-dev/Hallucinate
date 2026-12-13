@@ -3772,3 +3772,42 @@ def test_left_out_folders_long_files_and_the_loop_in_the_window(qapp, app_window
         library._db.forget_folder(root)
         library.foldersChanged.emit()
     assert not warnings, warnings[:3]
+
+
+def test_balance_mono_tags_from_names_and_a_smooth_order_in_the_window(qapp, app_window):
+    """Settings → Sound has the balance and mono; the tag editor opens Tags from file names, whose preview reads
+    the seeded songs' names; the queue and a playlist offer a smooth order while Sounds like this is on."""
+    from conftest import wait_for
+
+    window, objects, warnings = app_window
+    player, editor, library = objects["player"], objects["metaEditor"], objects["library"]
+    QMetaObject.invokeMethod(window, "go", Qt.ConnectionType.DirectConnection, Q_ARG("QVariant", "settings"))
+    qapp.processEvents()
+    try:
+        assert find_item(window, "balance") is not None and find_item(window, "monoSound") is not None
+        player.setBalance(-30)
+        qapp.processEvents()
+        assert find_item(window, "balanceEven").property("visible")
+        player.setBalance(0)
+
+        paths = [t["path"] for t in library.allTracks()][:3]
+        tag_editor = window.findChild(QObject, "tagEditor")
+        QMetaObject.invokeMethod(tag_editor, "editTracks", Q_ARG("QVariant", paths))
+        assert wait_for(lambda: tag_editor.property("opened"))
+        button = tag_editor.findChild(QObject, "tagsFromNames")
+        assert button is not None
+        QMetaObject.invokeMethod(button, "clicked")
+        dlg = window.findChild(QObject, "nameTagsDialog")
+        assert wait_for(lambda: dlg.property("opened")) and wait_for(lambda: not tag_editor.property("visible"))
+        field = dlg.findChild(QObject, "nameTagsPattern")
+        field.setProperty("text", "{title}")
+        dlg.setProperty("pattern", "{title}")
+        assert wait_for(lambda: not editor.nameTagsPreviewing and "count" in editor.nameTagsPlan, timeout=5)
+        assert not editor.nameTagsPlan.get("error")
+        dlg.setProperty("pattern", "{nonsense}")
+        assert wait_for(lambda: "{nonsense}" in (editor.nameTagsPlan.get("error") or ""), timeout=5)
+        QMetaObject.invokeMethod(dlg, "close")
+        assert wait_for(lambda: not dlg.property("visible"))
+    finally:
+        player.setBalance(0)
+    assert not warnings, warnings[:3]

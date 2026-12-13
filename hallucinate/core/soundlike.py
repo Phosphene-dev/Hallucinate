@@ -262,6 +262,23 @@ def keys_mix(a, b):
     return ca[1] == cb[1] and (ca[0] - cb[0]) % 12 in (1, 11)
 
 
+def keys_mix_many(here, keys):
+    """keys_mix(here, k) for every k of an array of keys, at once (a long playlist's every pair adds up)."""
+    keys = np.asarray(keys, dtype=np.int64)
+    known = (keys >= 0) & (keys <= 23)
+    ch = camelot(here)
+    if ch is None:
+        return np.ones(len(keys), dtype=bool)
+    minor = keys >= 12
+    k = np.where(minor, keys - 12, keys)
+    number = np.where(minor, (7 * ((k + 3) % 12) + 7) % 12 + 1, (7 * k + 7) % 12 + 1)
+    letter_b = ~minor
+    same_number = number == ch[0]
+    step = (number - ch[0]) % 12
+    neighbour = (letter_b == (ch[1] == "B")) & ((step == 1) | (step == 11))
+    return ~known | same_number | neighbour
+
+
 def tempo_gap(a, b):
     """How far apart two tempos are, in octaves, with half and double tempo counting as the same (0 when
     either isn't known)."""
@@ -431,10 +448,34 @@ class Index:
             d = d + TEMPO_W * (gap / math.log2(1.1)) ** 2
         if keys and self.key[at] >= 0:
             ks = self.key if among is None else self.key[among]
-            here = int(self.key[at])
-            mix = np.fromiter((keys_mix(here, int(k)) for k in ks), dtype=bool, count=len(ks))
-            d = d + KEY_W * (~mix)
+            d = d + KEY_W * (~keys_mix_many(int(self.key[at]), ks))
         return d
+
+    def flow_order(self, paths, start=None, tempo=True, keys=True):
+        """Positions in `paths` (a playlist, the songs still to come) put in an order where each song leads into
+        the one most like it, from `start` (the song playing; not itself in `paths`) or else the first song
+        measured. Songs not measured keep their order, after the others. Returns (order, how many weren't
+        measured)."""
+        with self._lock:
+            measured = [n for n, p in enumerate(paths) if p in self.where]
+            rest = [n for n, p in enumerate(paths) if p not in self.where]
+            if len(measured) < 2:
+                return list(range(len(paths))), len(rest)
+            left = list(measured)
+            at = self.where.get(start) if start is not None else None
+            out = []
+            if at is None:
+                first = left.pop(0)
+                out.append(first)
+                at = self.where[paths[first]]
+            while left:
+                arr = np.array([self.where[paths[n]] for n in left])
+                d = self._distance(self.z[at], at, tempo, keys, among=arr)
+                j = int(np.argmin(d))
+                nxt = left.pop(j)
+                out.append(nxt)
+                at = self.where[paths[nxt]]
+            return out + rest, len(rest)
 
     def _flow(self, start, chosen, target, tempo, keys):
         """`chosen` reordered so each song leads into the one most like it, staying near the seed."""

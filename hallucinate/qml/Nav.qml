@@ -39,6 +39,7 @@ QtObject {
     signal editTags(string path)
     signal editTagsMany(var paths)
     signal editAlbum(string key)
+    signal tagsFromNames(var paths)  // read these songs' tags from their file names (NameTagsDialog)
     signal organizeFiles(var albumKeys)  // Organize files: these albums, or ([]) the whole library
     signal findAlbumGenre(string key)  // open the album editor and look its genre up
     signal back()

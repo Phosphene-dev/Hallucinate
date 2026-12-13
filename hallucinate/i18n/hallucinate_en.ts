@@ -577,6 +577,51 @@
     </message>
 </context>
 <context>
+    <name>NameTagsDialog</name>
+    <message numerus="yes">
+        <source>Tags from the file names of %n song(s)</source>
+        <translation>
+            <numerusform>Tags from the file names of %n song</numerusform>
+            <numerusform>Tags from the file names of %n songs</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Save %n song(s)</source>
+        <translation>
+            <numerusform>Save %n song</numerusform>
+            <numerusform>Save %n songs</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n song(s) to change</source>
+        <translation>
+            <numerusform>%n song to change</numerusform>
+            <numerusform>%n songs to change</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n already match</source>
+        <translation>
+            <numerusform>%n already match</numerusform>
+            <numerusform>%n already match</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n don't fit the pattern</source>
+        <translation>
+            <numerusform>%n don't fit the pattern</numerusform>
+            <numerusform>%n don't fit the pattern</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n left as they are (CUE sheets, music servers)</source>
+        <translation>
+            <numerusform>%n left as they are (CUE sheets, music servers)</numerusform>
+            <numerusform>%n left as they are (CUE sheets, music servers)</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>NeonNowPlaying</name>
     <message numerus="yes">
         <source>queue %n track(s) in buffer</source>
@@ -1405,6 +1450,13 @@
 </context>
 <context>
     <name>main</name>
+    <message numerus="yes">
+        <source>(%n song(s) not listened to yet went to the end)</source>
+        <translation>
+            <numerusform>(%n song not listened to yet went to the end)</numerusform>
+            <numerusform>(%n songs not listened to yet went to the end)</numerusform>
+        </translation>
+    </message>
     <message numerus="yes">
         <source>%n song(s) removed from Liked Songs</source>
         <translation>

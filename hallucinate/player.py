@@ -521,6 +521,8 @@ class Player(QObject):
             self._rate_mode = "auto"
         if self._crossfeed not in eq.CROSSFEED:
             self._crossfeed = "off"
+        self._mono = str(self._settings.value("audio/mono", "false")).lower() == "true"
+        self._balance = int(self._float_setting("audio/balance", 0, -100, 100))  # -100 left only … 100 right only
         try:
             stored = json.loads(str(self._settings.value("eq/headphone", "{}")))
             hp = _clean_headphone(stored.get("name", ""), stored) if isinstance(stored, dict) else None
@@ -939,6 +941,8 @@ class Player(QObject):
         for v in self._voices:
             if v.player.playbackRate() != rate:
                 v.player.setPlaybackRate(rate)
+            if v.tap is not None:
+                v.tap.setSpeed(rate)  # (sound through our own processing: kept at its pitch there)
 
     @Property(int, notify=sleepChanged)
     def sleepRemaining(self):
@@ -1125,10 +1129,15 @@ class Player(QObject):
         processor.set_curve(None if self._headphone.get("filters") else self._headphone["curve"])
         processor.set_filters(self._headphone.get("filters"))
         processor.set_crossfeed(self._crossfeed)
+        processor.set_channels(self._mono, self._balance / 100)
+
+    def _channels_on(self):
+        return self._mono or self._balance != 0
 
     def _dsp_on(self):
-        """Whether the audio runs through our own processing (equalizer and/or crossfeed)."""
-        return eq.available() and not self._bit_perfect and (self._eq_enabled or self._crossfeed in eq.CROSSFEED)
+        """Whether the audio runs through our own processing (equalizer, crossfeed, mono or balance)."""
+        return eq.available() and not self._bit_perfect and (self._eq_enabled or self._crossfeed in eq.CROSSFEED
+                                                              or self._channels_on())
 
     def _tap_on(self):
         """Whether the sound goes out through our own output (the taps): to process it, or, bit-perfect, to open
@@ -1280,6 +1289,36 @@ class Player(QObject):
                 self._settings.setValue("audio/crossfeed", preset)
                 self._sync_taps()
                 self._save_eq()
+
+    @Property(bool, notify=eqChanged)
+    def monoSound(self):
+        """Both speakers or earbuds play the same: left and right mixed together."""
+        return self._mono
+
+    @Slot(bool)
+    def setMonoSound(self, on):
+        on = bool(on) and eq.available()
+        if on != self._mono:
+            self._mono = on
+            self._settings.setValue("audio/mono", "true" if on else "false")
+            self._sync_taps()
+            self._save_eq()
+
+    @Property(int, notify=eqChanged)
+    def balance(self):
+        """-100 (left only) … 0 (even) … 100 (right only)."""
+        return self._balance
+
+    @Slot(int)
+    def setBalance(self, value):
+        value = min(max(int(value), -100), 100) if eq.available() else 0
+        if abs(value) <= 2:
+            value = 0  # (a slider let go near the middle is the middle)
+        if value != self._balance:
+            self._balance = value
+            self._settings.setValue("audio/balance", value)
+            self._sync_taps()
+            self._save_eq()
 
     @Property(str, notify=eqChanged)
     def headphoneName(self):
@@ -1538,6 +1577,8 @@ class Player(QObject):
             eq_enabled=self._eq_enabled and not bp,
             eq_preset=self.eqPresetLabel(self._eq_preset) + (f" + {self._headphone['name']}" if self._headphone["name"] else ""),
             crossfeed=self._crossfeed if self._crossfeed in eq.CROSSFEED and eq.available() and not bp else "",
+            mono=self._mono and eq.available() and not bp,
+            balance=self._balance if eq.available() and not bp else 0,
             crossfade=0 if bp else self._crossfade,
             device_name="" if device.isNull() else device.description(),
             device_rate=0 if device.isNull() else device.preferredFormat().sampleRate(),
@@ -1613,6 +1654,7 @@ class Player(QObject):
                 self._configure_processor(tap.processor)
                 tap.setDevice(self._output_audio_device())
                 tap.setDsd(voice.dsd, self._dsd_rate)
+                tap.setSpeed(self._rate())
                 voice.tap = tap
                 tap.setRunning(voice.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState)
             elif not self._tap_on() and voice.tap is not None:
@@ -2153,7 +2195,7 @@ class Player(QObject):
                 "eq_on": bool(self._eq_enabled and eq.available()), "gains": list(self._eq_gains),
                 "curve": None if self._headphone.get("filters") else self._headphone["curve"],
                 "filters": self._headphone.get("filters") or [], "crossfeed": self._crossfeed if self._crossfeed in eq.CROSSFEED
-                else ""}
+                else "", "mono": self._mono, "balance": self._balance / 100}
 
     def _cast_play(self):
         if not self.hasTrack:
@@ -2676,6 +2718,33 @@ class Player(QObject):
         self._invalidate_next()
         self._sync_queue()
         self.trackChanged.emit()
+
+    def current_path(self):
+        return self._queue[self._index].get("path") if self.hasTrack else None
+
+    def upcoming_paths(self):
+        """The paths of the songs still to come, in queue order (for putting them in another order)."""
+        if not self.hasTrack:
+            return []
+        return [t.get("path", "") for t in self._queue[self._index + 1:]]
+
+    def order_upcoming(self, order, expected):
+        """Put the songs still to come in `order` (positions among them), if they're still `expected` (their
+        paths when the order was worked out). False when the queue changed meanwhile."""
+        tail = self._queue[self._index + 1:] if self.hasTrack else []
+        if [t.get("path", "") for t in tail] != list(expected) or sorted(order) != list(range(len(tail))):
+            return False
+        if list(order) == list(range(len(tail))):
+            return True
+        self._remember_queue(translate("Player", "Upcoming songs put in a smooth order"))
+        self._queue = self._queue[:self._index + 1] + [tail[n] for n in order]
+        self._history = [h for h in self._history if h <= self._index]
+        self._played = {p for p in self._played if p <= self._index}
+        self._drop_standby()
+        self._invalidate_next()
+        self._sync_queue()
+        self.trackChanged.emit()
+        return True
 
     def _upcoming_totals(self):
         if self._upcoming_s is None:
