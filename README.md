@@ -326,6 +326,8 @@ pip install -e '.[test]'
 Note: a distro `pyside6` must match the installed Qt version; if you see
 `undefined symbol` import errors, use an isolated venv (no system site packages)
 so pip installs the PySide6 wheel.
+On Linux, the PySide6 6.12.1 wheel needs libva (`libva2`/`libva-drm2` on Debian and Ubuntu, `libva` on Fedora
+and Arch); without it the import fails with `libva-drm.so.2: cannot open shared object file`.
 Hallucinate requires Python 3.10 or newer and PySide6/Qt 6.11.2 or newer.
 
 ## Run
