@@ -500,7 +500,7 @@ jobs:
           export GNUPGHOME="$RUNNER_TEMP/verify" && mkdir -m 700 "$GNUPGHOME"
           gpg --batch --import packaging/flatpak/hallucinate-repo.gpg
           gpg --batch --verify SHA256SUMS.asc SHA256SUMS
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: "dl/*"
       - name: Attach
